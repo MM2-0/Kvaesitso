@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.launcher.scaffold.animation
 
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.Velocity
 import de.mm20.launcher2.ui.launcher.scaffold.Gesture
 import de.mm20.launcher2.ui.launcher.scaffold.ScaffoldAnimation
@@ -34,14 +35,14 @@ internal class RubberbandScaffoldAnimationController(
         return when (direction) {
             Gesture.SwipeUp,
             Gesture.SwipeDown,
-            -> currentOffset.copy(
+                -> currentOffset.copy(
                 x = 0f,
                 y = (currentOffset.y + adjustedDelta.y).coerceIn(-threshold, threshold),
             )
 
             Gesture.SwipeLeft,
             Gesture.SwipeRight,
-            -> currentOffset.copy(
+                -> currentOffset.copy(
                 x = (currentOffset.x + adjustedDelta.x).coerceIn(-threshold, threshold),
                 y = 0f,
             )
@@ -92,4 +93,8 @@ internal class RubberbandScaffoldAnimationController(
     ): Offset3D = Offset3D.Zero
 
     override fun calculatePredictiveBackProgress(progress: Float): Float = 1f - progress
+
+    override fun getHapticFeedbackType(): HapticFeedbackType {
+        return HapticFeedbackType.GestureThresholdActivate
+    }
 }

@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imeAnimationSource
 import androidx.compose.foundation.layout.imeAnimationTarget
@@ -66,12 +65,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -291,20 +288,6 @@ internal class LauncherScaffoldState(
 
     private var currentOffset3D by mutableStateOf(initialOffset3D)
 
-    private fun isOverThreshold(animation: ScaffoldAnimation, offset: Offset3D): Boolean {
-        return when (animation) {
-            ScaffoldAnimation.Rubberband -> {
-                offset.x.absoluteValue > rubberbandThreshold || offset.y.absoluteValue > rubberbandThreshold
-            }
-
-            ScaffoldAnimation.Push -> {
-                offset.x.absoluteValue > size.width * 0.5f || offset.y.absoluteValue > size.height * 0.5f
-            }
-
-            ScaffoldAnimation.ZoomIn -> false
-        }
-    }
-
     val currentOffset: Offset
         get() = currentOffset3D.toOffset2D()
     val currentZOffset: Float
@@ -498,7 +481,8 @@ internal class LauncherScaffoldState(
 
         val gesture = config[direction] ?: return
         val controller = getAnimationController(gesture.animation) ?: return
-        val wasOverThreshold = isOverThreshold(gesture.animation, currentOffset3D)
+
+        val previousTargetPage = controller.calculateTargetPage(direction, currentOffset3D, Velocity.Zero, currentPage, size)
 
         val targetOffset = controller.calculateOffset(
             direction = direction,
@@ -511,9 +495,10 @@ internal class LauncherScaffoldState(
         )
         currentOffset3D = targetOffset
 
-        val isOverThreshold = isOverThreshold(gesture.animation, currentOffset3D)
-        if (wasOverThreshold != isOverThreshold) {
-            onHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+        val targetPage = controller.calculateTargetPage(direction, targetOffset, Velocity.Zero, currentPage, size)
+
+        if (targetPage != previousTargetPage) {
+            onHapticFeedback(controller.getHapticFeedbackType())
         }
     }
 
@@ -587,7 +572,6 @@ internal class LauncherScaffoldState(
 
         val controller = getAnimationController(gesture.animation) ?: return
         val currentOffset3DValue = currentOffset3D
-        val wasOverThreshold = isOverThreshold(gesture.animation, currentOffset3DValue)
 
         val targetPage = if (disallowPageChange) {
             currentPage
@@ -608,16 +592,9 @@ internal class LauncherScaffoldState(
             size = size,
         )
 
-        if (gesture.animation == ScaffoldAnimation.Push) {
-            val isOverThreshold = isOverThreshold(gesture.animation, targetOffset)
-            if (wasOverThreshold != isOverThreshold) {
-                onHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-            }
-        }
-
         val didPageChange = isSettledOnSecondaryPage != wasPageOpen
-        if (didPageChange && gesture.animation == ScaffoldAnimation.Rubberband) {
-            onHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+        if (didPageChange) {
+            onHapticFeedback(controller.getHapticFeedbackType())
         }
 
 

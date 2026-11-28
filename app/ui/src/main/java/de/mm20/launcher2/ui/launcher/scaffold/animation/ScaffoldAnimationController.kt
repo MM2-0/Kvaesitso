@@ -1,6 +1,7 @@
 package de.mm20.launcher2.ui.launcher.scaffold.animation
 
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.Velocity
 import de.mm20.launcher2.ui.launcher.scaffold.Gesture
 import de.mm20.launcher2.ui.launcher.scaffold.ScaffoldAnimation
@@ -88,4 +89,8 @@ internal interface ScaffoldAnimationController {
      * Input and output are normalized in range 0..1.
      */
     fun calculatePredictiveBackProgress(progress: Float): Float
+
+    fun getHapticFeedbackType(): HapticFeedbackType {
+        return HapticFeedbackType.GestureThresholdActivate
+    }
 }

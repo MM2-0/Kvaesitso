@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.launcher.scaffold.animation
 
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.Velocity
 import de.mm20.launcher2.ui.launcher.scaffold.Gesture
 import de.mm20.launcher2.ui.launcher.scaffold.ScaffoldAnimation
