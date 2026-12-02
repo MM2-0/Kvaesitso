@@ -6,7 +6,10 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationEndReason
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateDpAsState
@@ -21,9 +24,11 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.draggable2D
 import androidx.compose.foundation.gestures.rememberDraggable2DState
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.add
@@ -31,6 +36,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imeAnimationSource
 import androidx.compose.foundation.layout.imeAnimationTarget
@@ -39,15 +45,21 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.waterfall
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -81,6 +93,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
@@ -95,6 +108,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.searchactions.actions.SearchAction
+import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.SearchBarLevel
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.launcher.SharedLauncherActivity
@@ -116,6 +130,7 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -256,6 +271,7 @@ internal class LauncherScaffoldState(
     initialGesture: Gesture? = null,
     initialIsLocked: Boolean = false,
     initialIsSearchBarHidden: Boolean = false,
+    private val coroutineScope: CoroutineScope,
 ) {
     private val rubberbandAnimationController = RubberbandScaffoldAnimationController(
         rubberbandThreshold = rubberbandThreshold,
@@ -440,6 +456,14 @@ internal class LauncherScaffoldState(
         config[dir]?.component
     }
 
+    /**
+     * The timestamp (millis) when a sticky component can be dismissed on drag end.
+     * Before this timestamp, the page does not change even if the drag is over the threshold.
+     */
+    private var unstickTimer = Animatable(0f)
+
+    val unstickProgress by derivedStateOf { unstickTimer.value }
+
     private val offsetAnimatable =
         Animatable(Offset3D.Zero, Offset3D.VectorConverter)
 
@@ -482,7 +506,13 @@ internal class LauncherScaffoldState(
         val gesture = config[direction] ?: return
         val controller = getAnimationController(gesture.animation) ?: return
 
-        val previousTargetPage = controller.calculateTargetPage(direction, currentOffset3D, Velocity.Zero, currentPage, size)
+        val previousTargetPage = controller.calculateTargetPage(
+            direction,
+            currentOffset3D,
+            Velocity.Zero,
+            currentPage,
+            size
+        )
 
         val targetOffset = controller.calculateOffset(
             direction = direction,
@@ -495,10 +525,30 @@ internal class LauncherScaffoldState(
         )
         currentOffset3D = targetOffset
 
-        val targetPage = controller.calculateTargetPage(direction, targetOffset, Velocity.Zero, currentPage, size)
+        val targetPage = controller.calculateTargetPage (
+            direction,
+            targetOffset,
+            Velocity.Zero,
+            currentPage,
+            size
+        )
 
         if (targetPage != previousTargetPage) {
             onHapticFeedback(controller.getHapticFeedbackType())
+
+            if (currentComponent?.isSticky == true && currentAnimation == ScaffoldAnimation.Rubberband) {
+                if (targetPage != currentPage) {
+                    coroutineScope.launch {
+                        unstickTimer.snapTo(0f)
+                        unstickTimer.animateTo(1f, tween(300))
+                        onHapticFeedback(HapticFeedbackType.LongPress)
+                    }
+                } else {
+                    coroutineScope.launch {
+                        unstickTimer.snapTo(0f)
+                    }
+                }
+            }
         }
     }
 
@@ -573,7 +623,14 @@ internal class LauncherScaffoldState(
         val controller = getAnimationController(gesture.animation) ?: return
         val currentOffset3DValue = currentOffset3D
 
-        val targetPage = if (disallowPageChange) {
+        val canChangePages = if (currentAnimation == ScaffoldAnimation.Rubberband) {
+            currentComponent?.isSticky != true || !unstickTimer.isRunning
+        } else {
+            true
+        }
+        unstickTimer.snapTo(0f)
+
+        val targetPage = if (disallowPageChange || !canChangePages) {
             currentPage
         } else {
             controller.calculateTargetPage(
@@ -1016,6 +1073,7 @@ internal fun LauncherScaffold(
                             initialGesture = it[0] as Gesture?,
                             initialIsSearchBarHidden = it[1] as Boolean,
                             initialIsLocked = it[2] as Boolean,
+                            coroutineScope = scope,
                         )
                     }
                 )
@@ -1029,7 +1087,8 @@ internal fun LauncherScaffold(
                     maxSearchBarOffset = maxSearchBarOffset,
                     onHapticFeedback = {
                         hapticFeedback.performHapticFeedback(it)
-                    }
+                    },
+                    coroutineScope = scope,
                 )
             }
 
@@ -1390,6 +1449,43 @@ internal fun LauncherScaffold(
                         filters = filters,
                         onFiltersChange = { searchVM.setFilters(it) },
                         items = filterBarItems
+                    )
+                }
+            }
+
+            CapturedAnimatedVisibility(
+                state.unstickProgress > 0f,
+                modifier = Modifier
+                    .systemBarsPadding()
+                    .align(if (state.currentOffset.y > 0f) Alignment.TopCenter else Alignment.BottomCenter),
+                enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .height(64.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularWavyProgressIndicator(
+                            modifier = Modifier.size(32.dp),
+                            progress = { state.unstickProgress }
+                        )
+                        Icon(
+                            painter = painterResource(R.drawable.close_20px),
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            contentDescription = null,
+                        )
+                    }
+                    Text(
+                        if (state.unstickProgress < 1f) "Hold to close" else "Release to close",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec()),
                     )
                 }
             }

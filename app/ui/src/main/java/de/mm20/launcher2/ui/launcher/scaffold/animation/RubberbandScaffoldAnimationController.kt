@@ -27,7 +27,10 @@ internal class RubberbandScaffoldAnimationController(
     ): Offset3D {
         val adjustedDelta = when {
             !isAtTop && !isAtBottom -> delta.copy(y = 0f)
-            !isAtTop && isAtBottom -> delta.copy(y = delta.y.coerceAtMost(-currentOffset.y))
+            isAtBottom && (currentOffset.y == 0f && delta.y < 0f || currentOffset.y < 0f) -> delta.copy(
+                y = delta.y.coerceAtMost(-currentOffset.y)
+            )
+
             else -> delta.copy(y = delta.y.coerceAtLeast(-currentOffset.y))
         }
 

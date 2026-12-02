@@ -101,4 +101,11 @@ internal abstract class ScaffoldComponent {
     open suspend fun onDismiss(state: LauncherScaffoldState) {
         isActive = false
     }
+
+    /**
+     * Indicates that this component doesn't want to be dismissed (i.e. because user input is lost).
+     * The component is still dismissable, but it requires more effort.
+     */
+    open val isSticky: Boolean
+        get() = false
 }

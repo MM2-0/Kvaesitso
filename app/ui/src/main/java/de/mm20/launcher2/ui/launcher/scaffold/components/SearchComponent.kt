@@ -5,15 +5,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -45,6 +44,7 @@ internal class SearchComponent(
 
     override val hasIme: Boolean = true
 
+    override var isSticky: Boolean by mutableStateOf(false)
 
     @Composable
     override fun Component(
@@ -61,7 +61,12 @@ internal class SearchComponent(
         }
 
         SideEffect(searchVM.searchQuery.value, searchVM.filters.value) {
+            if (state.currentProgress > 0f && state.currentProgress < 1f) return@SideEffect
             lazyListState.requestScrollToItem(0, 0)
+        }
+
+        SideEffect(searchVM.isSearchEmpty.value) {
+            isSticky = !searchVM.isSearchEmpty.value
         }
 
 
