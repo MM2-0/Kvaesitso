@@ -76,12 +76,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeCap.Companion
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -94,6 +100,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
@@ -109,6 +116,7 @@ import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.searchactions.actions.SearchAction
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.animation.FixedDurationScale
 import de.mm20.launcher2.ui.component.SearchBarLevel
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.launcher.SharedLauncherActivity
@@ -540,7 +548,9 @@ internal class LauncherScaffoldState(
                 if (targetPage != currentPage) {
                     coroutineScope.launch {
                         unstickTimer.snapTo(0f)
-                        unstickTimer.animateTo(1f, tween(300))
+                        withContext(FixedDurationScale) {
+                            unstickTimer.animateTo(1f, tween(300))
+                        }
                         onHapticFeedback(HapticFeedbackType.LongPress)
                     }
                 } else {
@@ -624,7 +634,7 @@ internal class LauncherScaffoldState(
         val currentOffset3DValue = currentOffset3D
 
         val canChangePages = if (currentAnimation == ScaffoldAnimation.Rubberband) {
-            currentComponent?.isSticky != true || !unstickTimer.isRunning
+            currentComponent?.isSticky != true || unstickTimer.value == 1f
         } else {
             true
         }
@@ -837,7 +847,7 @@ internal class LauncherScaffoldState(
         transitionToPage(ScaffoldPage.Secondary, component) {
             animateOffset3DTo(
                 Offset3D(z = 1f),
-                animationSpec = tween(300),
+                animationSpec = tween(350),
             )
             isSettledOnSecondaryPage = true
         }
@@ -1457,13 +1467,18 @@ internal fun LauncherScaffold(
                 state.unstickProgress > 0f,
                 modifier = Modifier
                     .systemBarsPadding()
+                    .padding(vertical = 28.dp)
                     .align(if (state.currentOffset.y > 0f) Alignment.TopCenter else Alignment.BottomCenter),
                 enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
                 exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
             ) {
+                val secondaryContainer = MaterialTheme.colorScheme.secondaryContainer
                 Row(
                     modifier = Modifier
-                        .height(64.dp),
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .height(40.dp)
+                        .padding(start = 4.dp, end = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -1472,7 +1487,21 @@ internal fun LauncherScaffold(
                     ) {
                         CircularWavyProgressIndicator(
                             modifier = Modifier.size(32.dp),
-                            progress = { state.unstickProgress }
+                            progress = { state.unstickProgress },
+                            stroke = Stroke(
+                                width =
+                                    with(LocalDensity.current) {
+                                        2.dp.toPx()
+                                    },
+                                cap = StrokeCap.Round,
+                            ),
+                            trackStroke = Stroke(
+                                width =
+                                    with(LocalDensity.current) {
+                                        2.dp.toPx()
+                                    },
+                                cap = StrokeCap.Round,
+                            )
                         )
                         Icon(
                             painter = painterResource(R.drawable.close_20px),
@@ -1482,9 +1511,11 @@ internal fun LauncherScaffold(
                         )
                     }
                     Text(
-                        if (state.unstickProgress < 1f) "Hold to close" else "Release to close",
+                        stringResource(
+                            if (state.unstickProgress < 1f) R.string.hold_to_close else R.string.release_to_close,
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmallEmphasized,
                         modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec()),
                     )
                 }
