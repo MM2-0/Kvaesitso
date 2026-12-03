@@ -106,6 +106,7 @@
     <string name="file_meta_duration">Länge: %1$s</string>
     <!-- File metadata, year of audio tracks -->
     <string name="file_meta_year">Jahr: %1$s</string>
+    <string name="file_meta_date">Datum: %1$s</string>
     <!-- File size -->
     <string name="file_meta_size">Größe: %1$s</string>
     <!-- File path -->
@@ -1057,4 +1058,6 @@
     <string name="typo_preview_medium2">Größe</string>
     <string name="typo_preview_long">Fußgänger überqueren\ndie Straße mit 1234790</string>
     <string name="preference_category_donate">Entwicklung unterstützen</string>
+    <string name="hold_to_close">Zum Schließen halten</string>
+    <string name="release_to_close">Zum Schließen loslassen</string>
 </resources>
