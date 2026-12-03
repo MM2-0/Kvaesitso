@@ -942,4 +942,7 @@
     <string name="missing_permission_local_network">%1$s darf aktuell keine Geräte im lokalen Netzwerk finden.</string>
     <string name="menu_app_lock">App-Sperre</string>
     <string name="menu_remove_app_lock">App-Sperre entfernen</string>
+    <string name="file_meta_date">Datum: %1$s</string>
+    <string name="hold_to_close">Zum Schließen halten</string>
+    <string name="release_to_close">Zum Schließen loslassen</string>
 </resources>
