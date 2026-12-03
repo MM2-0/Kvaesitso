@@ -941,4 +941,6 @@
     <string name="file_meta_date">Dátum: %1$s</string>
     <string name="menu_app_lock">Alkalmazászár</string>
     <string name="menu_remove_app_lock">Alkalmazászár eltávolítása</string>
+    <string name="hold_to_close">Tartsa a bezáráshoz</string>
+    <string name="release_to_close">Engedje el a bezáráshoz</string>
 </resources>
