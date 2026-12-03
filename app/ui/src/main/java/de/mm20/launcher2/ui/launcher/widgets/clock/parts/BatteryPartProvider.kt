@@ -41,7 +41,9 @@ class BatteryPartProvider(
 
         chargingInfo.collectLatest {
             batteryInfo.value = it
-            if (batteryStatusVisibility == BatteryStatusVisibility.Hide) {
+            if (it.level !in 0..100) {
+                send(0)
+            } else if (batteryStatusVisibility == BatteryStatusVisibility.Hide) {
                 send(0)
             } else if (batteryStatusVisibility == BatteryStatusVisibility.Always) {
                 send(10)
