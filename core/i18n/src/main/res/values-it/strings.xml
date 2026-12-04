@@ -1092,4 +1092,6 @@
     <string name="typo_preview_medium2">Libertà</string>
     <string name="typo_preview_long">Quel bizzarro caffè costa 124,79€\nma già 0 esperti l’han capito</string>
     <string name="preference_category_donate">Sostieni lo sviluppo</string>
+    <string name="hold_to_close">Tieni premuto per chiudere</string>
+    <string name="release_to_close">Rilascia per chiudere</string>
 </resources>
