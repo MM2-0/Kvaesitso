@@ -954,4 +954,6 @@
     <string name="file_meta_date">Data: %1$s</string>
     <string name="menu_remove_app_lock">Rimuovi blocco app</string>
     <string name="menu_app_lock">Blocco app</string>
+    <string name="release_to_close">Rilascia per chiudere</string>
+    <string name="hold_to_close">Tieni premuto per chiudere</string>
 </resources>
