@@ -1105,4 +1105,6 @@
     <string name="typo_preview_medium2">Előnézet</string>
     <string name="typo_preview_long">Árvíztűrő tükörfúrógép\n0123456789</string>
     <string name="preference_category_donate">Fejlesztés támogatása</string>
+    <string name="hold_to_close">Tartsa a bezáráshoz</string>
+    <string name="release_to_close">Engedje el a bezáráshoz</string>
 </resources>
