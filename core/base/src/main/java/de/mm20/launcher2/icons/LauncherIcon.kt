@@ -2,11 +2,15 @@ package de.mm20.launcher2.icons
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withScale
 import de.mm20.launcher2.ktx.drawWithColorFilter
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +19,8 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import palettes.TonalPalette
 import java.lang.ref.WeakReference
+import java.nio.ByteBuffer
+import kotlin.math.roundToInt
 
 sealed interface LauncherIcon
 
@@ -55,8 +61,24 @@ data class StaticLauncherIcon(
                     Rect(0, 0, canvas.width, canvas.height), Paint().apply {
                         xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
                     })
-                renderLayer(canvas, backgroundLayer, settings.bgThemeColor, settings.bgTone)
-                renderLayer(canvas, foregroundLayer, settings.fgThemeColor, settings.fgTone)
+                val monochromeDarkColor = getTone(settings.bgThemeColor, settings.bgTone)
+                val monochromeBrightColor = getTone(settings.fgThemeColor, settings.fgTone)
+                renderLayer(
+                    canvas,
+                    backgroundLayer,
+                    settings.bgThemeColor,
+                    settings.bgTone,
+                    monochromeDarkColor,
+                    monochromeBrightColor,
+                )
+                renderLayer(
+                    canvas,
+                    foregroundLayer,
+                    settings.fgThemeColor,
+                    settings.fgTone,
+                    monochromeDarkColor,
+                    monochromeBrightColor,
+                )
                 cachedBitmap = WeakReference(bmp)
                 cachedRenderSettings = settings
                 bmp
@@ -65,7 +87,14 @@ data class StaticLauncherIcon(
         return bmp
     }
 
-    private fun renderLayer(canvas: Canvas, layer: LauncherIconLayer, themeColor: Int, tone: Int) {
+    private fun renderLayer(
+        canvas: Canvas,
+        layer: LauncherIconLayer,
+        themeColor: Int,
+        tone: Int,
+        monochromeDarkColor: Int,
+        monochromeBrightColor: Int,
+    ) {
         when(layer) {
             is ColorLayer -> {
                 val paint = Paint()
@@ -83,6 +112,12 @@ data class StaticLauncherIcon(
                     layer.icon.draw(canvas)
                 }
             }
+            is MonochromeIconLayer -> drawMonochromeLayer(
+                canvas,
+                layer,
+                monochromeDarkColor,
+                monochromeBrightColor,
+            )
             is TintedIconLayer -> {
                 val color = if (layer.color == 0) themeColor else getTone(layer.color, tone)
                 canvas.withScale(
@@ -99,6 +134,136 @@ data class StaticLauncherIcon(
             }
             else -> {}
         }
+    }
+
+    /**
+     * Based on the AOSP MonochromeIconFactory class,
+     *
+     * Copyright (C) 2024 The Android Open Source Project
+     *
+     * Licensed under the Apache License, Version 2.0 (the "License");
+     * you may not use this file except in compliance with the License.
+     * You may obtain a copy of the License at
+     *
+     *      http://www.apache.org/licenses/LICENSE-2.0
+     *
+     * Unless required by applicable law or agreed to in writing, software
+     * distributed under the License is distributed on an "AS IS" BASIS,
+     * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     * See the License for the specific language governing permissions and
+     * limitations under the License.
+     *
+     * Original source code: https://cs.android.com/android/platform/superproject/+/android-latest-release:frameworks/libs/systemui/iconloaderlib/src/com/android/launcher3/icons/MonochromeIconFactory.java;l=1?q=monochromeicon
+     */
+    private fun drawMonochromeLayer(
+        canvas: Canvas,
+        layer: MonochromeIconLayer,
+        darkColor: Int,
+        brightColor: Int,
+    ) {
+        val width = canvas.width
+        val height = canvas.height
+        val flatBitmap = createBitmap(width, height)
+        val alphaBitmap = createBitmap(width, height, Bitmap.Config.ALPHA_8)
+        val coverageBitmap = createBitmap(width, height)
+        try {
+            val drawable = layer.icon
+            val oldBounds = Rect(drawable.bounds)
+            try {
+                drawable.setBounds(0, 0, width, height)
+                Canvas(flatBitmap).apply {
+                    drawColor(Color.BLACK)
+                    drawable.draw(this)
+                }
+                drawable.draw(Canvas(coverageBitmap))
+            } finally {
+                drawable.bounds = oldBounds
+            }
+
+            val matrix = ColorMatrix().apply {
+                val values = array
+                values[15] = .3333f
+                values[16] = .3333f
+                values[17] = .3333f
+                values[18] = 0f
+                values[19] = 0f
+            }
+            Canvas(alphaBitmap).drawBitmap(
+                flatBitmap,
+                0f,
+                0f,
+                Paint(Paint.FILTER_BITMAP_FLAG).apply {
+                    colorFilter = ColorMatrixColorFilter(matrix)
+                },
+            )
+
+            val rowBytes = alphaBitmap.rowBytes
+            val maskPixels = ByteArray(rowBytes * height)
+            val buffer = ByteBuffer.wrap(maskPixels)
+            alphaBitmap.copyPixelsToBuffer(buffer)
+
+            val coveragePixels = IntArray(width * height)
+            coverageBitmap.getPixels(coveragePixels, 0, width, 0, 0, width, height)
+            val mapping = layer.toneMapping
+            val sourceRange = mapping.brightLuminance - mapping.darkLuminance
+            val colorMap = IntArray(256) {
+                interpolateColor(darkColor, brightColor, it / 255f)
+            }
+            val outputPixels = IntArray(width * height)
+            for (y in 0 until height) {
+                for (x in 0 until width) {
+                    val coverage = Color.alpha(coveragePixels[y * width + x])
+                    val mask = maskPixels[y * rowBytes + x].toInt() and 0xff
+                    val mappedLuminance = if (sourceRange <= 0) {
+                        128
+                    } else {
+                        val position = (
+                            (mask - mapping.darkLuminance).toFloat() / sourceRange
+                            ).coerceIn(0f, 1f)
+                        val contrastPosition = position * position * (3f - 2f * position)
+                        (contrastPosition * 255f).roundToInt()
+                    }
+                    val color = colorMap[mappedLuminance]
+                    val alpha = coverage * Color.alpha(color) / 255
+                    outputPixels[y * width + x] = (color and 0x00ffffff) or (alpha shl 24)
+                }
+            }
+            flatBitmap.setPixels(outputPixels, 0, width, 0, 0, width, height)
+
+            val destination = Rect(0, 0, width, height)
+            canvas.withScale(
+                layer.scale,
+                layer.scale,
+                width / 2f,
+                height / 2f,
+            ) {
+                drawBitmap(
+                    flatBitmap,
+                    destination,
+                    destination,
+                    Paint(Paint.FILTER_BITMAP_FLAG),
+                )
+            }
+        } finally {
+            flatBitmap.recycle()
+            alphaBitmap.recycle()
+            coverageBitmap.recycle()
+        }
+    }
+
+    private fun interpolateColor(start: Int, end: Int, fraction: Float): Int {
+        val amount = fraction.coerceIn(0f, 1f)
+        fun interpolate(startChannel: Int, endChannel: Int): Int =
+            (startChannel + (endChannel - startChannel) * amount)
+                .roundToInt()
+                .coerceIn(0, 255)
+
+        return Color.argb(
+            interpolate(Color.alpha(start), Color.alpha(end)),
+            interpolate(Color.red(start), Color.red(end)),
+            interpolate(Color.green(start), Color.green(end)),
+            interpolate(Color.blue(start), Color.blue(end)),
+        )
     }
 
     private fun getTone(argb: Int, tone: Int): Int {

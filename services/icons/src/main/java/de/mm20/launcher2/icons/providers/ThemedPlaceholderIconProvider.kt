@@ -36,8 +36,9 @@ internal class ThemedPlaceholderIconProvider(
             is VectorLayer -> layer.copy(color = 0)
             is TextLayer -> layer.copy(color = 0)
             is TintedIconLayer -> layer.copy(color = 0)
-            is TintedClockLayer -> return layer.copy(color = 0)
-            is TransparentLayer -> return layer
+            is TintedClockLayer -> layer.copy(color = 0)
+            is TransparentLayer -> layer
+            is MonochromeIconLayer -> layer
         }
     }
 

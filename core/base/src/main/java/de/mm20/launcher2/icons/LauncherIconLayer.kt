@@ -10,6 +10,17 @@ data class StaticIconLayer(
     val scale: Float = 1f,
 ) : LauncherIconLayer
 
+data class MonochromeIconLayer(
+    val icon: Drawable,
+    val scale: Float = 1f,
+    val toneMapping: MonochromeToneMapping = MonochromeToneMapping(0, 255),
+) : LauncherIconLayer
+
+data class MonochromeToneMapping(
+    val darkLuminance: Int,
+    val brightLuminance: Int,
+)
+
 data class ColorLayer(
     val color: Int = 0,
 ) : LauncherIconLayer
