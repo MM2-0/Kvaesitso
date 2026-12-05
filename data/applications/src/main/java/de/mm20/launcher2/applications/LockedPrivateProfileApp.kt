@@ -21,6 +21,7 @@ import de.mm20.launcher2.search.SearchableSerializer
 internal data class LockedPrivateProfileApp(
     override val label: String,
     override val componentName: ComponentName,
+    internal val targetActivity: String?,
     override val user: UserHandle,
     internal val userSerialNumber: Long,
 ) : Application {

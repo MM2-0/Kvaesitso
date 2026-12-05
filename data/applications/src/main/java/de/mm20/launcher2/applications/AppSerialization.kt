@@ -20,7 +20,8 @@ import kotlinx.serialization.Serializable
 internal data class SerializedLauncherApp(
     @SerialName("package") val packageName: String,
     val activity: String,
-    val user: Long?,
+    val targetActivity: String? = null,
+    val user: Long? = null,
 )
 
 internal class LockedPrivateProfileAppSerializer : SearchableSerializer {
@@ -29,6 +30,7 @@ internal class LockedPrivateProfileAppSerializer : SearchableSerializer {
         val json = SerializedLauncherApp(
             packageName = searchable.componentName.packageName,
             activity = searchable.componentName.className,
+            targetActivity = searchable.targetActivity,
             user = searchable.userSerialNumber,
         )
         return Json.Lenient.encodeToString(json)
@@ -44,6 +46,7 @@ class LauncherAppSerializer : SearchableSerializer {
         val json = SerializedLauncherApp(
             packageName = searchable.componentName.packageName,
             activity = searchable.componentName.className,
+            targetActivity = searchable.targetActivity,
             user = searchable.userSerialNumber,
         )
         return Json.Lenient.encodeToString(json)
@@ -76,6 +79,7 @@ class LauncherAppDeserializer(val context: Context) : SearchableDeserializer {
                     return LockedPrivateProfileApp(
                         label = context.getString(R.string.app_label_locked_profile),
                         componentName = componentName,
+                        targetActivity = json.targetActivity,
                         user = user,
                         userSerialNumber = userSerial
                     )
@@ -85,7 +89,22 @@ class LauncherAppDeserializer(val context: Context) : SearchableDeserializer {
             val intent = Intent().also {
                 it.component = componentName
             }
-            val launcherActivityInfo = launcherApps.resolveActivity(intent, user) ?: return null
+            var launcherActivityInfo = launcherApps.resolveActivity(intent, user)
+
+            if (isAtLeastApiLevel(31)) {
+                if (launcherActivityInfo == null && json.targetActivity != null) {
+                    val activities = launcherApps.getActivityList(pkg, user)
+                    for (ac in activities) {
+                        if (ac.activityInfo.targetActivity == json.targetActivity) {
+                            launcherActivityInfo = ac
+                            break
+                        }
+                    }
+                }
+            }
+
+            launcherActivityInfo ?: return null
+
             return LauncherApp(context, launcherActivityInfo)
         } catch (e: SecurityException) {
             Log.e("MM20", "Failed to deserialize app: $serialized", e)
