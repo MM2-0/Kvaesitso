@@ -12,17 +12,26 @@ import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.search.SearchableDeserializer
 import de.mm20.launcher2.search.SearchableSerializer
-import de.mm20.launcher2.search.StringNormalizer
-import org.json.JSONObject
+import de.mm20.launcher2.serialization.Json
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+internal data class SerializedLauncherApp(
+    @SerialName("package") val packageName: String,
+    val activity: String,
+    val user: Long?,
+)
 
 internal class LockedPrivateProfileAppSerializer : SearchableSerializer {
     override fun serialize(searchable: SavableSearchable): String {
         searchable as LockedPrivateProfileApp
-        val json = JSONObject()
-        json.put("package", searchable.componentName.packageName)
-        json.put("activity", searchable.componentName.className)
-        json.put("user", searchable.userSerialNumber)
-        return json.toString()
+        val json = SerializedLauncherApp(
+            packageName = searchable.componentName.packageName,
+            activity = searchable.componentName.className,
+            user = searchable.userSerialNumber,
+        )
+        return Json.Lenient.encodeToString(json)
     }
 
     override val typePrefix: String
@@ -32,11 +41,12 @@ internal class LockedPrivateProfileAppSerializer : SearchableSerializer {
 class LauncherAppSerializer : SearchableSerializer {
     override fun serialize(searchable: SavableSearchable): String {
         searchable as LauncherApp
-        val json = JSONObject()
-        json.put("package", searchable.componentName.packageName)
-        json.put("activity", searchable.componentName.className)
-        json.put("user", searchable.userSerialNumber)
-        return json.toString()
+        val json = SerializedLauncherApp(
+            packageName = searchable.componentName.packageName,
+            activity = searchable.componentName.className,
+            user = searchable.userSerialNumber,
+        )
+        return Json.Lenient.encodeToString(json)
     }
 
     override val typePrefix: String
@@ -46,18 +56,18 @@ class LauncherAppSerializer : SearchableSerializer {
 class LauncherAppDeserializer(val context: Context) : SearchableDeserializer {
     override suspend fun deserialize(serialized: String): SavableSearchable? {
         try {
-            val json = JSONObject(serialized)
+            val json = Json.Lenient.decodeFromString<SerializedLauncherApp>(serialized)
             val launcherApps = context.getSystemService<LauncherApps>()!!
             val userManager = context.getSystemService<UserManager>()!!
-            val userSerial = json.optLong("user", -1L)
-            val user = if (userSerial == -1L) Process.myUserHandle() else (userManager.getUserForSerialNumber(userSerial) ?: return null)
+            val userSerial = json.user
+            val user = if (userSerial == null) Process.myUserHandle() else (userManager.getUserForSerialNumber(userSerial) ?: return null)
 
-            val pkg = json.getString("package")
-            val activity = json.getString("activity")
+            val pkg = json.packageName
+            val activity = json.activity
 
             val componentName = ComponentName(pkg, activity)
 
-            if (isAtLeastApiLevel(35)) {
+            if (isAtLeastApiLevel(35) && userSerial != null) {
                 val launcherUser = launcherApps.getLauncherUserInfo(user) ?: return null
                 if (launcherUser.userType == UserManager.USER_TYPE_PROFILE_PRIVATE && userManager.isQuietModeEnabled(
                         user
