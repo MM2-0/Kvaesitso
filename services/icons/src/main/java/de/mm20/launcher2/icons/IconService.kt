@@ -226,7 +226,7 @@ class IconService internal constructor(
         customIcon: CustomIcon?,
         forceCacheUpdate: Boolean = false,
     ): LauncherIcon? {
-        val cacheKey = searchable.key + customIcon.hashCode() + providers.hashCode() + transformations.hashCode()
+        val cacheKey = searchable.iconKey + customIcon.hashCode() + providers.hashCode() + transformations.hashCode()
 
         var icon: LauncherIcon? = if (forceCacheUpdate) null else cache.get(cacheKey)
         if (icon != null) {

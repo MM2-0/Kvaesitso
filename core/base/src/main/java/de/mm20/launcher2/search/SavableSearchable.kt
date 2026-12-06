@@ -10,6 +10,9 @@ import java.text.Collator
 interface SavableSearchable : Searchable, Comparable<SavableSearchable>  {
     val key: String
 
+    val iconKey: String
+        get() = key
+
     val label: String
     val labelOverride: String?
         get() = null

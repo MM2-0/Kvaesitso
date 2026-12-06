@@ -99,6 +99,8 @@ internal data class LauncherApp(
         get() = if (isMainProfile) "${domain}://${componentName.packageName}:${targetActivity ?: componentName.className}"
         else "${domain}://${componentName.packageName}:${targetActivity ?: componentName.className}:${userSerialNumber}"
 
+    override val iconKey: String
+        get() = "${domain}://${componentName.packageName}:${componentName.className}:${userSerialNumber}"
 
     override suspend fun loadIcon(
         context: Context,
