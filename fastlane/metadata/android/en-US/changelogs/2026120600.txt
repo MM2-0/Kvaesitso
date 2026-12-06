@@ -1,0 +1,6 @@
+- improved fuzzy matching in app search (thanks to @TeoIlie)
+- added support for Android 17 QRP 2's app lock feature
+- improved the generation of forced themed icons
+- added a "Metric (scientific)" unit system option which uses m/s for wind speeds instead of km/h
+- closing active search now requires swiping and holding briefly to prevent accidental clearing
+- fix: activity aliases are now treated as the same app
