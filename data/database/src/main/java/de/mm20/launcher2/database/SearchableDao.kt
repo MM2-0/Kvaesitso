@@ -216,6 +216,16 @@ interface SearchableDao {
         update(item)
     }
 
-    @Query("UPDATE Searchable SET `key` = :newKey WHERE `key` = :oldKey")
-    suspend fun updateKey(oldKey: String, newKey: String)
+    @Transaction
+    suspend fun updateKey(oldKey: String, newKey: String) {
+        updateSearchableKey(oldKey, newKey)
+        updateCustomAttributes(oldKey, newKey)
+    }
+
+
+    @Query("UPDATE OR REPLACE Searchable SET `key` = :newKey WHERE `key` = :oldKey")
+    suspend fun updateSearchableKey(oldKey: String, newKey: String)
+
+    @Query("UPDATE CustomAttributes SET `key` = :newKey WHERE `key` = :oldKey")
+    suspend fun updateCustomAttributes(oldKey: String, newKey: String)
 }

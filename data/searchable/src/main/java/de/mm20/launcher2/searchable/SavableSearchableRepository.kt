@@ -413,6 +413,9 @@ internal class SavableSearchableRepositoryImpl(
         }
         val searchable = deserializer?.deserialize(entity.serializedSearchable)
         if (searchable == null) removeInvalidItem(entity.key)
+        if (searchable!= null && searchable.key != entity.key) {
+            repairKeyMismatch(entity.key, searchable.key)
+        }
         return SavedSearchable(
             key = entity.key,
             searchable = searchable,
@@ -426,6 +429,12 @@ internal class SavableSearchableRepositoryImpl(
     private fun removeInvalidItem(key: String) {
         scope.launch {
             database.searchableDao().delete(key)
+        }
+    }
+
+    private fun repairKeyMismatch(oldKey: String, newKey: String) {
+        scope.launch {
+            database.searchableDao().updateKey(oldKey, newKey)
         }
     }
 
