@@ -1,14 +1,28 @@
 package de.mm20.launcher2.services.favorites
 
+import de.mm20.launcher2.events.EmptyEvent
+import de.mm20.launcher2.events.PackageInvalidationEvent
+import de.mm20.launcher2.events.SystemEventBus
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.searchable.PinnedLevel
 import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.searchable.VisibilityLevel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlin.time.Duration.Companion.seconds
 
-class FavoritesService(
+class FavoritesService internal constructor(
     private val searchableRepository: SavableSearchableRepository,
+    private val systemEventBus: SystemEventBus,
 ) {
+    private var packageChangedEvents = systemEventBus.events
+        .filter { it is PackageInvalidationEvent }
+        .debounce(1.seconds)
+        .onStart { emit(EmptyEvent) }
+
     fun getFavorites(
         includeTypes: List<String>? = null,
         excludeTypes: List<String>? = null,
@@ -16,14 +30,16 @@ class FavoritesService(
         maxPinnedLevel: PinnedLevel = PinnedLevel.ManuallySorted,
         limit: Int = 100,
     ): Flow<List<SavableSearchable>> {
-        return searchableRepository.get(
-            includeTypes = includeTypes,
-            excludeTypes = excludeTypes,
-            minPinnedLevel = minPinnedLevel,
-            maxPinnedLevel = maxPinnedLevel,
-            limit = limit,
-            minVisibility = VisibilityLevel.SearchOnly,
-        )
+        return packageChangedEvents.flatMapLatest {
+            searchableRepository.get(
+                includeTypes = includeTypes,
+                excludeTypes = excludeTypes,
+                minPinnedLevel = minPinnedLevel,
+                maxPinnedLevel = maxPinnedLevel,
+                limit = limit,
+                minVisibility = VisibilityLevel.SearchOnly,
+            )
+        }
     }
 
     fun isPinned(searchable: SavableSearchable): Flow<Boolean> {
