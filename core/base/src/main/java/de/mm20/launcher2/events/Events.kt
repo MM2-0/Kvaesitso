@@ -15,56 +15,88 @@ sealed interface Event
  * systemEventBus.events.onStart { emit(EmptyEvent) }.collect { ... }
  * ```
  */
-object EmptyEvent: Event, LauncherAppsEvent
+object EmptyEvent: Event
 
-sealed interface LauncherAppsEvent: Event
+/**
+ * Common interface for Events that change the availability of an installed package.
+ * Can be used to narrow down the event stream to events that affect a specific package
+ *
+ * Example:
+ * ```kt
+ * systemEventBus.events
+ *    .filterIsInstance<PackageInvalidationEvent>()
+ *    .filter { it.packageName == pkg }
+ *    .collect { ... }
+ * ```
+ */
+sealed interface PackageInvalidationEvent: Event {
+    val packageName: String
+    val user: UserHandle
+}
+
+/**
+ * Common interface for Events that change the availability of multiple installed packages.
+ * Can be used to narrow down the event stream to events that affect specific packages.
+ *
+ * Example:
+ * ```kt
+ * systemEventBus.events
+ *    .filterIsInstance<PackagesInvalidationEvent>()
+ *    .filter { it.packageNames.contains(pkg) }
+ *    .collect { ... }
+ * ```
+ */
+sealed interface PackagesInvalidationEvent: Event {
+    val packageNames: List<String>
+    val user: UserHandle
+}
 
 /**
  * An event that is emitted when [android.content.pm.LauncherApps.Callback.onPackageAdded] is called.
  * @see [android.content.pm.LauncherApps.Callback.onPackageAdded]
  */
 data class PackageAddedEvent(
-    val packageName: String,
-    val user: UserHandle,
-): LauncherAppsEvent
+    override val packageName: String,
+    override val user: UserHandle,
+): Event, PackageInvalidationEvent
 
 /**
  * An event that is emitted when [android.content.pm.LauncherApps.Callback.onPackageChanged] is called.
  * @see [android.content.pm.LauncherApps.Callback.onPackageChanged]
  */
 data class PackageChangedEvent(
-    val packageName: String,
-    val user: UserHandle,
-): LauncherAppsEvent
+    override val packageName: String,
+    override val user: UserHandle,
+): Event, PackageInvalidationEvent
 
 /**
  * An event that is emitted when [android.content.pm.LauncherApps.Callback.onPackageRemoved] is called.
  * @see [android.content.pm.LauncherApps.Callback.onPackageRemoved]
  */
 data class PackageRemovedEvent(
-    val packageName: String,
-    val user: UserHandle,
-): LauncherAppsEvent
+    override val packageName: String,
+    override val user: UserHandle,
+): Event, PackageInvalidationEvent
 
 /**
  * An event that is emitted when [android.content.pm.LauncherApps.Callback.onPackagesAvailable] is called.
  * @see [android.content.pm.LauncherApps.Callback.onPackagesAvailable]
  */
 data class PackagesAvailableEvent(
-    val packageNames: List<String>,
-    val user: UserHandle,
+    override val packageNames: List<String>,
+    override val user: UserHandle,
     val replacing: Boolean,
-): LauncherAppsEvent
+): Event, PackagesInvalidationEvent
 
 /**
  * An event that is emitted when [android.content.pm.LauncherApps.Callback.onPackagesUnavailable] is called.
  * @see [android.content.pm.LauncherApps.Callback.onPackagesUnavailable]
  */
 data class PackagesUnavailableEvent(
-    val packageNames: List<String>,
-    val user: UserHandle,
+    override val packageNames: List<String>,
+    override val user: UserHandle,
     val replacing: Boolean,
-): LauncherAppsEvent
+): Event, PackagesInvalidationEvent
 
 /**
  * An event that is emitted when [android.content.pm.LauncherApps.Callback.onPackageLoadingProgressChanged] is called.
@@ -74,25 +106,25 @@ data class PackageLoadingProgressChangedEvent(
     val packageName: String,
     val user: UserHandle,
     val progress: Float,
-): LauncherAppsEvent
+): Event
 
 /**
  * An event that is emitted when [android.content.pm.LauncherApps.Callback.onPackagesSuspended] is called.
  * @see [android.content.pm.LauncherApps.Callback.onPackagesSuspended]
  */
 data class PackagesSuspendedEvent(
-    val packageNames: List<String>,
-    val user: UserHandle,
-): LauncherAppsEvent
+    override val packageNames: List<String>,
+    override val user: UserHandle,
+): Event, PackagesInvalidationEvent
 
 /**
  * An event that is emitted when [android.content.pm.LauncherApps.Callback.onPackagesUnsuspended] is called.
  * @see [android.content.pm.LauncherApps.Callback.onPackagesUnsuspended]
  */
 data class PackagesUnsuspendedEvent(
-    val packageNames: List<String>,
-    val user: UserHandle,
-): LauncherAppsEvent
+    override val packageNames: List<String>,
+    override val user: UserHandle,
+): Event, PackagesInvalidationEvent
 
 /**
  * An event that is emitted when [android.content.pm.LauncherApps.Callback.onShortcutsChanged] is called.
@@ -102,7 +134,7 @@ data class ShortcutsChangedEvent(
     val packageName: String,
     val shortcuts: List<ShortcutInfo>,
     val user: UserHandle,
-): LauncherAppsEvent
+): Event
 
 /**
  * An event that is emitted when [android.content.pm.LauncherApps.Callback.onUserConfigChanged] is called.
@@ -110,4 +142,4 @@ data class ShortcutsChangedEvent(
  */
 data class UserConfigChangedEvent(
     val launcherUserInfo: LauncherUserInfo,
-): LauncherAppsEvent
+): Event

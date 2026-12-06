@@ -12,20 +12,23 @@ import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
 import de.mm20.launcher2.data.customattrs.CustomIcon
 import de.mm20.launcher2.data.customattrs.CustomIconPackIcon
 import de.mm20.launcher2.data.customattrs.CustomTextIcon
-import de.mm20.launcher2.data.customattrs.LegacyCustomIconPackIcon
 import de.mm20.launcher2.data.customattrs.CustomThemedIcon
 import de.mm20.launcher2.data.customattrs.DefaultPlaceholderIcon
 import de.mm20.launcher2.data.customattrs.ForceThemedIcon
+import de.mm20.launcher2.data.customattrs.LegacyCustomIconPackIcon
 import de.mm20.launcher2.data.customattrs.UnmodifiedSystemDefaultIcon
+import de.mm20.launcher2.events.PackageInvalidationEvent
+import de.mm20.launcher2.events.PackagesInvalidationEvent
+import de.mm20.launcher2.events.SystemEventBus
 import de.mm20.launcher2.icons.providers.CalendarIconProvider
 import de.mm20.launcher2.icons.providers.CompatIconProvider
 import de.mm20.launcher2.icons.providers.CustomIconPackIconProvider
 import de.mm20.launcher2.icons.providers.CustomTextIconProvider
-import de.mm20.launcher2.icons.providers.LegacyCustomIconPackIconProvider
 import de.mm20.launcher2.icons.providers.CustomThemedIconProvider
 import de.mm20.launcher2.icons.providers.DynamicClockIconProvider
 import de.mm20.launcher2.icons.providers.IconPackIconProvider
 import de.mm20.launcher2.icons.providers.IconProvider
+import de.mm20.launcher2.icons.providers.LegacyCustomIconPackIconProvider
 import de.mm20.launcher2.icons.providers.PlaceholderIconProvider
 import de.mm20.launcher2.icons.providers.SystemIconProvider
 import de.mm20.launcher2.icons.providers.ThemedPlaceholderIconProvider
@@ -38,29 +41,33 @@ import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.preferences.ui.IconSettings
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.SavableSearchable
-import de.mm20.launcher2.search.Searchable
 import de.mm20.launcher2.search.Tag
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMap
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 
-class IconService(
+class IconService internal constructor(
     val context: Context,
     private val iconPackManager: IconPackManager,
     private val settings: IconSettings,
+    private val systemEventBus: SystemEventBus,
     private val customAttributesRepository: CustomAttributesRepository,
 ) {
 
@@ -70,7 +77,7 @@ class IconService(
         }
     }
 
-    private val scope = CoroutineScope(Job() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val cache = LruCache<String, LauncherIcon>(200)
 
@@ -80,6 +87,10 @@ class IconService(
      * Signal that installed icon packs have been updated. Force a reload of all icons.
      */
     private val iconPacksUpdated = MutableSharedFlow<Unit>(1)
+
+    private val packageInvalidationEvents = systemEventBus.events
+        .filter { it is PackageInvalidationEvent || it is PackagesInvalidationEvent }
+        .shareIn(scope, SharingStarted.WhileSubscribed())
 
     private val transformations: MutableStateFlow<List<LauncherIconTransformation>> =
         MutableStateFlow(
@@ -147,11 +158,16 @@ class IconService(
         }
     }
 
-    fun getCustomIcon(searchable: SavableSearchable) : Flow<CustomIcon?> {
+    fun getCustomIcon(searchable: SavableSearchable): Flow<CustomIcon?> {
         return customAttributesRepository.getCustomIcon(searchable)
     }
 
 
+    /**
+     * Get the icon for the given [searchable] with the given [size].
+     * @param size The size of the icon in pixels
+     * @return A [Flow] of the icon. The flow will emit `null` if the icon cannot be loaded.
+     */
     fun getIcon(searchable: SavableSearchable, size: Int): Flow<LauncherIcon?> {
         if (searchable is Application && searchable.isPrivate) {
             return transformations.map {
@@ -161,30 +177,76 @@ class IconService(
 
         val customIcon = getCustomIcon(searchable)
 
-        return customIcon.flatMapLatest {
-            resolveCustomIcon(searchable, size, it)
+        if (searchable is Application) {
+            return flow {
+                var lastInvalidation = 0L
+                val changeEvents =
+                    packageInvalidationEvents
+                        .filter {
+                            it is PackageInvalidationEvent && it.packageName == searchable.componentName.packageName && it.user == searchable.user ||
+                                it is PackagesInvalidationEvent  && it.packageNames.contains(searchable.componentName.packageName) && it.user == searchable.user
+                        }
+                        .map { System.currentTimeMillis() }
+                        .onStart { emit(0L) }
+
+                emitAll(
+                    combine(
+                        customIcon,
+                        iconProviders,
+                        transformations,
+                        changeEvents
+                    ) { ci, pr, tr, invalidation ->
+                        val forceCacheUpdate = invalidation != lastInvalidation
+                        lastInvalidation = invalidation
+                        resolveIcon(searchable, pr, tr, size, ci, forceCacheUpdate)
+                    })
+            }
+        }
+
+        return combine(customIcon, iconProviders, transformations) { ci, pr, tr ->
+            resolveIcon(searchable, pr, tr, size, ci)
         }
     }
 
-    fun resolveCustomIcon(searchable: SavableSearchable, size: Int, customIcon: CustomIcon?): Flow<LauncherIcon?> {
+    fun resolveCustomIcon(
+        searchable: SavableSearchable,
+        size: Int,
+        customIcon: CustomIcon?
+    ): Flow<LauncherIcon?> {
         return combine(iconProviders, transformations) { providers, transformations ->
-            var icon: LauncherIcon? = cache.get(searchable.key + customIcon.hashCode() + providers.hashCode() + transformations.hashCode())
-            if (icon != null) {
-                return@combine icon
-            }
-
-            val provs = if (customIcon != null) getProviders(customIcon) + providers else providers
-            val transforms = getTransformations(customIcon) ?: transformations
-
-            icon = provs.getFirstIcon(searchable, size)
-
-            if (icon != null) {
-                icon = icon.transform(transforms)
-
-                cache.put(searchable.key + customIcon.hashCode() + providers.hashCode() + transformations.hashCode(), icon)
-            }
-            return@combine icon
+            resolveIcon(searchable, providers, transformations, size, customIcon)
         }
+    }
+
+    private suspend fun resolveIcon(
+        searchable: SavableSearchable,
+        providers: List<IconProvider>,
+        transformations: List<LauncherIconTransformation>,
+        size: Int,
+        customIcon: CustomIcon?,
+        forceCacheUpdate: Boolean = false,
+    ): LauncherIcon? {
+        val cacheKey = searchable.key + customIcon.hashCode() + providers.hashCode() + transformations.hashCode()
+
+        var icon: LauncherIcon? = if (forceCacheUpdate) null else cache.get(cacheKey)
+        if (icon != null) {
+            return icon
+        }
+
+        val provs = if (customIcon != null) getProviders(customIcon) + providers else providers
+        val transforms = getTransformations(customIcon) ?: transformations
+
+        icon = provs.getFirstIcon(searchable, size)
+
+        if (icon != null) {
+            icon = icon.transform(transforms)
+
+            cache.put(
+                cacheKey,
+                icon
+            )
+        }
+        return icon
     }
 
     private fun getProviders(customIcon: CustomIcon?): List<IconProvider> {
@@ -251,7 +313,7 @@ class IconService(
     fun requestIconPackListUpdate() {
         scope.launch {
             iconPackManager.updateIconPacks().also {
-                if (it)iconPacksUpdated.tryEmit(Unit)
+                if (it) iconPacksUpdated.tryEmit(Unit)
             }
         }
     }
@@ -408,28 +470,32 @@ class IconService(
             buildList {
                 val ent = it.toDatabaseEntity()
                 if (unthemedIcon != null) {
-                    add(CustomIconWithPreview(
-                        customIcon = CustomIconPackIcon(
-                            iconPackPackage = it.iconPack,
-                            type = ent.type,
-                            drawable = ent.drawable,
-                            extras = ent.extras,
-                            allowThemed = false,
-                        ),
-                        preview = unthemedIcon
-                    ))
+                    add(
+                        CustomIconWithPreview(
+                            customIcon = CustomIconPackIcon(
+                                iconPackPackage = it.iconPack,
+                                type = ent.type,
+                                drawable = ent.drawable,
+                                extras = ent.extras,
+                                allowThemed = false,
+                            ),
+                            preview = unthemedIcon
+                        )
+                    )
                 }
                 if (themedIcon != null) {
-                    add(CustomIconWithPreview(
-                        customIcon = CustomIconPackIcon(
-                            iconPackPackage = it.iconPack,
-                            type = ent.type,
-                            drawable = ent.drawable,
-                            extras = ent.extras,
-                            allowThemed = true,
-                        ),
-                        preview = themedIcon
-                    ))
+                    add(
+                        CustomIconWithPreview(
+                            customIcon = CustomIconPackIcon(
+                                iconPackPackage = it.iconPack,
+                                type = ent.type,
+                                drawable = ent.drawable,
+                                extras = ent.extras,
+                                allowThemed = true,
+                            ),
+                            preview = themedIcon
+                        )
+                    )
                 }
             }
         }
