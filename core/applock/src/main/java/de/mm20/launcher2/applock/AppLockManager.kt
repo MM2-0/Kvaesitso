@@ -3,22 +3,21 @@ package de.mm20.launcher2.applock
 import android.Manifest
 import android.app.ActivityOptions
 import android.content.Context
-import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
-import android.os.UserHandle
 import android.util.Log
-import androidx.core.content.getSystemService
+import de.mm20.launcher2.events.EmptyEvent
+import de.mm20.launcher2.events.PackageChangedEvent
+import de.mm20.launcher2.events.SystemEventBus
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.search.Application
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onStart
 
 data class AppLockState(
     val isSupported: Boolean,
@@ -32,6 +31,7 @@ data class AppLockState(
 class AppLockManager internal constructor(
     private val context: Context,
     private val permissionsManager: PermissionsManager,
+    private val systemEventBus: SystemEventBus,
 ) {
     fun getAppLockState(application: Application): Flow<AppLockState> {
         if (Build.VERSION.SDK_INT_FULL < Build.VERSION_CODES_FULL.CINNAMON_BUN_2 ||
@@ -61,59 +61,22 @@ class AppLockManager internal constructor(
         }
 
         return permissionsManager.hasPermission(PermissionGroup.LockApps).flatMapLatest {
-            callbackFlow {
-                trySendBlocking(getState())
-                val callback = object : LauncherApps.Callback() {
-                    override fun onPackageAdded(
-                        packageName: String?,
-                        user: UserHandle?
-                    ) {
-                    }
-
-                    override fun onPackageChanged(
-                        packageName: String?,
-                        user: UserHandle?
-                    ) {
-                        if (packageName == application.componentName.packageName) {
-                            trySendBlocking(getState())
+            systemEventBus.events
+                .onStart { emit(EmptyEvent) }
+                .mapNotNull {
+                    when (it) {
+                        is EmptyEvent -> {
+                            getState()
                         }
-                    }
 
-                    override fun onPackageRemoved(
-                        packageName: String?,
-                        user: UserHandle?
-                    ) {
-                    }
+                        is PackageChangedEvent if it.packageName == application.componentName.packageName -> {
+                            getState()
+                        }
 
-                    override fun onPackagesAvailable(
-                        packageNames: Array<out String?>?,
-                        user: UserHandle?,
-                        replacing: Boolean
-                    ) {
-                    }
-
-                    override fun onPackagesUnavailable(
-                        packageNames: Array<out String?>?,
-                        user: UserHandle?,
-                        replacing: Boolean
-                    ) {
+                        else -> null
                     }
                 }
-
-                val launcherApps = context.getSystemService<LauncherApps>()!!
-
-                launcherApps.registerCallback(
-                    callback,
-                )
-
-
-                awaitClose {
-                    launcherApps.unregisterCallback(callback)
-                }
-            }
         }
-
-
     }
 
     fun setAppLockEnabled(

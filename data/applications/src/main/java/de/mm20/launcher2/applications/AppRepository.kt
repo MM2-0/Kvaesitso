@@ -5,11 +5,17 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
-import android.content.pm.ShortcutInfo
-import android.os.Handler
-import android.os.Looper
 import android.os.Process
 import android.os.UserHandle
+import de.mm20.launcher2.events.PackageAddedEvent
+import de.mm20.launcher2.events.PackageChangedEvent
+import de.mm20.launcher2.events.PackageRemovedEvent
+import de.mm20.launcher2.events.PackagesAvailableEvent
+import de.mm20.launcher2.events.PackagesSuspendedEvent
+import de.mm20.launcher2.events.PackagesUnavailableEvent
+import de.mm20.launcher2.events.PackagesUnsuspendedEvent
+import de.mm20.launcher2.events.ShortcutsChangedEvent
+import de.mm20.launcher2.events.SystemEventBus
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.profiles.ProfileManager
 import de.mm20.launcher2.search.Application
@@ -20,7 +26,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -43,9 +49,10 @@ interface AppRepository : SearchableRepository<Application> {
 internal class AppRepositoryImpl(
     private val context: Context,
     private val profileManager: ProfileManager,
+    private val systemEventBus: SystemEventBus,
     private val stringNormalizer: StringNormalizer,
 ) : AppRepository {
-    private val scope = CoroutineScope(Dispatchers.Default + Job())
+    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
     private val launcherApps =
         context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
@@ -57,115 +64,87 @@ internal class AppRepositoryImpl(
     private val mutex = Mutex()
 
     init {
-        launcherApps.registerCallback(object : LauncherApps.Callback() {
-            override fun onPackagesUnavailable(
-                packageNames: Array<out String>,
-                user: UserHandle,
-                replacing: Boolean
-            ) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.removeAll { packageNames.contains(it.componentName.packageName) && it.user == user }
-                        installedApps.value = apps
-                    }
-                }
-            }
-
-            override fun onPackageChanged(packageName: String, user: UserHandle) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.removeAll { packageName == it.componentName.packageName && it.user == user }
-                        apps.addAll(getApplications(packageName, user))
-                        installedApps.value = apps
-                    }
-                }
-            }
-
-            override fun onPackagesAvailable(
-                packageNames: Array<out String>,
-                user: UserHandle,
-                replacing: Boolean
-            ) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        for (packageName in packageNames) {
-                            apps.addAll(getApplications(packageName, user))
+        scope.launch {
+            systemEventBus.events.collect { event ->
+                when(event) {
+                    is PackageAddedEvent -> {
+                        mutex.withLock {
+                            val apps = installedApps.value.toMutableList()
+                            apps.addAll(getApplications(event.packageName, event.user))
+                            installedApps.value = apps
                         }
-                        installedApps.value = apps
                     }
-                }
-            }
-
-            override fun onPackageAdded(packageName: String, user: UserHandle) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.addAll(getApplications(packageName, user))
-                        installedApps.value = apps
+                    is PackageChangedEvent -> {
+                        mutex.withLock {
+                            val apps = installedApps.value.toMutableList()
+                            apps.removeAll { event.packageName == it.componentName.packageName && it.user == event.user }
+                            apps.addAll(getApplications(event.packageName, event.user))
+                            installedApps.value = apps
+                        }
                     }
-                }
-            }
+                    is PackageRemovedEvent -> {
+                        mutex.withLock {
+                            val apps = installedApps.value.toMutableList()
+                            apps.removeAll { event.packageName == it.componentName.packageName && it.user == event.user }
+                            installedApps.value = apps
 
-            override fun onPackageRemoved(packageName: String, user: UserHandle) {
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.removeAll { packageName == it.componentName.packageName && it.user == user }
-                        installedApps.value = apps
-
+                        }
                     }
-                }
-            }
-
-            override fun onShortcutsChanged(
-                packageName: String,
-                shortcuts: MutableList<ShortcutInfo>,
-                user: UserHandle
-            ) {
-                onPackageChanged(packageName, user)
-            }
-
-            override fun onPackagesSuspended(packageNames: Array<out String>?, user: UserHandle?) {
-                packageNames ?: return
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.replaceAll {
-                            if (packageNames.contains(it.componentName.packageName) && it.user == user) {
-                                it.copy(isSuspended = true)
-                            } else {
-                                it
+                    is PackagesAvailableEvent -> {
+                        mutex.withLock {
+                            val apps = installedApps.value.toMutableList()
+                            for (packageName in event.packageNames) {
+                                apps.addAll(getApplications(packageName, event.user))
                             }
+                            installedApps.value = apps
                         }
-                        installedApps.value = apps
                     }
-                }
-            }
-
-            override fun onPackagesUnsuspended(
-                packageNames: Array<out String>?,
-                user: UserHandle?
-            ) {
-                packageNames ?: return
-                scope.launch {
-                    mutex.withLock {
-                        val apps = installedApps.value.toMutableList()
-                        apps.replaceAll {
-                            if (packageNames.contains(it.componentName.packageName) && it.user == user) {
-                                it.copy(isSuspended = false)
-                            } else {
-                                it
+                    is PackagesUnavailableEvent -> {
+                        mutex.withLock {
+                            val apps = installedApps.value.toMutableList()
+                            apps.removeAll { event.packageNames.contains(it.componentName.packageName) && it.user == event.user }
+                            installedApps.value = apps
+                        }
+                    }
+                    is ShortcutsChangedEvent -> {
+                        mutex.withLock {
+                            val apps = installedApps.value.toMutableList()
+                            apps.removeAll { event.packageName == it.componentName.packageName && it.user == event.user }
+                            apps.addAll(getApplications(event.packageName, event.user))
+                            installedApps.value = apps
+                        }
+                    }
+                    is PackagesSuspendedEvent -> {
+                        mutex.withLock {
+                            val apps = installedApps.value.toMutableList()
+                            apps.replaceAll {
+                                if (event.packageNames.contains(it.componentName.packageName) && it.user == event.user) {
+                                    it.copy(isSuspended = true)
+                                } else {
+                                    it
+                                }
                             }
+                            installedApps.value = apps
                         }
-                        installedApps.value = apps
                     }
+                    is PackagesUnsuspendedEvent -> {
+                        mutex.withLock {
+                            val apps = installedApps.value.toMutableList()
+                            apps.replaceAll {
+                                if (event.packageNames.contains(it.componentName.packageName) && it.user == event.user) {
+                                    it.copy(isSuspended = false)
+                                } else {
+                                    it
+                                }
+                            }
+                            installedApps.value = apps
+                        }
+                    }
+                    else -> {}
                 }
             }
+        }
 
-        }, Handler(Looper.getMainLooper()))
         scope.launch {
             profiles.runningFold<List<Profile>, Pair<List<Profile>?, List<Profile>?>>(null to null) { acc, value ->
                 acc.second to value

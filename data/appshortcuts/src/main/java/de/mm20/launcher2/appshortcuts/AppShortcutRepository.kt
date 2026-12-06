@@ -4,11 +4,19 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
-import android.os.Handler
-import android.os.Looper
 import android.os.Process
 import android.os.UserHandle
 import androidx.core.content.getSystemService
+import de.mm20.launcher2.events.EmptyEvent
+import de.mm20.launcher2.events.PackageAddedEvent
+import de.mm20.launcher2.events.PackageChangedEvent
+import de.mm20.launcher2.events.PackageRemovedEvent
+import de.mm20.launcher2.events.PackagesAvailableEvent
+import de.mm20.launcher2.events.PackagesSuspendedEvent
+import de.mm20.launcher2.events.PackagesUnavailableEvent
+import de.mm20.launcher2.events.PackagesUnsuspendedEvent
+import de.mm20.launcher2.events.ShortcutsChangedEvent
+import de.mm20.launcher2.events.SystemEventBus
 import de.mm20.launcher2.ktx.getSerialNumber
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
@@ -24,18 +32,18 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
 
@@ -59,6 +67,7 @@ internal class AppShortcutRepositoryImpl(
     private val permissionsManager: PermissionsManager,
     private val settings: ShortcutSearchSettings,
     private val profileManager: ProfileManager,
+    private val systemEventBus: SystemEventBus,
     private val stringNormalizer: StringNormalizer,
 ) : AppShortcutRepository {
 
@@ -149,63 +158,26 @@ internal class AppShortcutRepositoryImpl(
         }.flowOn(Dispatchers.Default)
     }
 
-    private val shortcutChangeEmitter = callbackFlow {
-        send(Unit)
-        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
 
-        val callback = object : LauncherApps.Callback() {
-            override fun onPackageRemoved(packageName: String?, user: UserHandle?) {
-                trySend(Unit)
-            }
-
-            override fun onPackageAdded(packageName: String?, user: UserHandle?) {
-                trySend(Unit)
-            }
-
-            override fun onPackageChanged(packageName: String?, user: UserHandle?) {
-                trySend(Unit)
-            }
-
-            override fun onPackagesAvailable(
-                packageNames: Array<out String>?,
-                user: UserHandle?,
-                replacing: Boolean
-            ) {
-                trySend(Unit)
-            }
-
-            override fun onPackagesUnavailable(
-                packageNames: Array<out String>?,
-                user: UserHandle?,
-                replacing: Boolean
-            ) {
-                trySend(Unit)
-            }
-
-            override fun onShortcutsChanged(
-                packageName: String,
-                shortcuts: MutableList<ShortcutInfo>,
-                user: UserHandle
-            ) {
-                super.onShortcutsChanged(packageName, shortcuts, user)
-                trySend(Unit)
-            }
-
-        }
-
-        launcherApps.registerCallback(callback, Handler(Looper.getMainLooper()))
-
-        awaitClose {
-            launcherApps.unregisterCallback(callback)
-        }
-    }.shareIn(scope, SharingStarted.WhileSubscribed(500), 1)
+    private val shortcutChangeEvents = systemEventBus.events.filter {
+        it is PackageAddedEvent ||
+                it is PackageRemovedEvent ||
+                it is PackageChangedEvent ||
+                it is PackagesAvailableEvent ||
+                it is PackagesUnavailableEvent ||
+                it is ShortcutsChangedEvent ||
+                it is PackagesSuspendedEvent ||
+                it is PackagesUnsuspendedEvent
+    }
+        .onStart { emit(EmptyEvent) }
+        .shareIn(scope, SharingStarted.WhileSubscribed(500), 1)
 
     private val rawShortcuts: Flow<List<NormalizedShortcut>> = combine(
         listOf(
             settings.enabled,
             settings.blocklist,
             permissionsManager.hasPermission(PermissionGroup.AppShortcuts),
-            shortcutChangeEmitter
+            shortcutChangeEvents
         )
     ) { (enabled, blocklist, perm, _) ->
         enabled as Boolean
