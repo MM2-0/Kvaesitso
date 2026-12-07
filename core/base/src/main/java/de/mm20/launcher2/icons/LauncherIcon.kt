@@ -61,23 +61,21 @@ data class StaticLauncherIcon(
                     Rect(0, 0, canvas.width, canvas.height), Paint().apply {
                         xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
                     })
-                val monochromeDarkColor = getTone(settings.bgThemeColor, settings.bgTone)
-                val monochromeBrightColor = getTone(settings.fgThemeColor, settings.fgTone)
                 renderLayer(
                     canvas,
                     backgroundLayer,
                     settings.bgThemeColor,
                     settings.bgTone,
-                    monochromeDarkColor,
-                    monochromeBrightColor,
+                    settings.fgThemeColor,
+                    settings.bgThemeColor,
                 )
                 renderLayer(
                     canvas,
                     foregroundLayer,
                     settings.fgThemeColor,
                     settings.fgTone,
-                    monochromeDarkColor,
-                    monochromeBrightColor,
+                    settings.fgThemeColor,
+                    settings.bgThemeColor,
                 )
                 cachedBitmap = WeakReference(bmp)
                 cachedRenderSettings = settings
@@ -214,7 +212,7 @@ data class StaticLauncherIcon(
                 for (x in 0 until width) {
                     val coverage = Color.alpha(coveragePixels[y * width + x])
                     val mask = maskPixels[y * rowBytes + x].toInt() and 0xff
-                    val mappedLuminance = if (sourceRange <= 0) {
+                    val mappedLuminance = if (sourceRange == 0) {
                         128
                     } else {
                         val position = (

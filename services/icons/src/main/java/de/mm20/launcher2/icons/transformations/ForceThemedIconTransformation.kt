@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.Rect
+import android.util.Log
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withScale
 import de.mm20.launcher2.icons.ClockLayer
@@ -102,13 +103,23 @@ internal class ForceThemedIconTransformation : LauncherIconTransformation {
         bitmap.getPixels(pixels, 0, ANALYSIS_SIZE, 0, 0, ANALYSIS_SIZE, ANALYSIS_SIZE)
         var darkest = 255
         var brightest = 0
+        var sum = 0
         for (pixel in pixels) {
             if (Color.alpha(pixel) == 0) continue
             val luminance = (Color.red(pixel) + Color.green(pixel) + Color.blue(pixel)) / 3
             darkest = minOf(darkest, luminance)
             brightest = maxOf(brightest, luminance)
+
+            sum += luminance
         }
-        MonochromeToneMapping(darkest, brightest)
+
+        val avg = sum / pixels.size
+
+        if (avg > darkest + (brightest - darkest) / 2) {
+            MonochromeToneMapping(darkest, brightest)
+        } else {
+            MonochromeToneMapping(brightest, darkest)
+        }
     }
 
     private fun drawForAnalysis(canvas: Canvas, layer: StaticIconLayer) {
