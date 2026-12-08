@@ -116,9 +116,6 @@ internal data class LauncherApp(
                 } ?: return null
             if (icon is AdaptiveIconDrawable) {
                 if (themed && isAtLeastApiLevel(33) && icon.monochrome != null) {
-                    if (this.componentName.packageName == "com.google.android.play.games") {
-                        Log.d("MM20", icon.monochrome.toString())
-                    }
                     return StaticLauncherIcon(
                         foregroundLayer = TintedIconLayer(
                             scale = 1.5f,
