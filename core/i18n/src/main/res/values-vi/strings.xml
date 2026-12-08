@@ -24,6 +24,8 @@
     <string name="menu_favorites_unpin">Bỏ ghim</string>
     <string name="menu_back">Quay lại</string>
     <string name="menu_app_info">Thông tin ứng dụng</string>
+    <string name="menu_app_lock">App Lock</string>
+    <string name="menu_remove_app_lock">Xóa khóa ứng dụng</string>
     <!-- Launch an app -->
     <string name="menu_launch">Khởi chạy</string>
     <string name="menu_customize">Tùy chỉnh</string>
@@ -34,6 +36,12 @@
     <!-- Shown in a snackbar after an item has been hidden. %1$s: label of the item -->
     <string name="action_undo">Hoàn tác</string>
     <string name="action_import">Nhập</string>
+    <string name="action_done">Xong</string>
+    <string name="action_more_actions">Các hành động khác</string>
+    <string name="action_clear">Xóa</string>
+    <string name="action_install">Cài đặt</string>
+    <string name="action_quit">Thoát</string>
+    <string name="action_fix">Sửa</string>
     <!-- Delete something (a file or a web search shortcut) -->
     <string name="menu_delete">Xóa</string>
     <string name="menu_remove">Loại bỏ</string>
@@ -99,6 +107,7 @@
     <string name="file_meta_duration">Thời lượng: %1$s</string>
     <!-- File metadata, year of audio tracks -->
     <string name="file_meta_year">Năm: %1$s</string>
+    <string name="file_meta_date">Ngày: %1$s</string>
     <!-- File size -->
     <string name="file_meta_size">Kích thước: %1$s</string>
     <!-- File path -->
@@ -131,7 +140,7 @@
     <!-- Spreadsheet -->
     <string name="file_type_spreadsheet">Bảng tính</string>
     <!-- Audio file -->
-    <string name="file_type_music">Tệp nhạc</string>
+    <string name="file_type_music">Âm thanh</string>
     <!-- Video file -->
     <!-- Image file -->
     <string name="file_type_image">Hình ảnh</string>
@@ -211,24 +220,27 @@
     <string name="menu_edit_widgets">Chỉnh sửa tiện ích</string>
     <string name="widget_name_weather">Thời tiết</string>
     <string name="widget_name_calendar">Lịch</string>
-    <string name="widget_name_music">Âm nhạc</string>
+    <string name="widget_name_music">Đa phương tiện</string>
     <string name="widget_name_apps">Ứng dụng</string>
     <string name="widget_name_notes">Ghi chú</string>
-    <string name="widget_name_unknown">Tiện ích ứng dụng không xác định</string>
+    <string name="widget_name_unknown">Không xác định</string>
     <string name="widget_add_widget">Thêm tiện ích</string>
-    <string name="notes_widget_placeholder">Viết ghi chú…</string>
+    <string name="widget_removed">Widget đã bị xóa</string>
+    <string name="notes_widget_placeholder">Viết một lời nhắn</string>
     <string name="notes_widget_action_new">Ghi chú mới</string>
     <!-- Save / export the current note content as markdown file -->
     <string name="notes_widget_action_save">Lưu</string>
     <!-- Default filename for exported files. %1$s: the current date and time. File extension is appended automatically. -->
     <string name="notes_widget_export_filename">Lưu ý_%1$s</string>
     <string name="notes_widget_action_dismiss">Bỏ qua</string>
-    <string name="notes_widget_dismissed">Đã bỏ qua ghi chú.</string>
+    <string name="notes_widget_dismissed">Đã hủy ghi chú</string>
     <!-- Indicates to which app a shortcuts belongs. %1$s: the name of the app -->
     <string name="shortcut_summary">Bởi %1$s</string>
     <!-- Close a dialog -->
     <string name="close">Đóng</string>
+    <string name="no_selection">Chưa chọn</string>
     <string name="save">Lưu</string>
+    <string name="save_as_file">Lưu dưới dạng tệp</string>
     <string name="duplicate">Nhân đôi</string>
     <string name="edit">Chỉnh sửa</string>
     <string name="skip">Bỏ qua</string>
@@ -247,7 +259,7 @@
     <string name="edit_favorites_dialog_empty_section">Kéo các mục vào đây</string>
     <string name="edit_favorites_dialog_tags">Thẻ</string>
     <string name="edit_favorites_dialog_tag_section_empty">Thẻ được ghim sẽ xuất hiện ở đây</string>
-    <string name="edit_favorites_dialog_new_tag">Tạo thẻ…</string>
+    <string name="edit_favorites_dialog_new_tag">Tạo thẻ</string>
     <!-- Nextcloud login flow, URL-->
     <string name="nextcloud_server_url">URL máy chủ Nextcloud</string>
     <!-- Nextcloud/Owncloud login flow, empty URL-->
@@ -295,11 +307,18 @@
     <plurals name="calendar_widget_running_events">
         <item quantity="other">+%1$d sự kiện đang chạy từ ngày trước</item>
     </plurals>
+    <plurals name="calendar_widget_running_tasks">
+        <item quantity="other">%1$d công việc chưa hoàn thành</item>
+    </plurals>
     <!-- Calendar events that last the entire day -->
-    <string name="calendar_event_allday">cả ngày</string>
+    <string name="calendar_event_allday">Cả ngày</string>
+    <string name="task_due_time">Hạn lúc %1$s</string>
+    <string name="task_due_date">Hạn chót lúc %1$s</string>
+    <string name="task_due_today">Hạn hôm nay</string>
     <!-- Default title that is shown in the music widget if the app that is playing media did not publish a title -->
     <string name="music_widget_default_title">%1$s đang phát phương tiện</string>
     <string name="music_widget_no_data">Chưa có phương tiện nào được phát</string>
+    <string name="music_widget_interactive_progress_bar">Thanh tiến trình tương tác</string>
     <string name="weather_condition_sleetshowers">Mưa đá</string>
     <string name="weather_condition_heavysleet">Mưa tuyết lớn</string>
     <string name="weather_condition_lightrainshowersandthunder">Mưa rào nhẹ và sấm sét</string>
@@ -319,6 +338,7 @@
     <string name="weather_condition_snow">Tuyết</string>
     <string name="weather_condition_hail">Mưa đá</string>
     <string name="weather_condition_thunderstorm">Sấm sét</string>
+    <string name="weather_condition_thunder">Sấm sét</string>
     <string name="weather_condition_heavysnowshowers">Mưa tuyết dày đặc</string>
     <string name="weather_condition_heavyrainshowers">Mưa rào</string>
     <string name="weather_condition_rainshowersandthunder">Mưa rào và sấm sét</string>
@@ -330,6 +350,7 @@
     <string name="weather_condition_heavyrainshowersandthunder">Mưa lớn và sấm sét</string>
     <string name="weather_condition_fair">Tốt</string>
     <string name="weather_condition_fog">Sương mù</string>
+    <string name="weather_condition_haze">Sương mù</string>
     <string name="weather_condition_sleetshowersandthunder">Mưa đá và sấm sét</string>
     <string name="weather_condition_rainandthunder">Mưa và sấm sét</string>
     <string name="weather_condition_lightsleet">Mưa nhẹ</string>
@@ -348,40 +369,43 @@
     <!-- Humidity details, %1$s: formatted humidity value -->
     <!-- Wind details, %1$s: formatted wind values -->
     <!-- Precipitation details, %1$s: formatted precipitation values -->
-    <string name="weather_no_data">Không có dữ liệu thời tiết.</string>
+    <string name="weather_no_data">Không có dữ liệu thời tiết</string>
     <!-- Manually set a location, used in weather widget location permission banner as an
         alternative to granting the permission -->
-    <string name="weather_location_search_no_result">Location not found.</string>
+    <string name="weather_location_search_no_result">Không tìm thấy vị trí</string>
     <!-- Missing location permission in weather widget and weather widget settings settings -->
     <string name="missing_permission_auto_location">Cần có quyền truy cập vị trí để tự động xác định vị trí</string>
     <!-- Missing notification permission in music widget settings -->
     <string name="missing_permission_music_widget">Cần có quyền truy cập thông báo để kiểm soát việc phát lại phương tiện</string>
     <!-- Missing contact permission in search settings screen -->
-    <string name="missing_permission_contact_search_settings">Cần có quyền danh bạ để tìm kiếm liên hệ</string>
+    <string name="missing_permission_contact_search_settings">Cần có quyền truy cập danh bạ để tìm kiếm danh bạ</string>
     <!-- Missing call permission in contacts settings screen -->
+    <string name="missing_permission_call_contacts_settings">Cần có quyền truy cập điện thoại để thực hiện cuộc gọi</string>
     <!-- Missing calendar permission in search settings screen -->
     <string name="missing_permission_calendar_search_settings">Cần có quyền lịch để tìm kiếm lịch</string>
+    <string name="missing_permission_tasks_search_settings">Cần có quyền truy cập vào ứng dụng Tasks để tìm kiếm các công việc trong ứng dụng này</string>
+    <string name="missing_permission_tasks_integration">Cần có quyền truy cập vào tính năng Tasks để sử dụng tích hợp Tasks</string>
     <!-- Missing calendar permission in calendar widget settings screen -->
-    <string name="missing_permission_calendar_widget_settings">Tiện ích này yêu cầu quyền truy cập lịch</string>
+    <string name="missing_permission_calendar_widget_settings">Widget này yêu cầu quyền truy cập lịch</string>
     <string name="widget_config_calendar_missing_calendars_hint">Không thể tìm thấy lịch của bạn?</string>
     <!-- Missing permission app shortcuts permission in search settings screen. %1$s: app name -->
     <string name="missing_permission_appshortcuts_search_settings">%1$s phải được đặt làm ứng dụng trang chủ mặc định để tìm kiếm các lối tắt ứng dụng</string>
     <!-- Missing file permission in search settings screen -->
-    <string name="missing_permission_file_search_settings">Cần có quyền lưu trữ bên ngoài để tìm kiếm các tệp cục bộ</string>
+    <string name="missing_permission_file_search_settings">Cần có quyền truy cập bộ nhớ ngoài để tìm kiếm tệp trên thiết bị này</string>
     <!-- Missing file permission in search settings screen.
         Used in Android 10+ because the required permission has changed from READ_EXTERNAL_STORAGE
         to MANAGE_EXTERNAL_STORAGE which is labeled differently in the Android OS -->
-    <string name="missing_permission_file_search_settings_android10">Manage all files permission is required to search local files</string>
+    <string name="missing_permission_file_search_settings_android10">Cần có quyền truy cập vào tất cả các tệp để tìm kiếm các tệp cục bộ</string>
     <!-- Missing notification permission, used in badge settings screen -->
     <string name="missing_permission_notification_badges">Cần có quyền truy cập thông báo để hiển thị dấu hiệu thông báo</string>
     <!-- Missing calendar permission, used in calendar widget -->
-    <string name="missing_permission_calendar_widget">Cấp quyền cho lịch hiển thị các cuộc hẹn và sự kiện sắp tới tại đây.</string>
+    <string name="missing_permission_calendar_widget">Cần có quyền truy cập lịch để hiển thị các sự kiện sắp tới tại đây</string>
     <!-- Missing calendar permission, used in calendar search results -->
-    <string name="missing_permission_calendar_search">Cấp quyền cho lịch để tìm kiếm lịch của bạn.</string>
+    <string name="missing_permission_calendar_search">Cần có quyền truy cập lịch để tìm kiếm trong lịch của bạn</string>
     <!-- Missing location permission, used in location search results -->
-    <string name="missing_permission_location_search">Cấp quyền vị trí để tìm kiếm các vị trí lân cận.</string>
+    <string name="missing_permission_location_search">Cần có quyền truy cập vị trí để tìm kiếm các địa điểm lân cận</string>
     <!-- Missing files permission, used in files search results -->
-    <string name="missing_permission_files_search">Cấp quyền lưu trữ để tìm kiếm ảnh, phương tiện và tài liệu trên thiết bị này.</string>
+    <string name="missing_permission_files_search">Cần có quyền truy cập bộ nhớ để tìm kiếm tệp trên thiết bị này</string>
     <!-- Missing files permission, used in contact search results -->
     <string name="missing_permission_contact_search">Cấp quyền danh bạ để tìm kiếm liên hệ của bạn.</string>
     <!-- Missing permission app shortcuts permission, used in app shortcut search results. %1$s: app name -->
@@ -738,7 +762,7 @@
     <string name="note_widget_file_read_error">Lỗi đọc ghi chú</string>
     <string name="note_widget_file_read_error_description">Không thể đọc được tệp tin được liên kết. Có thể nó đã bị di chuyển hoặc bị xóa. Một bản sao đã được khôi phục từ bộ nhớ trong của trình khởi chạy. Nếu bạn chỉnh sửa ghi chú, tệp được liên kết có thể sẽ bị ghi đè.</string>
     <string name="note_widget_file_write_error">Lỗi lưu ghi chú</string>
-    <string name="note_widget_file_write_error_description">Không thể ghi ghi chú vào tệp được liên kết. Có thể nó đã bị di chuyển hoặc bị xóa. Một bản sao đã được lưu vào bộ nhớ trong của trình khởi chạy.</string>
+    <string name="note_widget_file_write_error_description">Không thể ghi ghi chú vào tệp được liên kết. Một bản sao đã được lưu vào bộ nhớ trong của trình khởi chạy</string>
     <string name="confirmation_delete_color_scheme">Bạn có thực sự muốn xóa bảng màu %1$s?</string>
     <string name="preference_use_system_default">Sử dụng mặc định của hệ thống</string>
     <string name="theme_color_scheme_autogenerate">Từ màu cơ bản</string>
