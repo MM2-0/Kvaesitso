@@ -123,4 +123,12 @@
     <string name="notes_widget_export_filename">Poznámka_%1$s</string>
     <string name="notes_widget_action_dismiss">Vymazať</string>
     <string name="notes_widget_dismissed">Poznámka odstránená</string>
+    <string name="shortcut_summary">Od %1$s</string>
+    <string name="close">Zatvoriť</string>
+    <string name="no_selection">Žiadny výber</string>
+    <string name="save">Uložiť</string>
+    <string name="save_as_file">Uložiť ako súbor</string>
+    <string name="duplicate">Duplikovať</string>
+    <string name="edit">Upraviť</string>
+    <string name="skip">Preskočiť</string>
 </resources>
