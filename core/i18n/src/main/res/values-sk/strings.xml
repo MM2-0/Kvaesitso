@@ -143,4 +143,9 @@
     </plurals>
     <string name="preference_widgets_edit_button_summary">Zobraziť tlačítko na pridávanie, odstraňovanie a usporiadanie widgetov</string>
     <string name="remove_font_style">Odstrániť tento štýl písma</string>
+    <string name="tag_no_items_message">K tomuto štítku nie sú priradené žiadne položky. Ak budete pokračovať, štítok sa odstráni</string>
+    <string name="confirmation_delete_color_scheme">Naozaj chcete odstrániť farebnú schému %1$s?</string>
+    <string name="confirmation_delete_shapes_scheme">Naozaj chcete odstrániť schému tvarov %1$s?</string>
+    <string name="confirmation_delete_typography_scheme">Naozaj chcete odstrániť typografickú schému %1$s?</string>
+    <string name="confirmation_delete_transparencies_scheme">Naozaj chcete odstrániť schému priehľadnosti %1$s?</string>
 </resources>
