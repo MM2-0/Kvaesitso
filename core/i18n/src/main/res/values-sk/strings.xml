@@ -94,4 +94,32 @@
     <string name="file_type_generic">Súbor %1$s</string>
     <string name="alert_delete_directory">Adresár %1$s a všetok jeho obsah budú natrvalo odstránené. Chcete pokračovať?</string>
     <string name="alert_delete_file">Súbor %1$s bude natrvalo odstránený. Chcete pokračovať?</string>
+    <string name="alert_delete_shortcut">Skratka %1$s bude natrvalo odstránená. Chcete pokračovať?</string>
+    <string name="default_websearch_2_name">YouTube</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
+    <string name="default_websearch_3_name">Google Play</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
+    <string name="websearch_dialog_url_error">V tejto URL chýba premenná „${1}“</string>
+    <string name="websearch_dialog_replace_icon">Nahradiť ikonu</string>
+    <string name="websearch_dialog_delete_icon">Odstrániť ikonu</string>
+    <string name="websearch_dialog_custom_icon">Vlastná ikona</string>
+    <string name="websearch_dialog_advanced">Pokročilé</string>
+    <string name="websearch_dialog_query_encoding">Kódovanie dopytu</string>
+    <string name="websearch_dialog_query_encoding_url">Percentové kódovanie</string>
+    <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
+    <string name="websearch_dialog_query_encoding_none">Žiadne</string>
+    <string name="menu_edit_widgets">Upraviť widgety</string>
+    <string name="widget_name_weather">Počasie</string>
+    <string name="widget_name_calendar">Kalendár</string>
+    <string name="widget_name_music">Média</string>
+    <string name="widget_name_apps">Aplikácie</string>
+    <string name="widget_name_notes">Poznámka</string>
+    <string name="widget_name_unknown">Neznámy</string>
+    <string name="widget_add_widget">Pridať widget</string>
+    <string name="widget_removed">Widget odstránený</string>
+    <string name="notes_widget_placeholder">Napísať poznámku</string>
+    <string name="notes_widget_action_new">Nová poznámka</string>
+    <string name="notes_widget_action_save">Uložiť</string>
+    <string name="notes_widget_export_filename">Poznámka_%1$s</string>
+    <string name="notes_widget_action_dismiss">Vymazať</string>
 </resources>
