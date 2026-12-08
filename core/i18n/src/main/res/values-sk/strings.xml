@@ -122,4 +122,5 @@
     <string name="notes_widget_action_save">Uložiť</string>
     <string name="notes_widget_export_filename">Poznámka_%1$s</string>
     <string name="notes_widget_action_dismiss">Vymazať</string>
+    <string name="notes_widget_dismissed">Poznámka odstránená</string>
 </resources>
