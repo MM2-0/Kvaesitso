@@ -133,4 +133,14 @@
     <string name="skip">Preskočiť</string>
     <string name="action_next">Ďalší</string>
     <string name="turn_off">Vypnúť</string>
+    <string name="widget_action_remove">Odstrániť</string>
+    <string name="preference_debug_cleanup_database_summary">Odstrániť nefunkčné a nepoužívané záznamy z databázy spúšťača</string>
+    <plurals name="debug_cleanup_database_result">
+        <item quantity="one">%1$d záznam bol odstránený</item>
+        <item quantity="few">%1$d záznamy boli odstránené</item>
+        <item quantity="many">%1$d záznamov bolo odstránených</item>
+        <item quantity="other">%1$d záznamov bolo odstránených</item>
+    </plurals>
+    <string name="preference_widgets_edit_button_summary">Zobraziť tlačítko na pridávanie, odstraňovanie a usporiadanie widgetov</string>
+    <string name="remove_font_style">Odstrániť tento štýl písma</string>
 </resources>
