@@ -1,5 +1,6 @@
 package de.mm20.launcher2.weather
 
+import android.Manifest
 import android.content.Context
 import android.location.LocationManager
 import android.os.SystemClock
@@ -9,6 +10,7 @@ import androidx.core.location.LocationManagerCompat
 import androidx.work.*
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.devicepose.DevicePoseProvider
+import de.mm20.launcher2.ktx.checkPermission
 import de.mm20.launcher2.ktx.or
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
@@ -261,9 +263,15 @@ class WeatherUpdateWorker(
     // withTimeoutOrNull returns null on timeout, so the fallbacks below (and lastLocation in doWork) are used.
     // Flow.timeout would throw instead. Stay well under WorkManager's 10 minute execution limit.
     private suspend fun getLastKnownLocation(): LatLon? {
-        // With location turned off no location will arrive, so don't wait for one.
+        // With location turned off or without location permission (e.g. an update that started
+        // before the permission was granted) no location will arrive, so don't wait for one.
         val locationManager = context.getSystemService<LocationManager>()
-        if (locationManager != null && !LocationManagerCompat.isLocationEnabled(locationManager)) {
+        val hasLocationPermission =
+            context.checkPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ||
+                    context.checkPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (!hasLocationPermission ||
+            (locationManager != null && !LocationManagerCompat.isLocationEnabled(locationManager))
+        ) {
             return locationProvider.lastCachedLocation?.let { LatLon(it.latitude, it.longitude) }
         }
         // A recent cached location is good enough for weather: only wait briefly for a better one,
