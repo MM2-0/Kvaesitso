@@ -1123,4 +1123,6 @@
     <string name="typo_preview_medium2">Náhled</string>
     <string name="typo_preview_long">Hleď, příliš žluťoučký kůň úpěl ďábelské ódy.\n1234567890</string>
     <string name="preference_category_donate">Podpořte vývoj</string>
+    <string name="hold_to_close">Podržte pro zavření</string>
+    <string name="release_to_close">Uvolněte pro zavření</string>
 </resources>
