@@ -954,4 +954,6 @@
     <string name="file_meta_date">Datum: %1$s</string>
     <string name="menu_app_lock">Zámek aplikace</string>
     <string name="menu_remove_app_lock">Odstranit zámek aplikace</string>
+    <string name="hold_to_close">Podržte pro zavření</string>
+    <string name="release_to_close">Uvolněte pro zavření</string>
 </resources>
