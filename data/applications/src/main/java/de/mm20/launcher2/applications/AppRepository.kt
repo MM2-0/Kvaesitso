@@ -7,14 +7,8 @@ import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.os.Process
 import android.os.UserHandle
-import de.mm20.launcher2.events.PackageAddedEvent
-import de.mm20.launcher2.events.PackageChangedEvent
-import de.mm20.launcher2.events.PackageRemovedEvent
-import de.mm20.launcher2.events.PackagesAvailableEvent
-import de.mm20.launcher2.events.PackagesSuspendedEvent
-import de.mm20.launcher2.events.PackagesUnavailableEvent
-import de.mm20.launcher2.events.PackagesUnsuspendedEvent
-import de.mm20.launcher2.events.ShortcutsChangedEvent
+import de.mm20.launcher2.events.PackageInvalidationEvent
+import de.mm20.launcher2.events.PackagesInvalidationEvent
 import de.mm20.launcher2.events.SystemEventBus
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.profiles.ProfileManager
@@ -65,84 +59,32 @@ internal class AppRepositoryImpl(
 
     init {
         scope.launch {
-            systemEventBus.events.collect { event ->
-                when(event) {
-                    is PackageAddedEvent -> {
-                        mutex.withLock {
-                            val apps = installedApps.value.toMutableList()
-                            apps.addAll(getApplications(event.packageName, event.user))
-                            installedApps.value = apps
+            systemEventBus.events
+                .collect { event ->
+                    when (event) {
+                        is PackagesInvalidationEvent -> {
+                            mutex.withLock {
+                                val apps = installedApps.value.toMutableList()
+                                for (packageName in event.packageNames) {
+                                    apps.removeAll { packageName == it.componentName.packageName && it.user == event.user }
+                                    apps.addAll(getApplications(packageName, event.user))
+                                }
+                                installedApps.value = apps
+                            }
                         }
-                    }
-                    is PackageChangedEvent -> {
-                        mutex.withLock {
-                            val apps = installedApps.value.toMutableList()
-                            apps.removeAll { event.packageName == it.componentName.packageName && it.user == event.user }
-                            apps.addAll(getApplications(event.packageName, event.user))
-                            installedApps.value = apps
-                        }
-                    }
-                    is PackageRemovedEvent -> {
-                        mutex.withLock {
-                            val apps = installedApps.value.toMutableList()
-                            apps.removeAll { event.packageName == it.componentName.packageName && it.user == event.user }
-                            installedApps.value = apps
 
-                        }
-                    }
-                    is PackagesAvailableEvent -> {
-                        mutex.withLock {
-                            val apps = installedApps.value.toMutableList()
-                            for (packageName in event.packageNames) {
-                                apps.addAll(getApplications(packageName, event.user))
+                        is PackageInvalidationEvent -> {
+                            mutex.withLock {
+                                val apps = installedApps.value.toMutableList()
+                                apps.removeAll { event.packageName == it.componentName.packageName && it.user == event.user }
+                                apps.addAll(getApplications(event.packageName, event.user))
+                                installedApps.value = apps
                             }
-                            installedApps.value = apps
                         }
+
+                        else -> {}
                     }
-                    is PackagesUnavailableEvent -> {
-                        mutex.withLock {
-                            val apps = installedApps.value.toMutableList()
-                            apps.removeAll { event.packageNames.contains(it.componentName.packageName) && it.user == event.user }
-                            installedApps.value = apps
-                        }
-                    }
-                    is ShortcutsChangedEvent -> {
-                        mutex.withLock {
-                            val apps = installedApps.value.toMutableList()
-                            apps.removeAll { event.packageName == it.componentName.packageName && it.user == event.user }
-                            apps.addAll(getApplications(event.packageName, event.user))
-                            installedApps.value = apps
-                        }
-                    }
-                    is PackagesSuspendedEvent -> {
-                        mutex.withLock {
-                            val apps = installedApps.value.toMutableList()
-                            apps.replaceAll {
-                                if (event.packageNames.contains(it.componentName.packageName) && it.user == event.user) {
-                                    it.copy(isSuspended = true)
-                                } else {
-                                    it
-                                }
-                            }
-                            installedApps.value = apps
-                        }
-                    }
-                    is PackagesUnsuspendedEvent -> {
-                        mutex.withLock {
-                            val apps = installedApps.value.toMutableList()
-                            apps.replaceAll {
-                                if (event.packageNames.contains(it.componentName.packageName) && it.user == event.user) {
-                                    it.copy(isSuspended = false)
-                                } else {
-                                    it
-                                }
-                            }
-                            installedApps.value = apps
-                        }
-                    }
-                    else -> {}
                 }
-            }
         }
 
         scope.launch {

@@ -51,17 +51,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 class IconService internal constructor(
     val context: Context,
@@ -87,10 +88,6 @@ class IconService internal constructor(
      * Signal that installed icon packs have been updated. Force a reload of all icons.
      */
     private val iconPacksUpdated = MutableSharedFlow<Unit>(1)
-
-    private val packageInvalidationEvents = systemEventBus.events
-        .filter { it is PackageInvalidationEvent || it is PackagesInvalidationEvent }
-        .shareIn(scope, SharingStarted.WhileSubscribed())
 
     private val transformations: MutableStateFlow<List<LauncherIconTransformation>> =
         MutableStateFlow(
@@ -156,6 +153,26 @@ class IconService internal constructor(
                 }
             }
         }
+
+        scope.launch {
+            systemEventBus.events
+                .filter { it is PackageInvalidationEvent || it is PackagesInvalidationEvent }
+                .collect {
+                    val packages = when (it) {
+                        is PackageInvalidationEvent -> listOf(it.packageName)
+                        is PackagesInvalidationEvent -> it.packageNames
+                        else -> emptyList()
+                    }
+
+                    val keys = cache.snapshot().keys
+
+                    for (k in keys) {
+                        if (packages.any { pkg -> k.contains(pkg) }) {
+                            cache.remove(k)
+                        }
+                    }
+                }
+        }
     }
 
     fun getCustomIcon(searchable: SavableSearchable): Flow<CustomIcon?> {
@@ -176,32 +193,6 @@ class IconService internal constructor(
         }
 
         val customIcon = getCustomIcon(searchable)
-
-        if (searchable is Application) {
-            return flow {
-                var lastInvalidation = 0L
-                val changeEvents =
-                    packageInvalidationEvents
-                        .filter {
-                            it is PackageInvalidationEvent && it.packageName == searchable.componentName.packageName && it.user == searchable.user ||
-                                it is PackagesInvalidationEvent  && it.packageNames.contains(searchable.componentName.packageName) && it.user == searchable.user
-                        }
-                        .map { System.currentTimeMillis() }
-                        .onStart { emit(0L) }
-
-                emitAll(
-                    combine(
-                        customIcon,
-                        iconProviders,
-                        transformations,
-                        changeEvents
-                    ) { ci, pr, tr, invalidation ->
-                        val forceCacheUpdate = invalidation != lastInvalidation
-                        lastInvalidation = invalidation
-                        resolveIcon(searchable, pr, tr, size, ci, forceCacheUpdate)
-                    })
-            }
-        }
 
         return combine(customIcon, iconProviders, transformations) { ci, pr, tr ->
             resolveIcon(searchable, pr, tr, size, ci)

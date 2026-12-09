@@ -2,6 +2,7 @@ package de.mm20.launcher2.services.favorites
 
 import de.mm20.launcher2.events.EmptyEvent
 import de.mm20.launcher2.events.PackageInvalidationEvent
+import de.mm20.launcher2.events.PackagesInvalidationEvent
 import de.mm20.launcher2.events.SystemEventBus
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.searchable.PinnedLevel
@@ -19,7 +20,7 @@ class FavoritesService internal constructor(
     private val systemEventBus: SystemEventBus,
 ) {
     private var packageChangedEvents = systemEventBus.events
-        .filter { it is PackageInvalidationEvent }
+        .filter { it is PackageInvalidationEvent || it is PackagesInvalidationEvent }
         .debounce(1.seconds)
         .onStart { emit(EmptyEvent) }
 
