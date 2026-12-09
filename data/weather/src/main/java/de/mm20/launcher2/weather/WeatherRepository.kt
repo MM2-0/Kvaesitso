@@ -1,10 +1,16 @@
 package de.mm20.launcher2.weather
 
+import android.Manifest
 import android.content.Context
+import android.location.LocationManager
+import android.os.SystemClock
 import android.util.Log
+import androidx.core.content.getSystemService
+import androidx.core.location.LocationManagerCompat
 import androidx.work.*
 import de.mm20.launcher2.database.AppDatabase
 import de.mm20.launcher2.devicepose.DevicePoseProvider
+import de.mm20.launcher2.ktx.checkPermission
 import de.mm20.launcher2.ktx.or
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
@@ -25,6 +31,8 @@ import org.koin.core.component.inject
 import java.time.Duration
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
 
 interface WeatherRepository {
     fun getActiveProvider(): Flow<WeatherProviderInfo?>
@@ -252,10 +260,28 @@ class WeatherUpdateWorker(
         }
     }
 
-    @OptIn(FlowPreview::class)
-    private suspend fun getLastKnownLocation(): LatLon? = locationProvider.getLocation(skipCache = true)
-        .timeout(10.minutes)
-        .firstOrNull()
-        .or { locationProvider.lastCachedLocation }
-        ?.let { LatLon(it.latitude, it.longitude) }
+    // withTimeoutOrNull returns null on timeout, so the fallbacks below (and lastLocation in doWork) are used.
+    // Flow.timeout would throw instead. Stay well under WorkManager's 10 minute execution limit.
+    private suspend fun getLastKnownLocation(): LatLon? {
+        // With location turned off or without location permission (e.g. an update that started
+        // before the permission was granted) no location will arrive, so don't wait for one.
+        val locationManager = context.getSystemService<LocationManager>()
+        val hasLocationPermission =
+            context.checkPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ||
+                    context.checkPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (!hasLocationPermission ||
+            (locationManager != null && !LocationManagerCompat.isLocationEnabled(locationManager))
+        ) {
+            return locationProvider.lastCachedLocation?.let { LatLon(it.latitude, it.longitude) }
+        }
+        // A recent cached location is good enough for weather: only wait briefly for a better one,
+        // so GPS isn't kept searching (e.g. indoors) when we already know roughly where we are.
+        val cached = locationProvider.lastCachedLocation
+        val cacheIsRecent = cached != null &&
+                (SystemClock.elapsedRealtimeNanos() - cached.elapsedRealtimeNanos).nanoseconds < 30.minutes
+        val location = withTimeoutOrNull(if (cacheIsRecent) 10.seconds else 2.minutes) {
+            locationProvider.getLocation(skipCache = true).firstOrNull()
+        }.or { locationProvider.lastCachedLocation }
+        return location?.let { LatLon(it.latitude, it.longitude) }
+    }
 }
