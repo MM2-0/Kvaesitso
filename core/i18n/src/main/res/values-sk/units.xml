@@ -1,3 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="dimension_length">Dĺžka</string>
+    <string name="dimension_mass">Hmotnosť</string>
+    <string name="dimension_velocity">Rýchlosť</string>
+    <string name="dimension_volume">Objem</string>
+    <string name="dimension_area">Plocha</string>
+    <string name="dimension_currency">Mena</string>
+    <string name="dimension_data">Dáta</string>
+    <string name="dimension_bitrate">Dátový tok</string>
+    <string name="dimension_pressure">Tlak</string>
+    <string name="dimension_energy">Energia</string>
+    <string name="dimension_frequency">Frekvencia</string>
+    <string name="dimension_temperature">Teplota</string>
+    <string name="dimension_time">Čas</string>
+    <string name="unit_meter_symbol">m</string>
+    <plurals name="unit_meter">
+        <item quantity="one">meter</item>
+        <item quantity="few">metre</item>
+        <item quantity="many">metrov</item>
+        <item quantity="other">metrov</item>
+    </plurals>
+    <string name="unit_kilometer_symbol">km</string>
+    <plurals name="unit_kilometer">
+        <item quantity="one">kilometer</item>
+        <item quantity="few">kilometre</item>
+        <item quantity="many">kilometrov</item>
+        <item quantity="other">kilometrov</item>
+    </plurals>
+    <string name="unit_decimeter_symbol">dm</string>
+    <plurals name="unit_decimeter">
+        <item quantity="one">decimeter</item>
+        <item quantity="few">decimetre</item>
+        <item quantity="many">decimetrov</item>
+        <item quantity="other">decimetrov</item>
+    </plurals>
+    <string name="unit_centimeter_symbol">cm</string>
+    <plurals name="unit_centimeter">
+        <item quantity="one">centimeter</item>
+        <item quantity="few">centimetre</item>
+        <item quantity="many">centimetrov</item>
+        <item quantity="other">centimetrov</item>
+    </plurals>
+    <string name="unit_millimeter_symbol">mm</string>
+    <plurals name="unit_millimeter">
+        <item quantity="one">milimeter</item>
+        <item quantity="few">milimetre</item>
+        <item quantity="many">milimetrov</item>
+        <item quantity="other">milimetrov</item>
+    </plurals>
+    <string name="unit_inch_symbol">in</string>
+    <plurals name="unit_inch">
+        <item quantity="one">palec</item>
+        <item quantity="few">palce</item>
+        <item quantity="many">palcov</item>
+        <item quantity="other">palcov</item>
+    </plurals>
+    <string name="unit_foot_symbol">ft</string>
+    <plurals name="unit_foot">
+        <item quantity="one">stopa</item>
+        <item quantity="few">stopy</item>
+        <item quantity="many">stôp</item>
+        <item quantity="other">stôp</item>
+    </plurals>
+    <string name="unit_yard_symbol">yd</string>
+    <plurals name="unit_yard">
+        <item quantity="one">yard</item>
+        <item quantity="few">yardy</item>
+        <item quantity="many">yardov</item>
+        <item quantity="other">yardov</item>
+    </plurals>
+    <string name="unit_mile_symbol">mi</string>
+    <plurals name="unit_mile">
+        <item quantity="one">míľa</item>
+        <item quantity="few">míle</item>
+        <item quantity="many">míľ</item>
+        <item quantity="other">míľ</item>
+    </plurals>
+    <string name="unit_nautic_mile_symbol">nmi</string>
+    <plurals name="unit_nautic_mile">
+        <item quantity="one">námorná míľa</item>
+        <item quantity="few">námorné míle</item>
+        <item quantity="many">námorných míľ</item>
+        <item quantity="other">námorných míľ</item>
+    </plurals>
+    <string name="unit_sqmeter_symbol">m²</string>
+    <plurals name="unit_sqmeter">
+        <item quantity="one">meter štvorcový</item>
+        <item quantity="few">metre štvorcové</item>
+        <item quantity="many">metrov štvorcových</item>
+        <item quantity="other">metrov štvorcových</item>
+    </plurals>
+    <string name="unit_sqkilometer_symbol">km²</string>
+    <plurals name="unit_sqkilometer">
+        <item quantity="one">kilometer štvorcový</item>
+        <item quantity="few">kilometre štvorcové</item>
+        <item quantity="many">kilometrov štvorcových</item>
+        <item quantity="other">kilometrov štvorcových</item>
+    </plurals>
+    <string name="unit_sqcentimeter_symbol">cm²</string>
+    <plurals name="unit_sqcentimeter">
+        <item quantity="one">centimeter štvorcový</item>
+        <item quantity="few">centimetre štvorcové</item>
+        <item quantity="many">centimetrov štvorcových</item>
+        <item quantity="other">centimetrov štvorcových</item>
+    </plurals>
+    <string name="unit_sqmillimeter_symbol">mm²</string>
 </resources>
