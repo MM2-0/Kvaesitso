@@ -55,7 +55,7 @@
     <string name="preference_screen_about">Giới thiệu</string>
     <string name="provider_here">TẠI ĐÂY</string>
     <plurals name="debug_cleanup_database_result">
-        <item quantity="other">Mục nhập %1$d đã bị loại bỏ.</item>
+        <item quantity="other">Mục %1$d đã bị xóa</item>
     </plurals>
     <string name="preference_signout">Đăng xuất</string>
     <string name="preference_clockwidget_date_part">Ngày</string>
@@ -274,7 +274,7 @@
     <string name="missing_permission_calendar_search">Cần có quyền truy cập lịch để tìm kiếm trong lịch của bạn</string>
     <string name="missing_permission_location_search">Cần có quyền truy cập vị trí để tìm kiếm các địa điểm lân cận</string>
     <string name="missing_permission_files_search">Cần có quyền truy cập bộ nhớ để tìm kiếm tệp trên thiết bị này</string>
-    <string name="missing_permission_contact_search">Cấp quyền danh bạ để tìm kiếm liên hệ của bạn.</string>
+    <string name="missing_permission_contact_search">Cần có quyền truy cập danh bạ để tìm kiếm trong danh bạ của bạn</string>
     <string name="missing_permission_appshortcuts_search">Đặt %1$s làm ứng dụng trang chủ mặc định để tìm kiếm các lối tắt ứng dụng.</string>
     <string name="preference_version">Phiên bản</string>
     <string name="preference_category_links">Liên kết</string>
@@ -509,16 +509,16 @@
     <string name="create_search_action_type_app">Tìm kiếm trong một ứng dụng</string>
     <string name="create_search_action_pick_app">Chọn ứng dụng để tìm kiếm:</string>
     <string name="create_search_action_website_url">Nhập địa chỉ của trang web:</string>
-    <string name="create_search_action_website_invalid_url">Trang web đã cho không thể được nhập tự động dưới dạng tìm kiếm trên web. Bạn có thể thử một trang web khác hoặc nhập dữ liệu cần thiết theo cách thủ công ở bước tiếp theo.</string>
+    <string name="create_search_action_website_invalid_url">Trang web được cung cấp không thể được nhập tự động dưới dạng tìm kiếm trên web. Bạn có thể thử một trang web khác hoặc nhập thủ công các dữ liệu cần thiết ở bước tiếp theo</string>
     <string name="search_action_label">Tên</string>
     <string name="search_action_app">Ứng dụng</string>
     <string name="search_action_websearch_url">Mẫu URL</string>
-    <string name="search_action_websearch_url_hint">Mẫu URL được sử dụng để xây dựng URL tìm kiếm trên web. Sử dụng ‘${1}’ làm phần giữ chỗ cho cụm từ tìm kiếm thực tế, ví dụ: https://google.com/search?q=${1}.</string>
+    <string name="search_action_websearch_url_hint">Mẫu URL được sử dụng để tạo URL tìm kiếm trên web. Sử dụng ‘${1}’ làm ký hiệu giữ chỗ cho cụm từ tìm kiếm thực tế</string>
     <string name="more_information">Thêm thông tin</string>
     <string name="experimental_feature">Thử nghiệm</string>
-    <string name="tag_exists_error">Thẻ có tên này đã tồn tại.</string>
-    <string name="tag_exists_message">Thẻ có tên này đã tồn tại. Nếu bạn tiếp tục, hai thẻ sẽ được hợp nhất.</string>
-    <string name="tag_no_items_message">Không có mục nào được gán cho thẻ này. Nếu bạn tiếp tục, thẻ sẽ bị xóa.</string>
+    <string name="tag_exists_error">Đã có một thẻ mang tên này rồi</string>
+    <string name="tag_exists_message">Đã có một thẻ mang tên này. Nếu bạn tiếp tục, hai thẻ này sẽ được hợp nhất</string>
+    <string name="tag_no_items_message">Không có mục nào được gắn thẻ này. Nếu bạn tiếp tục, thẻ này sẽ bị xóa</string>
     <string name="tag_select_items">Chọn mục:</string>
     <string name="tag_name">Tên thẻ</string>
     <string name="preference_layout_open_search">Tìm kiếm / Ngăn kéo ứng dụng</string>
@@ -564,7 +564,7 @@
     <string name="widget_config_weather_integration_settings">Thiết đặt tích hợp thời tiết</string>
     <string name="widget_config_calendar_no_calendars">Không tìm thấy lịch</string>
     <string name="widget_pick_widget">Chọn tiện ích</string>
-    <string name="app_widget_loading_failed">Không tải được tiện ích ứng dụng.</string>
+    <string name="app_widget_loading_failed">Không tải được tiện ích ứng dụng</string>
     <string name="widget_config_music_integration_settings">Thiết đặt tích hợp điều khiển phương tiện</string>
     <string name="note_widget_link_file">Liên kết tới tệp tin</string>
     <string name="note_widget_link_file_summary">Đồng bộ hóa nội dung của tiện ích này với tệp bên ngoài</string>
@@ -607,7 +607,7 @@
     <string name="menu_bugreport">Báo cáo lỗi</string>
     <string name="location_open_24_7">Mở cửa 24/7</string>
     <string name="plugin_state_error">Plugin này không hoạt động chính xác</string>
-    <string name="plugin_state_setup_required">Bạn cần thiết lập plugin này trước</string>
+    <string name="plugin_state_setup_required">Bạn cần cài đặt plugin này trước</string>
     <string name="plugin_action_setup">Thiết lập</string>
     <string name="plugin_type_filesearch">Tìm kiếm tệp tin</string>
     <string name="plugin_type_weather">Nhà cung cấp thời tiết</string>
