@@ -47,7 +47,7 @@ dependencies {
 
     implementation(libs.bundles.androidx.lifecycle)
 
-    implementation(libs.mathparser)
+    implementation(libs.libqalculate)
 
     implementation(libs.koin.android)
 
