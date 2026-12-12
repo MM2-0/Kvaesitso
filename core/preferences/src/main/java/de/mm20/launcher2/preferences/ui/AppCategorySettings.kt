@@ -10,6 +10,8 @@ data class AppCategorySettings(
     val showLabels: Boolean = true,
     val sort: CategoryPreviewSort = CategoryPreviewSort.ALPHABETICAL,
     val order: List<String> = emptyList(),
+    // Stable app keys distinguish launcher activities and Android profiles.
+    val overrides: Map<String, String> = emptyMap(),
     val openAlphabetically: Boolean = true,
 ) {
     internal fun sanitized() = copy(

@@ -288,6 +288,9 @@ internal fun AppCategory.titleResource(): Int = when (this) {
     AppCategory.TRAVEL_MAPS -> R.string.apps_category_travel_maps
     AppCategory.NEWS -> R.string.apps_category_news
     AppCategory.UTILITIES -> R.string.apps_category_utilities
+    AppCategory.HEALTH_FITNESS -> R.string.apps_category_health_fitness
+    AppCategory.EDUCATION -> R.string.apps_category_education
+    AppCategory.DEVELOPER_TOOLS -> R.string.apps_category_developer_tools
     AppCategory.OTHER -> R.string.apps_category_other
 }
 
@@ -303,5 +306,12 @@ internal fun sortApps(
 
 internal fun orderedAppCategories(savedOrder: List<String>): List<AppCategory> {
     val categoriesByName = AppCategory.entries.associateBy { it.name }
-    return (savedOrder.mapNotNull(categoriesByName::get) + AppCategory.entries).distinct()
+    val known = savedOrder.mapNotNull(categoriesByName::get).distinct()
+    val missing = AppCategory.entries - known.toSet()
+    // Older saved orders usually end with Other. Keep that catch-all last.
+    return if (known.lastOrNull() == AppCategory.OTHER) {
+        known.dropLast(1) + missing + AppCategory.OTHER
+    } else {
+        known + missing
+    }
 }

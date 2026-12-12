@@ -18,6 +18,14 @@ class AppCategoryTest {
     }
 
     @Test
+    fun recognizesNewGroupsAndManufacturerApps() {
+        assertEquals(AppCategory.HEALTH_FITNESS, AppCategory.classify("com.hevy", null))
+        assertEquals(AppCategory.EDUCATION, AppCategory.classify("pes.pesu", null))
+        assertEquals(AppCategory.DEVELOPER_TOOLS, AppCategory.classify("com.github.android", ApplicationInfo.CATEGORY_PRODUCTIVITY))
+        assertEquals(AppCategory.UTILITIES, AppCategory.classify("com.sec.android.app.clockpackage", null))
+    }
+
+    @Test
     fun recognizesRegionalPackages() {
         assertEquals(AppCategory.SHOPPING, AppCategory.classify("in.amazon.mShop.android.shopping", null))
         assertEquals(AppCategory.TRAVEL_MAPS, AppCategory.classify("com.aum.nammametro", null))

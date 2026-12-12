@@ -21,9 +21,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -212,25 +214,40 @@ fun AppCategoryDetailsSheet(
     DismissableBottomSheet(expanded = true, onDismissRequest = onDismiss) {
         val gridSettings = LocalGridSettings.current
         var selected by remember(category, apps) { mutableIntStateOf(-1) }
-        LazyColumn(Modifier.fillMaxSize().navigationBarsPadding()) {
-            item {
+        var selecting by remember(category) { mutableStateOf(false) }
+        Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+            if (selecting) {
+                OtherAppSelection(apps, onFinish = { selecting = false })
+            } else {
                 CenterAlignedTopAppBar(
-                    title = { Text(stringResource(category.titleResource())) },
+                    title = {
+                        Text(stringResource(category.titleResource()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
+                    navigationIcon = {
+                        if (category == AppCategory.OTHER) {
+                            TextButton(onClick = {
+                                selected = -1
+                                selecting = true
+                            }) { Text(stringResource(R.string.apps_category_select)) }
+                        }
+                    },
                     actions = {
                         FilledTonalIconButton(onClick = onDismiss) {
                             Icon(painterResource(R.drawable.close_24px), stringResource(R.string.close))
                         }
                     },
                 )
+                LazyColumn(Modifier.weight(1f)) {
+                    AppResults(
+                        apps = apps,
+                        selectedIndex = selected,
+                        onSelect = { selected = it },
+                        columns = gridSettings.columnCount.coerceAtLeast(1),
+                        reverse = false,
+                        showList = gridSettings.showList,
+                    )
+                }
             }
-            AppResults(
-                apps = apps,
-                selectedIndex = selected,
-                onSelect = { selected = it },
-                columns = gridSettings.columnCount.coerceAtLeast(1),
-                reverse = false,
-                showList = gridSettings.showList,
-            )
         }
     }
 }

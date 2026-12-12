@@ -59,6 +59,7 @@ import de.mm20.launcher2.ui.launcher.search.apps.AppCategoryReorderDialog
 import de.mm20.launcher2.ui.launcher.search.apps.AppProfileControls
 import de.mm20.launcher2.ui.launcher.search.apps.AppResults
 import de.mm20.launcher2.ui.launcher.search.apps.BrowseTabs
+import de.mm20.launcher2.ui.launcher.search.apps.assignedCategory
 import de.mm20.launcher2.ui.launcher.search.apps.categoryPreview
 import de.mm20.launcher2.ui.launcher.search.apps.orderedAppCategories
 import de.mm20.launcher2.ui.launcher.search.apps.sortApps
@@ -203,8 +204,10 @@ fun SearchColumn(
         orderedAppCategories(categorySettings.order)
     }
     val alphabeticalApps = remember(categoryApps, locale) { sortApps(categoryApps, locale) }
-    val appsByCategory = remember(alphabeticalApps) {
-        alphabeticalApps.groupBy { AppCategory.classify(it) }
+    val appsByCategory = remember(alphabeticalApps, categorySettings.overrides) {
+        alphabeticalApps.groupBy { app ->
+            categorySettings.assignedCategory(app.key) ?: AppCategory.classify(app)
+        }
     }
     val cards = remember(appsByCategory, orderedCategories, categoryLaunchCounts) {
         orderedCategories.mapNotNull { category ->
