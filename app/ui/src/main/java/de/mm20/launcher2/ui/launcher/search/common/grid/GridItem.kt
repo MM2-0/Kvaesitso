@@ -88,9 +88,12 @@ fun GridItem(
     item: SavableSearchable,
     showLabels: Boolean = true,
     labelMaxLines: Int = 1,
-    highlight: Boolean = false
+    highlight: Boolean = false,
+    viewModelScopeKey: String = "search",
+    horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
+    compact: Boolean = false,
 ) {
-    val viewModel: SearchableItemVM = listItemViewModel(key = "search-${item.key}")
+    val viewModel: SearchableItemVM = listItemViewModel(key = "$viewModelScopeKey-${item.key}")
     val iconSize = LocalGridSettings.current.iconSize.dp.toPixels()
 
     LaunchedEffect(item, iconSize) {
@@ -109,9 +112,10 @@ fun GridItem(
         if (showPopup) viewModel.requestUpdatedSearchable(context)
     }
 
+    val itemPadding = if (compact) 2.dp else 4.dp
     Column(
         modifier = modifier
-            .padding(4.dp)
+            .padding(itemPadding)
             .combinedClickable(
                 onClick = {
                     if (!launchOnPress || !viewModel.launch(context, bounds)) {
@@ -125,8 +129,8 @@ fun GridItem(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
             ) then if (!showLabels) Modifier.aspectRatio(1f) else Modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = horizontalAlignment,
+        verticalArrangement = if (compact) Arrangement.Top else Arrangement.Center,
     ) {
         val badge by viewModel.badge.collectAsStateWithLifecycle()
         val icon by viewModel.icon.collectAsStateWithLifecycle()
@@ -165,12 +169,12 @@ fun GridItem(
                     )
             } else Modifier then if (showLabels) Modifier else Modifier
                 .semantics {
-                    contentDescription = item.label
+                    contentDescription = item.labelOverride ?: item.label
                 },
         ) {
             ShapedLauncherIcon(
                 modifier = Modifier
-                    .padding(4.dp)
+                    .padding(itemPadding)
                     .onGloballyPositioned {
                         bounds = it
                             .boundsInWindow()
@@ -190,9 +194,9 @@ fun GridItem(
             Text(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 4.dp),
+                    .padding(vertical = if (compact) 0.dp else 4.dp),
                 text = item.labelOverride ?: item.label,
-                textAlign = TextAlign.Center,
+                textAlign = if (horizontalAlignment == Alignment.Start) TextAlign.Start else TextAlign.Center,
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = labelMaxLines,
                 overflow = TextOverflow.Ellipsis,

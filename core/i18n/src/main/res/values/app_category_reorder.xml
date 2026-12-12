@@ -1,0 +1,8 @@
+<resources>
+    <string name="apps_categories_reorder_title">Reorder categories</string>
+    <string name="apps_categories_reorder_hint">Touch and hold a card, then drag it to change its position.</string>
+    <string name="apps_categories_move_earlier">Move earlier</string>
+    <string name="apps_categories_move_later">Move later</string>
+    <string name="apps_categories_reorder_cancel">Cancel</string>
+    <string name="apps_categories_reorder_done">Done</string>
+</resources>
