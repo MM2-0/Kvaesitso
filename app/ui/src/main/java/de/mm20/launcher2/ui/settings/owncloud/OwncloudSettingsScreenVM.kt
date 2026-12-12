@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.owncloud
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,7 +27,7 @@ class OwncloudSettingsScreenVM: ViewModel(), KoinComponent {
         }
     }
 
-    fun signIn(activity: AppCompatActivity) {
+    fun signIn(activity: ComponentActivity) {
         accountsRepository.signin(activity, AccountType.Owncloud)
     }
 

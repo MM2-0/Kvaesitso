@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.icons
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -230,7 +230,7 @@ fun IconsSettingsScreen() {
                     locked = hasNotificationsPermission == false,
                     description = stringResource(R.string.missing_permission_notification_badges),
                     onUnlock = {
-                        viewModel.requestNotificationsPermission(context as AppCompatActivity)
+                        viewModel.requestNotificationsPermission(context as ComponentActivity)
                     }
                 ) {
                     SwitchPreference(

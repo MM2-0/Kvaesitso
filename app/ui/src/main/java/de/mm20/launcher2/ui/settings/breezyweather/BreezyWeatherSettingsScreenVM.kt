@@ -2,7 +2,7 @@ package de.mm20.launcher2.ui.settings.breezyweather
 
 import android.content.Intent
 import android.os.Process
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -37,13 +37,13 @@ class BreezyWeatherSettingsScreenVM: ViewModel(), KoinComponent {
         weatherSettings.setProvider(BreezyWeatherProvider.Id)
     }
 
-    fun launchBreezyApp(activity: AppCompatActivity) {
+    fun launchBreezyApp(activity: ComponentActivity) {
         viewModelScope.launch {
             breezyWeatherApp.first()?.launch(activity, null)
         }
     }
 
-    fun downloadBreezyApp(activity: AppCompatActivity) {
+    fun downloadBreezyApp(activity: ComponentActivity) {
         activity.startActivity(
             Intent(Intent.ACTION_VIEW).apply {
                 data = "https://github.com/breezy-weather/breezy-weather/blob/main/INSTALL.md".toUri()

@@ -5,19 +5,32 @@ import androidx.compose.runtime.Composable
 @Composable
 fun LauncherBottomSheets() {
     val bottomSheetManager = LocalBottomSheetManager.current
-    CustomizeSearchableSheet(
-        searchable = bottomSheetManager.customizeSearchableSheetShown.value,
-        onDismiss = { bottomSheetManager.dismissCustomizeSearchableModal() })
-    EditFavoritesSheet(
-        expanded = bottomSheetManager.editFavoritesSheetShown.value,
-        onDismiss = { bottomSheetManager.dismissEditFavoritesSheet() })
-    EditTagSheet(
-        expanded = bottomSheetManager.editTagSheetShown.value != null,
-        tag = bottomSheetManager.editTagSheetShown.value,
-        onDismiss = { bottomSheetManager.dismissEditTagSheet() }
-    )
-    FailedGestureSheet(
-        bottomSheetManager.failedGestureSheetShown.value,
-        onDismiss = { bottomSheetManager.dismissFailedGestureSheet() }
-    )
+    val customizeTarget = bottomSheetManager.customizeSearchableSheetShown.value
+    if (customizeTarget != null) {
+        CustomizeSearchableSheet(
+            searchable = customizeTarget,
+            onDismiss = { bottomSheetManager.dismissCustomizeSearchableModal() }
+        )
+    }
+    if (bottomSheetManager.editFavoritesSheetShown.value) {
+        EditFavoritesSheet(
+            expanded = true,
+            onDismiss = { bottomSheetManager.dismissEditFavoritesSheet() }
+        )
+    }
+    val editTag = bottomSheetManager.editTagSheetShown.value
+    if (editTag != null) {
+        EditTagSheet(
+            expanded = true,
+            tag = editTag,
+            onDismiss = { bottomSheetManager.dismissEditTagSheet() }
+        )
+    }
+    val failedGesture = bottomSheetManager.failedGestureSheetShown.value
+    if (failedGesture != null) {
+        FailedGestureSheet(
+            failedGesture,
+            onDismiss = { bottomSheetManager.dismissFailedGestureSheet() }
+        )
+    }
 }

@@ -18,6 +18,7 @@ import de.mm20.launcher2.icons.StaticLauncherIcon
 import de.mm20.launcher2.icons.TextLayer
 import de.mm20.launcher2.icons.TintedClockLayer
 import de.mm20.launcher2.icons.TintedIconLayer
+import de.mm20.launcher2.nativebridge.NativeAccel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -98,6 +99,13 @@ internal class ForceThemedIconTransformation : LauncherIconTransformation {
         canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
         drawForAnalysis(canvas, background)
         drawForAnalysis(canvas, foreground)
+
+        val packed = NativeAccel.analyzeToneMapping(bitmap)
+        if (packed >= 0L) {
+            val dark = ((packed ushr 16) and 0xFFFFL).toInt()
+            val bright = (packed and 0xFFFFL).toInt()
+            return@withLock MonochromeToneMapping(dark, bright)
+        }
 
         val pixels = IntArray(ANALYSIS_SIZE * ANALYSIS_SIZE)
         bitmap.getPixels(pixels, 0, ANALYSIS_SIZE, 0, 0, ANALYSIS_SIZE, ANALYSIS_SIZE)

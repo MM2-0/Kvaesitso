@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.icu.util.LocaleData
 import android.icu.util.ULocale
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -113,7 +113,7 @@ class WeatherWidgetVM : ViewModel(), KoinComponent {
     val hasLocationPermission = permissionsManager.hasPermission(PermissionGroup.Location)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
-    fun requestLocationPermission(context: AppCompatActivity) {
+    fun requestLocationPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.Location)
     }
 

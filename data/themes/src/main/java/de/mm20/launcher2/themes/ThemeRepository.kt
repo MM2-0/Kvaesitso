@@ -21,12 +21,17 @@ import java.io.File
 
 class ThemeRepository(
     private val context: Context,
-    private val database: AppDatabase,
+    private val databaseLazy: Lazy<AppDatabase>,
 ) : Backupable {
-    val colors = ColorsRepository(context, database)
-    val shapes = ShapesRepository(context, database)
-    val transparencies = TransparenciesRepository(context, database)
-    val typographies = TypographyRepository(context, database)
+    constructor(context: Context, database: AppDatabase) : this(context, lazyOf(database))
+
+    private val database: AppDatabase
+        get() = databaseLazy.value
+
+    val colors = ColorsRepository(context, databaseLazy)
+    val shapes = ShapesRepository(context, databaseLazy)
+    val transparencies = TransparenciesRepository(context, databaseLazy)
+    val typographies = TypographyRepository(context, databaseLazy)
 
 
     override suspend fun backup(toDir: File) = withContext(Dispatchers.IO) {

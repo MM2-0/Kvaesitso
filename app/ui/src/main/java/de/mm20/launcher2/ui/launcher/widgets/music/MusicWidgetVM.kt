@@ -4,7 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.session.PlaybackState.CustomAction
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.ktx.sendWithBackgroundPermission
@@ -68,7 +68,7 @@ class MusicWidgetVM: ViewModel(), KoinComponent {
         musicService.performCustomAction(action)
     }
 
-    fun requestPermission(context: AppCompatActivity) {
+    fun requestPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.Notifications)
     }
 }

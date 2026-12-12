@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.filesearch
 
 import android.app.PendingIntent
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
@@ -66,7 +66,7 @@ fun FileSearchSettingsScreen() {
                 GuardedPreference(
                     locked = hasFilePermission == false,
                     onUnlock = {
-                        viewModel.requestFilePermission(context as AppCompatActivity)
+                        viewModel.requestFilePermission(context as ComponentActivity)
                     },
                     description = stringResource(
                         if (isAtLeastApiLevel(29)) R.string.missing_permission_file_search_settings_android10 else R.string.missing_permission_file_search_settings
@@ -88,7 +88,7 @@ fun FileSearchSettingsScreen() {
                 GuardedPreference(
                     locked = nextcloudAccount == null,
                     onUnlock = {
-                        viewModel.login(context as AppCompatActivity, AccountType.Nextcloud)
+                        viewModel.login(context as ComponentActivity, AccountType.Nextcloud)
                     },
                     icon = R.drawable.account_box_24px,
                     description = stringResource(R.string.no_account_nextcloud),
@@ -112,7 +112,7 @@ fun FileSearchSettingsScreen() {
                 GuardedPreference(
                     locked = owncloudAccount == null,
                     onUnlock = {
-                        viewModel.login(context as AppCompatActivity, AccountType.Owncloud)
+                        viewModel.login(context as ComponentActivity, AccountType.Owncloud)
                     },
                     icon = R.drawable.account_box_24px,
                     description = stringResource(R.string.no_account_owncloud),

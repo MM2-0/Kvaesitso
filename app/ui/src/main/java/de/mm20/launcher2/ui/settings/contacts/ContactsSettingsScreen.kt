@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.contacts
 
 import android.app.PendingIntent
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,7 +46,7 @@ fun ContactsSettingsScreen() {
                 GuardedPreference(
                     locked = hasContactsPermission == false,
                     onUnlock = {
-                        viewModel.requestContactsPermission(context as AppCompatActivity)
+                        viewModel.requestContactsPermission(context as ComponentActivity)
                     },
                     description = stringResource(R.string.missing_permission_contact_search_settings),
                 ) {
@@ -98,7 +98,7 @@ fun ContactsSettingsScreen() {
                 GuardedPreference(
                     locked = hasCallPermission == false,
                     onUnlock = {
-                        viewModel.requestCallPermission(context as AppCompatActivity)
+                        viewModel.requestCallPermission(context as ComponentActivity)
                     },
                     description = stringResource(R.string.missing_permission_call_contacts_settings),
                 ) {

@@ -56,11 +56,8 @@ dependencies {
     implementation(libs.androidx.datastore)
 
     implementation(libs.koin.android)
-    implementation(libs.androidx.palette)
     runtimeOnly(libs.androidx.compose.ui)
     runtimeOnly(libs.androidx.compose.runtime)
-
-    implementation(libs.stringsimilarity)
 
     implementation(project(":core:ktx"))
     implementation(project(":core:i18n"))

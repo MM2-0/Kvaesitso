@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.search
 
 import android.os.Process
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.applications.AppRepository
@@ -82,15 +82,15 @@ class SearchSettingsScreenVM : ViewModel(), KoinComponent {
         locationSearchSettings.setOsmLocations(enabled)
     }
 
-    fun requestLocationPermission(activity: AppCompatActivity) {
+    fun requestLocationPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.Location)
     }
 
-    fun requestCalendarPermission(activity: AppCompatActivity) {
+    fun requestCalendarPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.Calendar)
     }
 
-    fun requestContactsPermission(activity: AppCompatActivity) {
+    fun requestContactsPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.Contacts)
     }
 
@@ -151,7 +151,7 @@ class SearchSettingsScreenVM : ViewModel(), KoinComponent {
         searchUiSettings.setReversedResults(reverseSearchResults)
     }
 
-    fun requestAppShortcutsPermission(activity: AppCompatActivity) {
+    fun requestAppShortcutsPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.AppShortcuts)
     }
 

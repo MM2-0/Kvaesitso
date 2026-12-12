@@ -19,9 +19,22 @@ import java.util.UUID
 
 class ShapesRepository(
     private val context: Context,
-    private val database: AppDatabase,
+    private val databaseLazy: Lazy<AppDatabase>,
 ) {
+    constructor(context: Context, database: AppDatabase) : this(context, lazyOf(database))
+
+    private val database: AppDatabase
+        get() = databaseLazy.value
+
     private val scope = CoroutineScope(Dispatchers.IO + Job())
+
+    fun getBuiltInOrNull(id: UUID?): Shapes? = when (id) {
+        null, DefaultThemeId -> default
+        ExtraRoundShapesId -> extraRound
+        RectShapesId -> rect
+        CutShapesId -> cut
+        else -> null
+    }
 
     fun getAll(): Flow<List<Shapes>> {
         return database.themeDao().getAllShapes().map {
@@ -70,8 +83,8 @@ class ShapesRepository(
         )
     }
 
-    private val default: Shapes
-        get() = Shapes(
+    private val default: Shapes by lazy {
+        Shapes(
             id = DefaultThemeId,
             builtIn = true,
             name = context.getString(R.string.preference_shapes_default),
@@ -80,9 +93,10 @@ class ShapesRepository(
                 radii = intArrayOf(12, 12, 12, 12),
             )
         )
+    }
 
-    private val cut: Shapes
-        get() = Shapes(
+    private val cut: Shapes by lazy {
+        Shapes(
             id = CutShapesId,
             builtIn = true,
             name = context.getString(R.string.preference_cards_shape_cut),
@@ -91,9 +105,10 @@ class ShapesRepository(
                 radii = intArrayOf(12, 12, 12, 12),
             )
         )
+    }
 
-    private val extraRound: Shapes
-        get() = Shapes(
+    private val extraRound: Shapes by lazy {
+        Shapes(
             id = ExtraRoundShapesId,
             builtIn = true,
             name = context.getString(R.string.preference_shapes_extra_round),
@@ -114,10 +129,10 @@ class ShapesRepository(
                 radii = intArrayOf(56, 56, 56, 56),
             )
         )
+    }
 
-
-    private val rect: Shapes
-        get() = Shapes(
+    private val rect: Shapes by lazy {
+        Shapes(
             id = RectShapesId,
             builtIn = true,
             name = context.getString(R.string.preference_shapes_rect),
@@ -126,4 +141,5 @@ class ShapesRepository(
                 radii = intArrayOf(0, 0, 0, 0),
             )
         )
+    }
 }

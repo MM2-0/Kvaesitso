@@ -2,7 +2,7 @@ package de.mm20.launcher2.ui.settings.icons
 
 import android.content.ComponentName
 import android.content.Context
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -101,7 +101,7 @@ class IconsSettingsScreenVM(
         badgeSettings.setNotifications(notifications)
     }
 
-    fun requestNotificationsPermission(context: AppCompatActivity) {
+    fun requestNotificationsPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.Notifications)
     }
 

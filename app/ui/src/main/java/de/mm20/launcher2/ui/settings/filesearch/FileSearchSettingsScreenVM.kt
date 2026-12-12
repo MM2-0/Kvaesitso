@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.filesearch
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -73,11 +73,11 @@ class FileSearchSettingsScreenVM : ViewModel(), KoinComponent {
         fileSearchSettings.setOwncloudFiles(owncloud)
     }
 
-    fun requestFilePermission(context: AppCompatActivity) {
+    fun requestFilePermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.ExternalStorage)
     }
 
-    fun login(context: AppCompatActivity, accountType: AccountType) {
+    fun login(context: ComponentActivity, accountType: AccountType) {
         accountsRepository.signin(context, accountType)
     }
 

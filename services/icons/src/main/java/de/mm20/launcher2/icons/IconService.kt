@@ -45,6 +45,7 @@ import de.mm20.launcher2.search.Tag
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -95,7 +96,12 @@ class IconService internal constructor(
         )
 
     init {
-        requestIconPackListUpdate()
+        scope.launch {
+            delay(2500)
+            iconPackManager.updateIconPacks().also {
+                if (it) iconPacksUpdated.tryEmit(Unit)
+            }
+        }
         context.registerReceiver(appReceiver, IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_REPLACED)
             addAction(Intent.ACTION_PACKAGE_ADDED)

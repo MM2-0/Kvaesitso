@@ -26,8 +26,10 @@ interface WidgetRepository: Backupable {
 }
 
 internal class WidgetRepositoryImpl(
-    private val database: AppDatabase,
+    private val databaseLazy: Lazy<AppDatabase>,
 ) : WidgetRepository {
+    private val database: AppDatabase
+        get() = databaseLazy.value
 
     private val scope = CoroutineScope(Job() + Dispatchers.Default)
     override fun get(parent: UUID?, limit: Int, offset: Int): Flow<List<Widget>> {

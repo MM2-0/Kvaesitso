@@ -5,7 +5,7 @@ import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -666,7 +666,7 @@ fun ShortcutPicker(viewModel: EditFavoritesSheetVM, paddingValues: PaddingValues
 
         }
 
-    val activity = LocalLifecycleOwner.current as AppCompatActivity
+    val activity = LocalLifecycleOwner.current as ComponentActivity
     LazyColumn(
         contentPadding = paddingValues
     ) {

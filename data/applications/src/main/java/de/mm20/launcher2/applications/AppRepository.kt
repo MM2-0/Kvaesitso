@@ -169,25 +169,24 @@ internal class AppRepositoryImpl(
                 if (query.isEmpty()) {
                     appResults.addAll(apps)
                 } else {
-                    appResults.addAll(apps.mapNotNull { app ->
+                    val labels = Array(apps.size) { i ->
+                        val app = apps[i]
                         val cachedLabel = app.cachedNormalizerResult
-                        val score = ResultScore.from(
-                            query = normalizedQuery,
-                            primaryFields = listOf(
-                                if (cachedLabel?.first == normalizerId) {
-                                    cachedLabel.second
-                                } else {
-                                    stringNormalizer.normalize(app.label).also {
-                                        app.cachedNormalizerResult = normalizerId to it
-                                    }
-                                }
-                            ),
-                        )
-                        if (score.score < 0.8f) return@mapNotNull null
-                        app.copy(
-                            score = score
-                        )
-                    })
+                        if (cachedLabel?.first == normalizerId) {
+                            cachedLabel.second
+                        } else {
+                            stringNormalizer.normalize(app.label).also {
+                                app.cachedNormalizerResult = normalizerId to it
+                            }
+                        }
+                    }
+                    val scores = ResultScore.batchScorePrimary(normalizedQuery, labels)
+                    for (i in apps.indices) {
+                        val s = scores[i]
+                        if (s >= 0.8f) {
+                            appResults.add(apps[i].copy(score = ResultScore(s)))
+                        }
+                    }
 
                     val componentName = ComponentName.unflattenFromString(query)
                     getActivityByComponentName(componentName)?.let { appResults.add(it) }

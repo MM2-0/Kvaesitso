@@ -2,7 +2,7 @@ package de.mm20.launcher2.ui.settings.tasks
 
 import android.content.Intent
 import android.os.Process
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -37,11 +37,11 @@ class TasksSettingsScreenVM : ViewModel(), KoinComponent {
     val hasTasksPermission = permissionsManager.hasPermission(PermissionGroup.Tasks)
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), 1)
 
-    fun requestTasksPermission(activity: AppCompatActivity) {
+    fun requestTasksPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.Tasks)
     }
 
-    fun downloadTasksApp(activity: AppCompatActivity) {
+    fun downloadTasksApp(activity: ComponentActivity) {
         activity.startActivity(
             Intent(Intent.ACTION_VIEW).apply {
                 data = "https://tasks.org/".toUri()
@@ -49,7 +49,7 @@ class TasksSettingsScreenVM : ViewModel(), KoinComponent {
         )
     }
 
-    fun launchTasksApp(activity: AppCompatActivity) {
+    fun launchTasksApp(activity: ComponentActivity) {
         viewModelScope.launch {
             tasksApp.first()?.launch(activity, null)
         }

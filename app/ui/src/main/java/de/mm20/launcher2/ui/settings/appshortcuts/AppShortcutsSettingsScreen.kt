@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.appshortcuts
 
 import androidx.activity.compose.LocalActivity
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -59,7 +59,7 @@ fun AppShortcutsSettingsScreen() {
                     GuardedPreference(
                         locked = hasPermission == false,
                         onUnlock = {
-                            viewModel.requestAppShortcutsPermission(activity as AppCompatActivity)
+                            viewModel.requestAppShortcutsPermission(activity as ComponentActivity)
                         },
                         description = stringResource(
                             R.string.missing_permission_appshortcuts_search_settings,

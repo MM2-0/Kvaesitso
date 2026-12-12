@@ -9,6 +9,8 @@ plugins {
 android {
     androidResources {
         generateLocaleConfig = true
+        // Store fonts uncompressed so Android mmaps google_sans_flex.ttf (4.15 MB) directly with zero Frame-1 zlib decompression!
+        noCompress += listOf("ttf", "otf")
     }
 
     packaging {
@@ -114,6 +116,8 @@ dependencies {
     //Android Jetpack
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core)
+    implementation(libs.androidx.work)
+    implementation(libs.androidx.profileinstaller)
 
     implementation(libs.coil.core)
     implementation(libs.coil.svg)

@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -71,7 +72,7 @@ fun LauncherSearchBar(
             modifier = Modifier
                 .align(if (bottomSearchBar) Alignment.BottomCenter else Alignment.TopCenter)
                 .padding(8.dp)
-                .offset { IntOffset(0, searchBarOffset()) },
+                .graphicsLayer { translationY = searchBarOffset().toFloat() },
             style = style, level = level(), value = value, onValueChange = {
                 searchVM.search(it)
             },
@@ -144,6 +145,7 @@ fun LauncherSearchBar(
                 )
             },
             focusRequester = focusRequester,
+            focused = focused,
             onFocus = { onFocusChange(true) },
             onUnfocus = { onFocusChange(false) },
             onKeyboardActionGo = onKeyboardActionGo

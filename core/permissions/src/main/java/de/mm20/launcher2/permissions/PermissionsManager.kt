@@ -10,20 +10,24 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.getSystemService
 import de.mm20.launcher2.crashreporter.CrashReporter
 import de.mm20.launcher2.ktx.checkPermission
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.ktx.tryStartActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import androidx.core.net.toUri
 import de.mm20.launcher2.ktx.isAtLeastFullApiLevel
 
 interface PermissionsManager {
-    fun requestPermission(context: AppCompatActivity, permissionGroup: PermissionGroup)
+    fun requestPermission(context: ComponentActivity, permissionGroup: PermissionGroup)
 
     /**
      * Check if this permission is granted right now without receiving further updates
@@ -76,42 +80,45 @@ internal class PermissionsManagerImpl(
     private val context: Context
 ) : PermissionsManager {
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     private val pendingPermissionRequests = mutableSetOf<PermissionGroup>()
 
-    private val calendarPermissionState = MutableStateFlow(
-        checkPermissionOnce(PermissionGroup.Calendar)
-    )
-    private val tasksPermissionState = MutableStateFlow(
-        checkPermissionOnce(PermissionGroup.Tasks)
-    )
-    private val contactsPermissionState = MutableStateFlow(
-        checkPermissionOnce(PermissionGroup.Contacts)
-    )
-    private val externalStoragePermissionState = MutableStateFlow(
-        checkPermissionOnce(PermissionGroup.ExternalStorage)
-    )
-    private val locationPermissionState = MutableStateFlow(
-        checkPermissionOnce(PermissionGroup.Location)
-    )
+    // Lazily initialize permission flows so cold start onResume() executes 0 synchronous Binder IPCs
+    private val calendarPermissionStateLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        MutableStateFlow(checkPermissionOnce(PermissionGroup.Calendar))
+    }
+    private val tasksPermissionStateLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        MutableStateFlow(checkPermissionOnce(PermissionGroup.Tasks))
+    }
+    private val contactsPermissionStateLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        MutableStateFlow(checkPermissionOnce(PermissionGroup.Contacts))
+    }
+    private val externalStoragePermissionStateLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        MutableStateFlow(checkPermissionOnce(PermissionGroup.ExternalStorage))
+    }
+    private val locationPermissionStateLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        MutableStateFlow(checkPermissionOnce(PermissionGroup.Location))
+    }
     private val notificationsPermissionState = MutableStateFlow(false)
     private val accessibilityPermissionState = MutableStateFlow(false)
-    private val appShortcutsPermissionState = MutableStateFlow(
-        checkPermissionOnce(PermissionGroup.AppShortcuts)
-    )
-    private val manageProfilesPermissionState = MutableStateFlow(
-        checkPermissionOnce(PermissionGroup.ManageProfiles)
-    )
-    private val lockAppsPermissionState = MutableStateFlow(
-        checkPermissionOnce(PermissionGroup.LockApps)
-    )
-    private val callPermissionState = MutableStateFlow(
-        checkPermissionOnce(PermissionGroup.Call)
-    )
-    private val localNetworkPermissionState = MutableStateFlow(
-        checkPermissionOnce(PermissionGroup.LocalNetwork)
-    )
+    private val appShortcutsPermissionStateLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        MutableStateFlow(checkPermissionOnce(PermissionGroup.AppShortcuts))
+    }
+    private val manageProfilesPermissionStateLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        MutableStateFlow(checkPermissionOnce(PermissionGroup.ManageProfiles))
+    }
+    private val lockAppsPermissionStateLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        MutableStateFlow(checkPermissionOnce(PermissionGroup.LockApps))
+    }
+    private val callPermissionStateLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        MutableStateFlow(checkPermissionOnce(PermissionGroup.Call))
+    }
+    private val localNetworkPermissionStateLazy = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        MutableStateFlow(checkPermissionOnce(PermissionGroup.LocalNetwork))
+    }
 
-    override fun requestPermission(context: AppCompatActivity, permissionGroup: PermissionGroup) {
+    override fun requestPermission(context: ComponentActivity, permissionGroup: PermissionGroup) {
         when (permissionGroup) {
             PermissionGroup.Calendar -> {
                 ActivityCompat.requestPermissions(
@@ -273,18 +280,18 @@ internal class PermissionsManagerImpl(
 
     override fun hasPermission(permissionGroup: PermissionGroup): Flow<Boolean> {
         return when (permissionGroup) {
-            PermissionGroup.Calendar -> calendarPermissionState
-            PermissionGroup.Tasks -> tasksPermissionState
-            PermissionGroup.Location -> locationPermissionState
-            PermissionGroup.Contacts -> contactsPermissionState
-            PermissionGroup.ExternalStorage -> externalStoragePermissionState
+            PermissionGroup.Calendar -> calendarPermissionStateLazy.value
+            PermissionGroup.Tasks -> tasksPermissionStateLazy.value
+            PermissionGroup.Location -> locationPermissionStateLazy.value
+            PermissionGroup.Contacts -> contactsPermissionStateLazy.value
+            PermissionGroup.ExternalStorage -> externalStoragePermissionStateLazy.value
             PermissionGroup.Notifications -> notificationsPermissionState
-            PermissionGroup.AppShortcuts -> appShortcutsPermissionState
+            PermissionGroup.AppShortcuts -> appShortcutsPermissionStateLazy.value
             PermissionGroup.Accessibility -> accessibilityPermissionState
-            PermissionGroup.ManageProfiles -> manageProfilesPermissionState
-            PermissionGroup.Call -> callPermissionState
-            PermissionGroup.LockApps -> lockAppsPermissionState
-            PermissionGroup.LocalNetwork -> localNetworkPermissionState
+            PermissionGroup.ManageProfiles -> manageProfilesPermissionStateLazy.value
+            PermissionGroup.Call -> callPermissionStateLazy.value
+            PermissionGroup.LockApps -> lockAppsPermissionStateLazy.value
+            PermissionGroup.LocalNetwork -> localNetworkPermissionStateLazy.value
         }
     }
 
@@ -296,25 +303,37 @@ internal class PermissionsManagerImpl(
         val permissionGroup = PermissionGroup.entries.getOrNull(requestCode) ?: return
         val granted = grantResults.all { it == PackageManager.PERMISSION_GRANTED }
         when (permissionGroup) {
-            PermissionGroup.Calendar -> calendarPermissionState.value = granted
-            PermissionGroup.Tasks -> tasksPermissionState.value = granted
-            PermissionGroup.Location -> locationPermissionState.value = granted
-            PermissionGroup.Contacts -> contactsPermissionState.value = granted
-            PermissionGroup.ExternalStorage -> externalStoragePermissionState.value = granted
+            PermissionGroup.Calendar -> calendarPermissionStateLazy.value.value = granted
+            PermissionGroup.Tasks -> tasksPermissionStateLazy.value.value = granted
+            PermissionGroup.Location -> locationPermissionStateLazy.value.value = granted
+            PermissionGroup.Contacts -> contactsPermissionStateLazy.value.value = granted
+            PermissionGroup.ExternalStorage -> externalStoragePermissionStateLazy.value.value = granted
             PermissionGroup.Notifications -> notificationsPermissionState.value = granted
-            PermissionGroup.AppShortcuts -> appShortcutsPermissionState.value = granted
+            PermissionGroup.AppShortcuts -> appShortcutsPermissionStateLazy.value.value = granted
             PermissionGroup.Accessibility -> accessibilityPermissionState.value = granted
-            PermissionGroup.ManageProfiles -> manageProfilesPermissionState.value = granted
-            PermissionGroup.Call -> callPermissionState.value = granted
-            PermissionGroup.LocalNetwork -> localNetworkPermissionState.value = granted
-            PermissionGroup.LockApps -> lockAppsPermissionState.value = granted
+            PermissionGroup.ManageProfiles -> manageProfilesPermissionStateLazy.value.value = granted
+            PermissionGroup.Call -> callPermissionStateLazy.value.value = granted
+            PermissionGroup.LocalNetwork -> localNetworkPermissionStateLazy.value.value = granted
+            PermissionGroup.LockApps -> lockAppsPermissionStateLazy.value.value = granted
         }
     }
 
     override fun onResume() {
-        externalStoragePermissionState.value = checkPermissionOnce(PermissionGroup.ExternalStorage)
-        appShortcutsPermissionState.value = checkPermissionOnce(PermissionGroup.AppShortcuts)
-        manageProfilesPermissionState.value = checkPermissionOnce(PermissionGroup.ManageProfiles)
+        val checkExt = externalStoragePermissionStateLazy.isInitialized()
+        val checkShortcuts = appShortcutsPermissionStateLazy.isInitialized()
+        val checkProfiles = manageProfilesPermissionStateLazy.isInitialized()
+        if (!checkExt && !checkShortcuts && !checkProfiles) return
+        scope.launch {
+            if (checkExt) {
+                externalStoragePermissionStateLazy.value.value = checkPermissionOnce(PermissionGroup.ExternalStorage)
+            }
+            if (checkShortcuts) {
+                appShortcutsPermissionStateLazy.value.value = checkPermissionOnce(PermissionGroup.AppShortcuts)
+            }
+            if (checkProfiles) {
+                manageProfilesPermissionStateLazy.value.value = checkPermissionOnce(PermissionGroup.ManageProfiles)
+            }
+        }
     }
 
     override fun reportNotificationListenerState(running: Boolean) {

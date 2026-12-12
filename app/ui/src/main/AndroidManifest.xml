@@ -63,7 +63,7 @@
             android:label="@string/settings"
             android:launchMode="singleTop"
             android:taskAffinity="${applicationId}.settings"
-            android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
+            android:theme="@style/SettingsTheme"
             android:enableOnBackInvokedCallback="true"
             >
             <intent-filter>

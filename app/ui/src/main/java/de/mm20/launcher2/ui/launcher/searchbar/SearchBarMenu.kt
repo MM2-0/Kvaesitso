@@ -43,7 +43,6 @@ fun RowScope.SearchBarMenu(
 ) {
     val context = LocalContext.current
     var showOverflowMenu by remember { mutableStateOf(false) }
-    val rightIcon = AnimatedImageVector.animatedVectorResource(R.drawable.anim_ic_menu_clear)
 
     Box(contentAlignment = Alignment.TopEnd) {
         IconButton(
@@ -53,84 +52,86 @@ fun RowScope.SearchBarMenu(
             },
         ) {
             Icon(
-                painter = rememberAnimatedVectorPainter(
-                    rightIcon,
-                    atEnd = searchBarValue.isNotEmpty()
+                painter = painterResource(
+                    if (searchBarValue.isNotEmpty()) R.drawable.close_24px
+                    else R.drawable.more_vert_24px
                 ),
                 contentDescription = stringResource(if (searchBarValue.isNotBlank()) R.string.action_clear else R.string.action_more_actions),
                 tint = LocalContentColor.current
             )
         }
-        DropdownMenuPopup(
-            expanded = showOverflowMenu,
-            onDismissRequest = { showOverflowMenu = false },
-        ) {
-            DropdownMenuGroup(
-                shapes = MenuDefaults.groupShapes(),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .align(Alignment.Start)
+        if (showOverflowMenu) {
+            DropdownMenuPopup(
+                expanded = showOverflowMenu,
+                onDismissRequest = { showOverflowMenu = false },
             ) {
-                DropdownMenuItem(
-                    shape = MenuDefaults.leadingItemShape,
-                    onClick = {
-                        context.startActivity(
-                            Intent.createChooser(
-                                Intent(Intent.ACTION_SET_WALLPAPER),
-                                null
+                DropdownMenuGroup(
+                    shapes = MenuDefaults.groupShapes(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .align(Alignment.Start)
+                ) {
+                    DropdownMenuItem(
+                        shape = MenuDefaults.leadingItemShape,
+                        onClick = {
+                            context.startActivity(
+                                Intent.createChooser(
+                                    Intent(Intent.ACTION_SET_WALLPAPER),
+                                    null
+                                )
                             )
-                        )
-                        showOverflowMenu = false
-                    },
-                    text = {
-                        Text(stringResource(R.string.wallpaper))
-                    },
-                    leadingIcon = {
-                        Icon(painterResource(R.drawable.wallpaper_24px), contentDescription = null)
-                    }
-                )
-                DropdownMenuItem(
-                    shape = MenuDefaults.middleItemShape,
-                    onClick = {
-                        context.startActivity(
-                            Intent(context, SettingsActivity::class.java)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
-                        showOverflowMenu = false
-                    },
-                    text = {
-                        Text(stringResource(R.string.settings))
-                    },
-                    leadingIcon = {
-                        Icon(painterResource(R.drawable.settings_24px), contentDescription = null)
-                    }
-                )
-                val colorScheme = MaterialTheme.colorScheme
-                DropdownMenuItem(
-                    shape = MenuDefaults.trailingItemShape,
-                    onClick = {
-                        CustomTabsIntent.Builder()
-                            .setDefaultColorSchemeParams(
-                                CustomTabColorSchemeParams.Builder()
-                                    .setToolbarColor(colorScheme.primaryContainer.toArgb())
-                                    .setSecondaryToolbarColor(colorScheme.secondaryContainer.toArgb())
-                                    .build()
+                            showOverflowMenu = false
+                        },
+                        text = {
+                            Text(stringResource(R.string.wallpaper))
+                        },
+                        leadingIcon = {
+                            Icon(painterResource(R.drawable.wallpaper_24px), contentDescription = null)
+                        }
+                    )
+                    DropdownMenuItem(
+                        shape = MenuDefaults.middleItemShape,
+                        onClick = {
+                            context.startActivity(
+                                Intent(context, SettingsActivity::class.java)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             )
-                            .build()
-                            .launchUrl(
-                                context,
-                                Uri.parse("https://kvaesitso.mm20.de/docs/user-guide")
-                            )
-                        showOverflowMenu = false
-                    },
-                    text = {
-                        Text(stringResource(R.string.help))
-                    },
-                    leadingIcon = {
-                        Icon(painterResource(R.drawable.help_24px), contentDescription = null)
-                    }
-                )
+                            showOverflowMenu = false
+                        },
+                        text = {
+                            Text(stringResource(R.string.settings))
+                        },
+                        leadingIcon = {
+                            Icon(painterResource(R.drawable.settings_24px), contentDescription = null)
+                        }
+                    )
+                    val colorScheme = MaterialTheme.colorScheme
+                    DropdownMenuItem(
+                        shape = MenuDefaults.trailingItemShape,
+                        onClick = {
+                            CustomTabsIntent.Builder()
+                                .setDefaultColorSchemeParams(
+                                    CustomTabColorSchemeParams.Builder()
+                                        .setToolbarColor(colorScheme.primaryContainer.toArgb())
+                                        .setSecondaryToolbarColor(colorScheme.secondaryContainer.toArgb())
+                                        .build()
+                                )
+                                .build()
+                                .launchUrl(
+                                    context,
+                                    Uri.parse("https://kvaesitso.mm20.de/docs/user-guide")
+                                )
+                            showOverflowMenu = false
+                        },
+                        text = {
+                            Text(stringResource(R.string.help))
+                        },
+                        leadingIcon = {
+                            Icon(painterResource(R.drawable.help_24px), contentDescription = null)
+                        }
+                    )
+                }
             }
         }
     }

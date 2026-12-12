@@ -89,20 +89,17 @@ fun <T : SavableSearchable> LazyListScope.GridResults(
                     end = if (columns == 1) 0.dp else 4.dp,
                 )
         ) {
-            Row {
-                for (i in 0 until columns) {
-                    val item = items.getOrNull(it * columns + i)
-                    if (item != null) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                        ) {
-                            itemContent(item)
-                        }
-                    } else {
-                        Spacer(modifier = Modifier.weight(1f))
+            for (i in 0 until columns) {
+                val item = items.getOrNull(it * columns + i)
+                if (item != null) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                    ) {
+                        itemContent(item)
                     }
-
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }

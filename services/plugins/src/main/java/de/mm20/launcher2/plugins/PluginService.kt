@@ -24,6 +24,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -75,7 +76,10 @@ internal class PluginServiceImpl(
     private val mutex = Mutex()
 
     init {
-        refreshPlugins()
+        scope.launch {
+            delay(3000)
+            refreshPlugins()
+        }
         context.registerReceiver(AppUpdateReceiver(), IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_REPLACED)
             addAction(Intent.ACTION_PACKAGE_ADDED)

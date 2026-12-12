@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.nextcloud
 
 import androidx.activity.compose.LocalActivity
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -140,7 +140,7 @@ fun NextcloudSettingsScreen() {
             }
         } else {
             item {
-                val activity = LocalActivity.current as AppCompatActivity
+                val activity = LocalActivity.current as ComponentActivity
                 PreferenceCategory {
                     Preference(
                         title = stringResource(R.string.preference_nextcloud_signin),

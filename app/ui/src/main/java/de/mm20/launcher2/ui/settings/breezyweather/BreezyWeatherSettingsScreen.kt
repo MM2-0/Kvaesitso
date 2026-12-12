@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.breezyweather
 
 import androidx.activity.compose.LocalActivity
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -27,7 +27,7 @@ data object BreezyWeatherSettingsRoute: NavKey
 
 @Composable
 fun BreezyWeatherSettingsScreen() {
-    val activity = LocalActivity.current as AppCompatActivity
+    val activity = LocalActivity.current as ComponentActivity
     val viewModel: BreezyWeatherSettingsScreenVM = viewModel()
 
     val isBreezyInstalled by viewModel.isBreezyInstalled.collectAsStateWithLifecycle(null)

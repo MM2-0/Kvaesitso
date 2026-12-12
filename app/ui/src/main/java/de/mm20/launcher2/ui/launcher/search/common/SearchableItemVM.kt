@@ -3,7 +3,7 @@ package de.mm20.launcher2.ui.launcher.search.common
 import android.content.Context
 import android.util.Log
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.unit.IntRect
 import androidx.core.app.ActivityOptionsCompat
 import de.mm20.launcher2.applications.AppRepository
@@ -71,8 +71,10 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
         this.iconSize.value = iconSize
     }
 
-    val isPinned = searchable.flatMapLatest {
-        if (it == null) emptyFlow() else favoritesService.isPinned(it)
+    val isPinned by lazy(LazyThreadSafetyMode.NONE) {
+        searchable.flatMapLatest {
+            if (it == null) emptyFlow() else favoritesService.isPinned(it)
+        }
     }
 
     fun pin() {
@@ -91,46 +93,52 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
         if (s == null || size == 0) emptyFlow() else iconService.getIcon(s, size)
     }.stateIn(viewModelScope, SharingStarted.Lazily, null)
 
-    val tags = searchable.flatMapLatest {
-        if (it == null) emptyFlow() else tagsService.getTags(it)
+    val tags by lazy(LazyThreadSafetyMode.NONE) {
+        searchable.flatMapLatest {
+            if (it == null) emptyFlow() else tagsService.getTags(it)
+        }
     }
 
-    val notifications = searchable.flatMapLatest { searchable ->
-        if (searchable !is Application) emptyFlow()
-        else notificationRepository.notifications.map { it.filter { it.packageName == searchable.componentName.packageName && !it.isGroupSummary } }
+    val notifications by lazy(LazyThreadSafetyMode.NONE) {
+        searchable.flatMapLatest { searchable ->
+            if (searchable !is Application) emptyFlow()
+            else notificationRepository.notifications.map { it.filter { it.packageName == searchable.componentName.packageName && !it.isGroupSummary } }
+        }
     }
 
-    val children = searchable.flatMapLatest {
-        when (it) {
-            is Application -> appShortcutRepository
-                .findMany(
-                    componentName = it.componentName,
-                    user = it.user,
-                    manifest = true,
-                    dynamic = true,
-                )
+    val children by lazy(LazyThreadSafetyMode.NONE) {
+        searchable.flatMapLatest {
+            when (it) {
+                is Application -> appShortcutRepository
+                    .findMany(
+                        componentName = it.componentName,
+                        user = it.user,
+                        manifest = true,
+                        dynamic = true,
+                    )
 
-            is AppShortcut -> {
-                val packageName = it.componentName?.packageName ?: return@flatMapLatest flowOf(
+                is AppShortcut -> {
+                    val packageName = it.componentName?.packageName ?: return@flatMapLatest flowOf(
+                        emptyList()
+                    )
+                    appRepository
+                        .findOne(
+                            packageName = packageName,
+                            user = it.user,
+                        )
+                        .map { listOfNotNull(it) }
+                }
+
+                else -> flowOf(
                     emptyList()
                 )
-                appRepository
-                    .findOne(
-                        packageName = packageName,
-                        user = it.user,
-                    )
-                    .map { listOfNotNull(it) }
             }
-
-            else -> flowOf(
-                emptyList()
-            )
         }
     }
 
     fun launch(context: Context, bounds: IntRect? = null): Boolean {
         val searchable = searchable.value ?: return false
-        val view = (context as? AppCompatActivity)?.window?.decorView
+        val view = (context as? ComponentActivity)?.window?.decorView
         val options = if (bounds != null && view != null) {
             ActivityOptionsCompat.makeScaleUpAnimation(
                 view,
@@ -236,33 +244,45 @@ class SearchableItemVM : ListItemViewModel(), KoinComponent {
         }
     }
 
-    fun requestShortcutPermission(activity: AppCompatActivity) {
+    fun requestShortcutPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.AppShortcuts)
     }
 
-    val measurementSystem = locationSearchSettings.measurementSystem
-        .stateIn(viewModelScope, SharingStarted.Lazily, MeasurementSystem.Metric)
+    val measurementSystem by lazy(LazyThreadSafetyMode.NONE) {
+        locationSearchSettings.measurementSystem
+            .stateIn(viewModelScope, SharingStarted.Lazily, MeasurementSystem.Metric)
+    }
 
-    val showMap = locationSearchSettings.showMap
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val showMap by lazy(LazyThreadSafetyMode.NONE) {
+        locationSearchSettings.showMap
+            .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    }
 
-    val applyMapTheming = locationSearchSettings.themeMap
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val applyMapTheming by lazy(LazyThreadSafetyMode.NONE) {
+        locationSearchSettings.themeMap
+            .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    }
 
-    val mapTileServerUrl = locationSearchSettings.tileServer
-        .map { it ?: LocationSearchSettings.DefaultTileServerUrl }
-        .stateIn(viewModelScope, SharingStarted.Lazily, "")
+    val mapTileServerUrl by lazy(LazyThreadSafetyMode.NONE) {
+        locationSearchSettings.tileServer
+            .map { it ?: LocationSearchSettings.DefaultTileServerUrl }
+            .stateIn(viewModelScope, SharingStarted.Lazily, "")
+    }
 
-    val callOnTap = contactSearchSettings.callOnTap
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val callOnTap by lazy(LazyThreadSafetyMode.NONE) {
+        contactSearchSettings.callOnTap
+            .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    }
 
     fun reportUsage(searchable: SavableSearchable) {
         favoritesService.reportLaunch(searchable)
     }
 
-    val appLockState = searchable.flatMapLatest {
-        if (it is Application) appLockManager.getAppLockState(it)
-        else flowOf(AppLockState.Unsupported)
+    val appLockState by lazy(LazyThreadSafetyMode.NONE) {
+        searchable.flatMapLatest {
+            if (it is Application) appLockManager.getAppLockState(it)
+            else flowOf(AppLockState.Unsupported)
+        }
     }
 
     fun setAppLockState(context: Context, searchable: SavableSearchable, enabled: Boolean) {

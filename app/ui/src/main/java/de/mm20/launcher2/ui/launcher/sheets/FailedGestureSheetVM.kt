@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.launcher.sheets
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import de.mm20.launcher2.permissions.PermissionGroup
 import de.mm20.launcher2.permissions.PermissionsManager
@@ -14,7 +14,7 @@ class FailedGestureSheetVM : ViewModel(), KoinComponent {
     private val permissionsManager: PermissionsManager by inject()
     private val gestureSettings: GestureSettings by inject()
 
-    fun requestPermission(context: AppCompatActivity) {
+    fun requestPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.Accessibility)
     }
 

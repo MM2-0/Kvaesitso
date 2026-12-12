@@ -12,6 +12,9 @@ interface CustomAttrsDao {
     @Query("SELECT * FROM CustomAttributes WHERE type = :type AND `key` = :key LIMIT 1")
     fun getCustomAttribute(key: String, type: String) : Flow<CustomAttributeEntity?>
 
+    @Query("SELECT * FROM CustomAttributes WHERE type = :type")
+    fun getAllCustomAttributesByType(type: String): Flow<List<CustomAttributeEntity>>
+
     @Query("DELETE FROM CustomAttributes WHERE type = :type AND `key` = :key")
     fun clearCustomAttribute(key: String, type: String)
 

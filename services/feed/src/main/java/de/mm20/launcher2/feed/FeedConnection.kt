@@ -10,7 +10,7 @@ import android.os.Bundle
 import android.os.IBinder
 import android.os.RemoteException
 import android.util.Log
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.android.libraries.launcherclient.ILauncherOverlay
@@ -38,7 +38,7 @@ interface FeedConnection {
 }
 
 internal class FeedConnectionImpl(
-    private val activity: AppCompatActivity,
+    private val activity: ComponentActivity,
     private val serviceIntent: Intent,
 ) : IBridgeCallback.Stub(), FeedConnection, ServiceConnection, DefaultLifecycleObserver {
 

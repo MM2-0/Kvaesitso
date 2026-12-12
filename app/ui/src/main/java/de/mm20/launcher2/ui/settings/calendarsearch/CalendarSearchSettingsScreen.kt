@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.calendarsearch
 
 import android.app.PendingIntent
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,7 +46,7 @@ fun CalendarSearchSettingsScreen() {
                 GuardedPreference(
                     locked = hasCalendarPermission == false,
                     onUnlock = {
-                        viewModel.requestCalendarPermission(context as AppCompatActivity)
+                        viewModel.requestCalendarPermission(context as ComponentActivity)
                     },
                     description = stringResource(R.string.missing_permission_calendar_search_settings),
                 ) {
@@ -67,7 +67,7 @@ fun CalendarSearchSettingsScreen() {
                     GuardedPreference(
                         locked = hasTasksPermission == false,
                         onUnlock = {
-                            viewModel.requestTasksPermission(context as AppCompatActivity)
+                            viewModel.requestTasksPermission(context as ComponentActivity)
                         },
                         description = stringResource(R.string.missing_permission_tasks_search_settings),
                     ) {

@@ -28,6 +28,8 @@
  */
 package de.mm20.launcher2.search.fuzzy
 
+import de.mm20.launcher2.nativebridge.NativeAccel
+
 /**
  * An fzf-style fuzzy matcher: a query matches a target if its characters appear in the target in
  * order, but not necessarily contiguously ("ytm" matches "yt music"). The score rewards matches
@@ -93,6 +95,7 @@ internal object FzfMatcher {
         maxScore: Int = maxScoreFor(query),
     ): Float {
         if (maxScore <= 0) return 0f
+        NativeAccel.fzfNormalizedScore(query, target, maxScore)?.let { return it }
         val score = rawScore(query, target)
         return if (score == NoMatch) 0f else normalize(score, maxScore)
     }
@@ -103,6 +106,7 @@ internal object FzfMatcher {
      */
     fun maxScoreFor(query: String): Int {
         if (query.isEmpty()) return 0
+        NativeAccel.fzfMaxScore(query)?.let { return it }
         val score = rawScore(query, query)
         return if (score == NoMatch) 0 else score
     }

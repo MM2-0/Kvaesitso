@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.homescreen
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -187,7 +187,7 @@ fun HomescreenSettingsScreen() {
                     title = stringResource(R.string.wallpaper),
                     summary = stringResource(R.string.preference_wallpaper_summary),
                     onClick = {
-                        viewModel.openWallpaperChooser(context as AppCompatActivity)
+                        viewModel.openWallpaperChooser(context as ComponentActivity)
                     }
                 )
                 SwitchPreference(

@@ -18,9 +18,21 @@ import java.util.UUID
 
 class ColorsRepository(
     private val context: Context,
-    private val database: AppDatabase,
+    private val databaseLazy: Lazy<AppDatabase>,
 ) {
+    constructor(context: Context, database: AppDatabase) : this(context, lazyOf(database))
+
+    private val database: AppDatabase
+        get() = databaseLazy.value
+
     private val scope = CoroutineScope(Dispatchers.IO + Job())
+
+    fun getBuiltInOrNull(id: UUID?): Colors? = when (id) {
+        null, DefaultThemeId -> default
+        HighContrastThemeId -> highContrast
+        BlackAndWhiteThemeId -> blackAndWhite
+        else -> null
+    }
 
     fun getAll(): Flow<List<Colors>> {
         return database.themeDao().getAllColors().map {
@@ -68,8 +80,8 @@ class ColorsRepository(
         )
     }
 
-    private val default: Colors
-        get() = Colors(
+    private val default: Colors by lazy {
+        Colors(
             id = DefaultThemeId,
             builtIn = true,
             name = context.getString(R.string.preference_colors_default),
@@ -77,10 +89,10 @@ class ColorsRepository(
             lightColorScheme = DefaultLightColorScheme,
             darkColorScheme = DefaultDarkColorScheme,
         )
+    }
 
-
-    private val highContrast: Colors
-        get() = Colors(
+    private val highContrast: Colors by lazy {
+        Colors(
             id = HighContrastThemeId,
             builtIn = true,
             name = context.getString(R.string.preference_colors_high_contrast),
@@ -88,10 +100,10 @@ class ColorsRepository(
             lightColorScheme = HighContrastLightColorScheme,
             darkColorScheme = HighContrastDarkColorScheme,
         )
+    }
 
-
-    private val blackAndWhite: Colors
-        get() = Colors(
+    private val blackAndWhite: Colors by lazy {
+        Colors(
             id = BlackAndWhiteThemeId,
             builtIn = true,
             name = context.getString(R.string.preference_colors_bw),
@@ -99,4 +111,5 @@ class ColorsRepository(
             lightColorScheme = BlackAndWhiteLightColorScheme,
             darkColorScheme = BlackAndWhiteDarkColorScheme,
         )
+    }
 }

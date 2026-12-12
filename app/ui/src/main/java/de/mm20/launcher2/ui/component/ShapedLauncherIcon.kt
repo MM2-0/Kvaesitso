@@ -76,7 +76,10 @@ import de.mm20.launcher2.icons.TransparentLayer
 import de.mm20.launcher2.icons.VectorLayer
 import de.mm20.launcher2.ktx.drawWithColorFilter
 import de.mm20.launcher2.preferences.IconShape
+import androidx.compose.ui.draw.drawWithCache
+import de.mm20.launcher2.ui.base.LocalDate
 import de.mm20.launcher2.ui.base.LocalTime
+import de.mm20.launcher2.ui.base.rememberSecondTime
 import de.mm20.launcher2.ui.ktx.toPixels
 import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import de.mm20.launcher2.ui.locals.LocalGridSettings
@@ -111,27 +114,35 @@ fun ShapedLauncherIcon(
     }
 
     val defaultIconSize = LocalGridSettings.current.iconSize.dp
+    val iconSizePx = defaultIconSize.toPixels().toInt()
+    val fgThemeColor = MaterialTheme.colorScheme.onPrimaryContainer.toArgb()
+    val bgThemeColor = MaterialTheme.colorScheme.primaryContainer.toArgb()
+    val isDark = LocalDarkTheme.current
 
-    val renderSettings = LauncherIconRenderSettings(
-        size = defaultIconSize.toPixels().toInt(),
-        fgThemeColor = MaterialTheme.colorScheme.onPrimaryContainer.toArgb(),
-        bgThemeColor = MaterialTheme.colorScheme.primaryContainer.toArgb(),
-        fgTone = if (LocalDarkTheme.current) 90 else 10,
-        bgTone = if (LocalDarkTheme.current) 30 else 90,
-    )
+    val renderSettings = remember(iconSizePx, fgThemeColor, bgThemeColor, isDark) {
+        LauncherIconRenderSettings(
+            size = iconSizePx,
+            fgThemeColor = fgThemeColor,
+            bgThemeColor = bgThemeColor,
+            fgTone = if (isDark) 90 else 10,
+            bgTone = if (isDark) 30 else 90,
+        )
+    }
 
-    var currentBitmap by remember {
+    var currentBitmap by remember(currentIcon, renderSettings) {
         mutableStateOf(currentIcon?.getCachedBitmap(renderSettings))
     }
 
     LaunchedEffect(currentIcon, renderSettings) {
-        currentBitmap = currentIcon?.render(renderSettings)
+        if (currentBitmap == null) {
+            currentBitmap = currentIcon?.render(renderSettings)
+        }
     }
 
     if (_icon is DynamicLauncherIcon) {
-        val date = Instant.ofEpochMilli(LocalTime.current).atZone(ZoneId.systemDefault())
-        LaunchedEffect(date.dayOfYear, _icon) {
-            currentIcon = _icon.getIcon(date.toEpochSecond() * 1000L)
+        val dayKey = LocalDate.current
+        LaunchedEffect(dayKey, _icon) {
+            currentIcon = _icon.getIcon(System.currentTimeMillis())
         }
     }
 
@@ -147,24 +158,27 @@ fun ShapedLauncherIcon(
             val bmp = currentBitmap
             val ic = currentIcon
             if (bmp != null && ic != null) {
-                Canvas(
+                val isTransparentBg = ic.backgroundLayer is TransparentLayer
+                Box(
                     modifier = Modifier
                         .requiredSize(defaultIconSize)
                         .scale(size / defaultIconSize, TransformOrigin.Center)
-                ) {
-                    val brush = BitmapShaderBrush(bmp)
-                    if (ic.backgroundLayer is TransparentLayer) {
-                        drawRect(brush)
-                    } else {
-                        val outline =
-                            shape.createOutline(
+                        .drawWithCache {
+                            val brush = BitmapShaderBrush(bmp)
+                            val outline = if (isTransparentBg) null else shape.createOutline(
                                 this.size,
                                 layoutDirection,
-                                Density(density, fontScale)
+                                this
                             )
-                        drawOutline(outline, brush)
-                    }
-                }
+                            onDrawBehind {
+                                if (outline == null) {
+                                    drawRect(brush)
+                                } else {
+                                    drawOutline(outline, brush)
+                                }
+                            }
+                        }
+                )
                 // Background layer is always static layer, color layer, or transparent layer
                 val fg = ic.foregroundLayer
                 when (fg) {
@@ -251,10 +265,13 @@ fun ShapedLauncherIcon(
     }
 }
 
+private val iconToneCache = java.util.concurrent.ConcurrentHashMap<Long, Int>(64)
+
 private fun getTone(argb: Int, tone: Int): Int {
-    return TonalPalette
-        .fromInt(argb)
-        .tone(tone)
+    val key = (argb.toLong() shl 8) or (tone.toLong() and 0xFFL)
+    return iconToneCache.getOrPut(key) {
+        TonalPalette.fromInt(argb).tone(tone)
+    }
 }
 
 @Composable
@@ -267,16 +284,25 @@ private fun ClockLayer(
     tintColor: Color?,
     modifier: Modifier = Modifier,
 ) {
-    val time = Instant.ofEpochMilli(LocalTime.current).atZone(ZoneId.systemDefault())
+    val hasSecondHand = remember(sublayers) {
+        sublayers.any { it.role == ClockSublayerRole.Second }
+    }
+    val epochMillis = rememberSecondTime(enabled = hasSecondHand)
+    val time = remember(epochMillis) {
+        Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault())
+    }
 
     val second = time.second
     val minute = time.minute
     val hour = time.hour
 
+    val colorFilter = remember(tintColor) {
+        tintColor?.let { PorterDuffColorFilter(it.toArgb(), PorterDuff.Mode.SRC_IN) }
+    }
+    val boundsRect = remember { android.graphics.Rect() }
+
     Canvas(modifier = modifier) {
-        val colorFilter = tintColor?.let {
-            PorterDuffColorFilter(tintColor.toArgb(), PorterDuff.Mode.SRC_IN)
-        }
+        boundsRect.set(0, 0, size.width.roundToInt(), size.height.roundToInt())
         withTransform({
             this.scale(scale)
         }) {
@@ -296,7 +322,7 @@ private fun ClockLayer(
                     else -> {}
                 }
                 drawIntoCanvas {
-                    sublayer.drawable.bounds = this.size.toRect().toAndroidRect()
+                    sublayer.drawable.bounds = boundsRect
                     sublayer.drawable.drawWithColorFilter(it.nativeCanvas, colorFilter)
                 }
             }
@@ -313,7 +339,7 @@ class BitmapShaderBrush(
 
 }
 
-val LocalIconShape = compositionLocalOf<Shape> { CircleShape }
+val LocalIconShape = androidx.compose.runtime.staticCompositionLocalOf<Shape> { CircleShape }
 
 fun getShape(iconShape: IconShape): Shape {
     return when (iconShape) {

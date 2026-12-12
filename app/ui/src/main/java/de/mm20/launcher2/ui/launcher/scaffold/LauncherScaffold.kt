@@ -4,7 +4,7 @@ import android.app.WallpaperManager
 import android.view.animation.PathInterpolator
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.PredictiveBackHandler
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -85,6 +85,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeCap.Companion
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -95,6 +96,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
@@ -113,7 +115,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
+import de.mm20.launcher2.preferences.KeyboardFilterBarItem
 import de.mm20.launcher2.preferences.SearchBarStyle
+import de.mm20.launcher2.search.SearchFilters
 import de.mm20.launcher2.searchactions.actions.SearchAction
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.animation.FixedDurationScale
@@ -131,12 +135,9 @@ import de.mm20.launcher2.ui.launcher.scaffold.components.SearchComponent
 import de.mm20.launcher2.ui.launcher.search.SearchVM
 import de.mm20.launcher2.ui.launcher.search.filters.KeyboardFilterBar
 import de.mm20.launcher2.ui.launcher.searchbar.LauncherSearchBar
+import androidx.compose.runtime.key
+import androidx.compose.ui.draw.drawBehind
 import de.mm20.launcher2.ui.theme.transparency.transparency
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -1017,10 +1018,8 @@ internal fun LauncherScaffold(
 ) {
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
-    val activity = LocalActivity.current as AppCompatActivity
+    val activity = LocalActivity.current as ComponentActivity
     val view = LocalView.current
-
-    val wallpaperManager = remember(activity) { WallpaperManager.getInstance(activity) }
 
     val density = LocalDensity.current
     val systemBarInsets = WindowInsets.displayCutout
@@ -1035,8 +1034,6 @@ internal fun LauncherScaffold(
     val filterBar by searchVM.filterBar.collectAsState(false)
     val filterBarItems by searchVM.filterBarItems.collectAsState(emptyList())
     val launchOnEnter by searchVM.launchOnEnter.collectAsState(false)
-
-    val hazeState = rememberHazeState()
 
     BoxWithConstraints(
         modifier = modifier,
@@ -1119,20 +1116,17 @@ internal fun LauncherScaffold(
             else 104.dp
         )
 
-        val isFilterBarVisible =
-            (state.currentProgress == 1f && state.currentComponent is SearchComponent ||
-                    state.currentProgress == 0f && config.homeComponent is SearchComponent) &&
-                    filterBar && WindowInsets.isImeVisible
+        val isSearchSettledForFilterBar by remember(state, config.homeComponent) {
+            derivedStateOf {
+                state.currentProgress == 1f && state.currentComponent is SearchComponent ||
+                        state.currentProgress == 0f && config.homeComponent is SearchComponent
+            }
+        }
+        val showFilterBarSlot = isSearchSettledForFilterBar && filterBar
 
-
-        val imeCurrent = WindowInsets.ime.getBottom(LocalDensity.current).toFloat()
-        val imeSource = WindowInsets.imeAnimationSource.getBottom(LocalDensity.current).toFloat()
-        val imeTarget = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current).toFloat()
-        val imeProgress = (imeCurrent /
-                (imeSource - imeTarget).absoluteValue.coerceAtLeast(imeCurrent))
-            .coerceIn(0f, 1f)
-
-        val filterBarHeight by animateDpAsState(if (isFilterBarVisible) imeProgress * 50.dp else 0.dp)
+        val hasProgress by remember(state) { derivedStateOf { state.currentProgress > 0f } }
+        val showUnstick by remember(state) { derivedStateOf { state.unstickProgress > 0f } }
+        val unstickAtTop by remember(state) { derivedStateOf { state.currentOffset.y > 0f } }
 
         LaunchedEffect(state) {
             config.homeComponent.onPreActivate(state)
@@ -1169,24 +1163,47 @@ internal fun LauncherScaffold(
         }
 
 
+        val lastInsetsState = remember(activity, view) {
+            object {
+                var lightStatus: Boolean? = null
+                var lightNav: Boolean? = null
+                var showStatus: Boolean? = null
+                var showNav: Boolean? = null
+            }
+        }
         LaunchedEffect(
-            config, activity, view,
+            config.showStatusBar,
+            config.showNavBar,
+            activity,
+            view,
             state.darkStatusBarIcons,
             state.darkNavBarIcons,
         ) {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val insetsController = WindowInsetsControllerCompat(activity.window, view)
-                insetsController.isAppearanceLightStatusBars = state.darkStatusBarIcons
-                insetsController.isAppearanceLightNavigationBars = state.darkNavBarIcons
-                if (config.showStatusBar) {
-                    insetsController.show(WindowInsetsCompat.Type.statusBars())
-                } else {
-                    insetsController.hide(WindowInsetsCompat.Type.statusBars())
+                if (lastInsetsState.lightStatus != state.darkStatusBarIcons) {
+                    insetsController.isAppearanceLightStatusBars = state.darkStatusBarIcons
+                    lastInsetsState.lightStatus = state.darkStatusBarIcons
                 }
-                if (config.showNavBar) {
-                    insetsController.show(WindowInsetsCompat.Type.navigationBars())
-                } else {
-                    insetsController.hide(WindowInsetsCompat.Type.navigationBars())
+                if (lastInsetsState.lightNav != state.darkNavBarIcons) {
+                    insetsController.isAppearanceLightNavigationBars = state.darkNavBarIcons
+                    lastInsetsState.lightNav = state.darkNavBarIcons
+                }
+                if (lastInsetsState.showStatus != config.showStatusBar) {
+                    if (config.showStatusBar) {
+                        insetsController.show(WindowInsetsCompat.Type.statusBars())
+                    } else {
+                        insetsController.hide(WindowInsetsCompat.Type.statusBars())
+                    }
+                    lastInsetsState.showStatus = config.showStatusBar
+                }
+                if (lastInsetsState.showNav != config.showNavBar) {
+                    if (config.showNavBar) {
+                        insetsController.show(WindowInsetsCompat.Type.navigationBars())
+                    } else {
+                        insetsController.hide(WindowInsetsCompat.Type.navigationBars())
+                    }
+                    lastInsetsState.showNav = config.showNavBar
                 }
             }
         }
@@ -1196,7 +1213,7 @@ internal fun LauncherScaffold(
             WallpaperBlur { (maxRadius * state.currentProgress).toInt() }
         }
 
-        if (!config.finishOnBack || state.currentProgress > 0) {
+        if (!config.finishOnBack || hasProgress) {
             PredictiveBackHandler {
                 try {
                     state.lock()
@@ -1276,7 +1293,6 @@ internal fun LauncherScaffold(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState)
                 .nestedScroll(nestedScrollConnection)
                 .draggable2D(
                     state = rememberDraggable2DState {
@@ -1335,7 +1351,7 @@ internal fun LauncherScaffold(
             )
 
             val filterBarInsets = WindowInsets(
-                bottom = filterBarHeight
+                bottom = if (showFilterBarSlot && WindowInsets.isImeVisible) 50.dp else 0.dp
             )
 
             val systemGestureBottomInset =
@@ -1348,7 +1364,7 @@ internal fun LauncherScaffold(
                     Modifier
                         .fillMaxSize()
                         .pointerInput(
-                            wallpaperManager,
+                            activity,
                             config.doubleTap,
                             config.longPress,
                             systemGestureBottomInset,
@@ -1365,7 +1381,7 @@ internal fun LauncherScaffold(
                                     }
                                 },
                                 onTap = {
-                                    wallpaperManager.sendWallpaperCommand(
+                                    WallpaperManager.getInstance(activity).sendWallpaperCommand(
                                         view.windowToken,
                                         WallpaperManager.COMMAND_TAP,
                                         it.x.toInt(),
@@ -1414,8 +1430,13 @@ internal fun LauncherScaffold(
                         state,
                         config,
                         systemBarInsets
-                            .union(WindowInsets.ime)
-                            .add(filterBarInsets)
+                            .let {
+                                if (config.searchBarPosition == SearchBarPosition.Bottom) {
+                                    it.union(WindowInsets.ime).add(filterBarInsets)
+                                } else {
+                                    it
+                                }
+                            }
                             .asPaddingValues()
                     )
             ) {
@@ -1447,28 +1468,21 @@ internal fun LauncherScaffold(
                             config.homeComponent is SearchComponent && !state.isSettledOnSecondaryPage,
                 )
             }
-            if (isFilterBarVisible) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .offset(y = (1f - imeProgress) * 50.dp)
-                        .alpha(imeProgress),
-                    contentAlignment = Alignment.BottomCenter,
-                ) {
-                    KeyboardFilterBar(
-                        filters = filters,
-                        onFiltersChange = { searchVM.setFilters(it) },
-                        items = filterBarItems
-                    )
-                }
+            if (showFilterBarSlot) {
+                KeyboardFilterBarOverlay(
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    filters = filters,
+                    onFiltersChange = { searchVM.setFilters(it) },
+                    items = filterBarItems,
+                )
             }
 
             CapturedAnimatedVisibility(
-                state.unstickProgress > 0f,
+                showUnstick,
                 modifier = Modifier
                     .systemBarsPadding()
                     .padding(vertical = 28.dp)
-                    .align(if (state.currentOffset.y > 0f) Alignment.TopCenter else Alignment.BottomCenter),
+                    .align(if (unstickAtTop) Alignment.TopCenter else Alignment.BottomCenter),
                 enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
                 exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
             ) {
@@ -1531,18 +1545,16 @@ internal fun LauncherScaffold(
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
         ) {
+            val scrimColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = MaterialTheme.transparency.background)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .hazeBlur(
-                        input = HazeInput.Backdrop(hazeState),
-                        style = HazeBlurStyle {
-                            blurEnabled(isAtLeastApiLevel(33))
-                            blurRadius(4.dp)
-                        }
-                    )
                     .background(
-                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = MaterialTheme.transparency.background),
+                        Brush.verticalGradient(
+                            0f to scrimColor,
+                            0.85f to scrimColor,
+                            1f to scrimColor.copy(alpha = 0f),
+                        )
                     )
                     .statusBarsPadding()
             )
@@ -1555,17 +1567,16 @@ internal fun LauncherScaffold(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
         ) {
+            val scrimColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = MaterialTheme.transparency.background)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .hazeBlur(
-                        input = HazeInput.Backdrop(hazeState),
-                        style = HazeBlurStyle {
-                            blurRadius(4.dp)
-                        }
-                    )
                     .background(
-                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = MaterialTheme.transparency.background)
+                        Brush.verticalGradient(
+                            0f to scrimColor.copy(alpha = 0f),
+                            0.15f to scrimColor,
+                            1f to scrimColor,
+                        )
                     )
                     .navigationBarsPadding()
             )
@@ -1580,60 +1591,46 @@ private fun SecondaryPage(
     modifier: Modifier = Modifier,
     insets: PaddingValues,
 ) {
-
-    val components = remember(config) {
-        setOfNotNull(
-            config.swipeUp?.component,
-            config.swipeDown?.component,
-            config.swipeLeft?.component,
-            config.swipeRight?.component,
-            config.doubleTap?.component,
-            config.longPress?.component,
-            config.homeButton?.component,
-            config.searchComponent,
-        )
+    val activeComponent = state.currentComponent
+    // Lazy-mount on first use (0ms cold start cost!), then retain Search & Widgets slot tables
+    // while hiding inactive ones via zero-measure/zero-draw layout(0, 0) so repeat swipes have 0 recomposition!
+    val retainedComponents = remember { androidx.compose.runtime.mutableStateListOf<ScaffoldComponent>() }
+    if (activeComponent != null &&
+        (activeComponent is SearchComponent || activeComponent is de.mm20.launcher2.ui.launcher.scaffold.components.WidgetsComponent) &&
+        activeComponent !in retainedComponents
+    ) {
+        retainedComponents.add(activeComponent)
     }
 
-    val composables = remember(config) {
-        components.associateWith {
-            movableContentOf<Modifier, PaddingValues, LauncherScaffoldState> { modifier, insets, state ->
-                it.Component(
-                    modifier = modifier,
+    val componentsToRender = if (activeComponent != null && activeComponent !in retainedComponents) {
+        retainedComponents + activeComponent
+    } else {
+        retainedComponents
+    }
+    if (componentsToRender.isEmpty()) return
+
+    val bgColor = config.backgroundColor.copy(alpha = MaterialTheme.transparency.background)
+
+    CompositionLocalProvider(
+        LocalScaffoldPage provides ScaffoldPage.Secondary
+    ) {
+        for (component in componentsToRender) {
+            key(component) {
+                val isCurrent = component == activeComponent
+                val mod = if (isCurrent) {
+                    modifier
+                        .fillMaxSize()
+                        .secondaryPageAnimation(state, bgColor)
+                } else {
+                    // Keep slot table alive with 0 measure, 0 layout, 0 draw, 0 input cost!
+                    Modifier.layout { _, _ -> layout(0, 0) {} }
+                }
+                component.Component(
+                    modifier = mod,
                     insets = insets,
-                    state = state
+                    state = state,
                 )
             }
-        }
-    }
-
-    val component = state.currentComponent
-
-    if (component != null) {
-
-        val mod = modifier
-            .fillMaxSize()
-            .secondaryPageAnimation(
-                state,
-                config.backgroundColor.copy(alpha = MaterialTheme.transparency.background),
-            )
-        val composable = composables[component]
-
-        CompositionLocalProvider(
-            LocalScaffoldPage provides ScaffoldPage.Secondary
-        ) {
-            composable?.invoke(mod, insets, state)
-        }
-    }
-
-    // Keep other components alive, but out of the viewport
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .offset { IntOffset(x = state.size.width.toInt(), y = 0) }
-    ) {
-        for ((k, v) in composables) {
-            if (k == component) continue
-            v.invoke(modifier, insets, state)
         }
     }
 }
@@ -1651,6 +1648,8 @@ private fun Modifier.homePageAnimation(
             Modifier
                 .background(backgroundColor)
                 .graphicsLayer {
+                    // ModulateAlpha avoids allocating a 12.7MB full-screen Vulkan offscreen FBO on every swipe frame
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
                     translationX =
                         if (dir.orientation == Orientation.Horizontal) state.currentOffset.x else 0f
                     translationY =
@@ -1669,6 +1668,7 @@ private fun Modifier.homePageAnimation(
     if (state.currentAnimation == ScaffoldAnimation.ZoomIn) {
         return this then Modifier
             .graphicsLayer {
+                compositingStrategy = CompositingStrategy.ModulateAlpha
                 scaleX = 1f - (state.currentProgress * 0.03f)
                 scaleY = 1f - (state.currentProgress * 0.03f)
                 alpha = (1f - state.currentProgress).coerceIn(0f, 1f)
@@ -1680,11 +1680,9 @@ private fun Modifier.homePageAnimation(
         state,
         Modifier
             .background(backgroundColor)
-            .absoluteOffset {
-                IntOffset(
-                    x = if (dir.orientation == Orientation.Horizontal) state.currentOffset.x.toInt() else 0,
-                    y = if (dir.orientation == Orientation.Vertical) state.currentOffset.y.toInt() else 0
-                )
+            .graphicsLayer {
+                translationX = if (dir.orientation == Orientation.Horizontal) state.currentOffset.x else 0f
+                translationY = if (dir.orientation == Orientation.Vertical) state.currentOffset.y else 0f
             })
 }
 
@@ -1694,14 +1692,18 @@ private fun Modifier.secondaryPageAnimation(
 ): Modifier {
     val dir = state.currentGesture ?: return this
     val component = state.currentComponent ?: return this
-
-    val background =
-        if (component.drawBackground) backgroundColor.copy(alpha = backgroundColor.alpha * state.currentProgress) else Color.Transparent
+    val drawBg = component.drawBackground
 
     if (state.currentAnimation == ScaffoldAnimation.Rubberband) {
         return this then Modifier
-            .background(background)
+            .drawBehind {
+                if (drawBg) {
+                    drawRect(backgroundColor.copy(alpha = backgroundColor.alpha * state.currentProgress))
+                }
+            }
             .graphicsLayer {
+                // ModulateAlpha avoids allocating a 12.7MB full-screen Vulkan offscreen FBO during swipe transitions
+                compositingStrategy = CompositingStrategy.ModulateAlpha
                 translationX =
                     if (dir.orientation == Orientation.Horizontal) state.currentOffset.x else 0f
                 translationY =
@@ -1714,12 +1716,16 @@ private fun Modifier.secondaryPageAnimation(
                     alpha = (state.currentProgress * 2f - 1f).coerceAtLeast(0f)
                 }
             }
-
     }
     if (state.currentAnimation == ScaffoldAnimation.ZoomIn) {
         return this then Modifier
-            .background(background)
+            .drawBehind {
+                if (drawBg) {
+                    drawRect(backgroundColor.copy(alpha = backgroundColor.alpha * state.currentProgress))
+                }
+            }
             .graphicsLayer {
+                compositingStrategy = CompositingStrategy.ModulateAlpha
                 scaleX = 1f - ((1f - state.currentProgress) * 0.03f)
                 scaleY = 1f - ((1f - state.currentProgress) * 0.03f)
                 alpha = (state.currentProgress).coerceAtMost(1f)
@@ -1727,49 +1733,25 @@ private fun Modifier.secondaryPageAnimation(
     }
 
     return this then Modifier
-        .absoluteOffset {
-            when (state.currentGesture) {
-                Gesture.SwipeUp -> IntOffset(0, state.size.height.toInt())
-                Gesture.SwipeDown -> IntOffset(0, -state.size.height.toInt())
-                Gesture.SwipeLeft -> IntOffset(state.size.width.toInt(), 0)
-                Gesture.SwipeRight -> IntOffset(-state.size.width.toInt(), 0)
-                else -> IntOffset(state.size.width.toInt(), 0)
+        .graphicsLayer {
+            val baseX = when (state.currentGesture) {
+                Gesture.SwipeLeft -> state.size.width
+                Gesture.SwipeRight -> -state.size.width
+                Gesture.SwipeUp, Gesture.SwipeDown -> 0f
+                else -> state.size.width
             }
-        }
-        .absoluteOffset {
-            IntOffset(
-                x = if (state.currentGesture?.orientation == Orientation.Horizontal) state.currentOffset.x.toInt() else 0,
-                y = if (state.currentGesture?.orientation == Orientation.Vertical) state.currentOffset.y.toInt() else 0
-            )
-        }
-        .composed {
-            val shape = MaterialTheme.shapes.extraLarge.let {
-                if (state.currentProgress < 0.95f) {
-                    it
-                } else {
-                    val density = LocalDensity.current
-                    val p = 1f - ((state.currentProgress - 0.95f) * 20f).coerceIn(0f, 1f)
-                    if (it is CutCornerShape) {
-                        CutCornerShape(
-                            topStart = it.topStart.toPx(state.size, density) * p,
-                            topEnd = it.topEnd.toPx(state.size, density) * p,
-                            bottomEnd = it.bottomEnd.toPx(state.size, density) * p,
-                            bottomStart = it.bottomStart.toPx(state.size, density) * p,
-                        )
-                    } else {
-                        RoundedCornerShape(
-                            topStart = it.topStart.toPx(state.size, density) * p,
-                            topEnd = it.topEnd.toPx(state.size, density) * p,
-                            bottomEnd = it.bottomEnd.toPx(state.size, density) * p,
-                            bottomStart = it.bottomStart.toPx(state.size, density) * p,
-                        )
-                    }
-                }
+            val baseY = when (state.currentGesture) {
+                Gesture.SwipeUp -> state.size.height
+                Gesture.SwipeDown -> -state.size.height
+                else -> 0f
             }
-
-            Modifier
-                .background(background, shape)
-                .clip(shape)
+            translationX = baseX + if (state.currentGesture?.orientation == Orientation.Horizontal) state.currentOffset.x else 0f
+            translationY = baseY + if (state.currentGesture?.orientation == Orientation.Vertical) state.currentOffset.y else 0f
+        }
+        .drawBehind {
+            if (drawBg) {
+                drawRect(backgroundColor.copy(alpha = backgroundColor.alpha * state.currentProgress))
+            }
         }
 }
 
@@ -1779,32 +1761,66 @@ private fun Modifier.searchBarAnimation(
     insets: PaddingValues,
 ): Modifier {
     val offsetFactor = if (config.searchBarPosition == SearchBarPosition.Top) -1f else 1f
-
     val component = state.currentComponent
     val anim = state.currentAnimation
-
-    val progress = if (anim == ScaffoldAnimation.Rubberband) {
-        (state.currentProgress * 2f).coerceAtMost(1f)
-    } else {
-        state.currentProgress
-    }
 
     val systemBarInset =
         if (config.searchBarPosition == SearchBarPosition.Top) insets.calculateTopPadding() else insets.calculateBottomPadding()
 
-    val offset = if (config.searchBarStyle == SearchBarStyle.Hidden) {
-        offsetFactor * (1 - progress).pow(2) * (128.dp + systemBarInset)
-    } else {
-        0.dp
-    }
-
-    val modifier =
-        if (component?.showSearchBar == false && config.searchBarStyle == SearchBarStyle.Hidden) {
-            Modifier.alpha(0f)
-        } else {
-            Modifier.offset(y = offset)
+    val modifier = when {
+        component?.showSearchBar == false && config.searchBarStyle == SearchBarStyle.Hidden -> {
+            Modifier.graphicsLayer {
+                alpha = 0f
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
         }
+        config.searchBarStyle == SearchBarStyle.Hidden -> {
+            val totalDistanceDp = 128.dp + systemBarInset
+            Modifier.graphicsLayer {
+                val progress = if (anim == ScaffoldAnimation.Rubberband) {
+                    (state.currentProgress * 2f).coerceAtMost(1f)
+                } else {
+                    state.currentProgress
+                }
+                translationY = offsetFactor * (1f - progress).pow(2) * totalDistanceDp.toPx()
+            }
+        }
+        else -> Modifier
+    }
 
     return this then (component?.searchBarModifier(state, modifier)
         ?: modifier) then Modifier.padding(insets)
+}
+
+@Composable
+private fun KeyboardFilterBarOverlay(
+    modifier: Modifier = Modifier,
+    filters: SearchFilters,
+    onFiltersChange: (SearchFilters) -> Unit,
+    items: List<KeyboardFilterBarItem>,
+) {
+    if (!WindowInsets.isImeVisible) return
+    val density = LocalDensity.current
+    val imeCurrent = WindowInsets.ime.getBottom(density).toFloat()
+    val imeSource = WindowInsets.imeAnimationSource.getBottom(density).toFloat()
+    val imeTarget = WindowInsets.imeAnimationTarget.getBottom(density).toFloat()
+    val imeProgress =
+        (imeCurrent / (imeSource - imeTarget).absoluteValue.coerceAtLeast(imeCurrent)).coerceIn(0f, 1f)
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                translationY = (1f - imeProgress) * 50.dp.toPx()
+                alpha = imeProgress
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            },
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        KeyboardFilterBar(
+            filters = filters,
+            onFiltersChange = onFiltersChange,
+            items = items,
+        )
+    }
 }

@@ -6,19 +6,19 @@ import org.koin.dsl.module
 val searchModule = module {
     single<SearchService> {
         SearchServiceImpl(
-            get(named<Application>()),
-            get(named<AppShortcut>()),
-            get(named<CalendarEvent>()),
-            get(named<Contact>()),
-            get(named<File>()),
-            get(named<Article>()),
-            get(named<Location>()),
-            get(),
-            get(),
-            get(named<Website>()),
-            get(),
-            get(),
-            get(),
+            appRepositoryLazy = lazy { get(named<Application>()) },
+            appShortcutRepositoryLazy = lazy { get(named<AppShortcut>()) },
+            calendarRepositoryLazy = lazy { get(named<CalendarEvent>()) },
+            contactRepositoryLazy = lazy { get(named<Contact>()) },
+            fileRepositoryLazy = lazy { get(named<File>()) },
+            articleRepositoryLazy = lazy { get(named<Article>()) },
+            locationRepositoryLazy = lazy { get(named<Location>()) },
+            unitConverterRepositoryLazy = lazy { get() },
+            calculatorRepositoryLazy = lazy { get() },
+            websiteRepositoryLazy = lazy { get(named<Website>()) },
+            searchActionServiceLazy = lazy { get() },
+            customAttributesRepositoryLazy = lazy { get() },
+            profileManagerLazy = lazy { get() },
         )
     }
 }

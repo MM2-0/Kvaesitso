@@ -9,7 +9,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.AnimatedContent
@@ -911,7 +911,7 @@ fun ColumnScope.ConfigureCalendarWidget(
             }
         }
     }
-    val context = LocalLifecycleOwner.current as AppCompatActivity
+    val context = LocalLifecycleOwner.current as ComponentActivity
     val excludedCalendars = remember(widget.config) {
         widget.config.excludedCalendarIds
             ?: widget.config.legacyExcludedCalendarIds?.map { "local:$it" } ?: emptyList()

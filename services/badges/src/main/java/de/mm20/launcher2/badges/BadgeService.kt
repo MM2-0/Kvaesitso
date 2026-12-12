@@ -10,6 +10,10 @@ import de.mm20.launcher2.badges.providers.PluginBadgeProvider
 import de.mm20.launcher2.badges.providers.SuspendedAppsBadgeProvider
 import de.mm20.launcher2.badges.providers.ProfileBadgeProvider
 import de.mm20.launcher2.preferences.ui.BadgeSettings
+import de.mm20.launcher2.search.AppShortcut
+import de.mm20.launcher2.search.Application
+import de.mm20.launcher2.search.File
+import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.search.Searchable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,8 +71,25 @@ internal class BadgeServiceImpl(
     override fun getBadge(searchable: Searchable): Flow<Badge?> {
         return badgeProviders.flatMapLatest { providers ->
             if (providers.isEmpty()) return@flatMapLatest flowOf(null)
-            combine(providers.map { it.getBadge(searchable) }) { it.filterNotNull() }
+            val applicable = providers.filter { provider ->
+                when (provider) {
+                    is NotificationBadgeProvider -> searchable is Application
+                    is SuspendedAppsBadgeProvider -> searchable is Application && searchable.isSuspended
+                    is CloudBadgeProvider -> searchable is File && searchable.providerIconRes != null
+                    is AppShortcutBadgeProvider -> searchable is AppShortcut
+                    is ProfileBadgeProvider -> searchable is Application || searchable is AppShortcut
+                    is HiddenItemBadgeProvider -> searchable is SavableSearchable
+                    is PluginBadgeProvider -> searchable is SavableSearchable && searchable !is Application && searchable !is AppShortcut
+                    else -> true
+                }
+            }
+            if (applicable.isEmpty()) return@flatMapLatest flowOf(null)
+            if (applicable.size == 1) {
+                return@flatMapLatest applicable[0].getBadge(searchable).distinctUntilChanged()
+            }
+            combine(applicable.map { it.getBadge(searchable) }) { it.filterNotNull() }
                 .map { it.combine() }
+                .distinctUntilChanged()
                 .flowOn(Dispatchers.Default)
         }
     }

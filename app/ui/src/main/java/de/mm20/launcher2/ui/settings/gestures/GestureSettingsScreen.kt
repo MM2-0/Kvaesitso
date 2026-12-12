@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.gestures
 
 import androidx.annotation.DrawableRes
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -83,7 +83,7 @@ fun GestureSettingsScreen() {
                 GuardedPreference(
                     locked = hasPermission == false && requiresAccessibilityService(swipeDown),
                     description = stringResource(R.string.missing_permission_accessibility_gesture_settings),
-                    onUnlock = { viewModel.requestPermission(context as AppCompatActivity) },
+                    onUnlock = { viewModel.requestPermission(context as ComponentActivity) },
                 ) {
                     GesturePreference(
                         title = stringResource(R.string.preference_gesture_swipe_down),
@@ -100,7 +100,7 @@ fun GestureSettingsScreen() {
                 GuardedPreference(
                     locked = hasPermission == false && requiresAccessibilityService(swipeLeft),
                     description = stringResource(R.string.missing_permission_accessibility_gesture_settings),
-                    onUnlock = { viewModel.requestPermission(context as AppCompatActivity) },
+                    onUnlock = { viewModel.requestPermission(context as ComponentActivity) },
                 ) {
                     GesturePreference(
                         title = stringResource(R.string.preference_gesture_swipe_left),
@@ -117,7 +117,7 @@ fun GestureSettingsScreen() {
                 GuardedPreference(
                     locked = hasPermission == false && requiresAccessibilityService(swipeRight),
                     description = stringResource(R.string.missing_permission_accessibility_gesture_settings),
-                    onUnlock = { viewModel.requestPermission(context as AppCompatActivity) },
+                    onUnlock = { viewModel.requestPermission(context as ComponentActivity) },
                 ) {
                     GesturePreference(
                         title = stringResource(R.string.preference_gesture_swipe_right),
@@ -134,7 +134,7 @@ fun GestureSettingsScreen() {
                 GuardedPreference(
                     locked = hasPermission == false && requiresAccessibilityService(swipeUp),
                     description = stringResource(R.string.missing_permission_accessibility_gesture_settings),
-                    onUnlock = { viewModel.requestPermission(context as AppCompatActivity) },
+                    onUnlock = { viewModel.requestPermission(context as ComponentActivity) },
                 ) {
                     GesturePreference(
                         title = stringResource(R.string.preference_gesture_swipe_up),
@@ -151,7 +151,7 @@ fun GestureSettingsScreen() {
                 GuardedPreference(
                     locked = hasPermission == false && requiresAccessibilityService(doubleTap),
                     description = stringResource(R.string.missing_permission_accessibility_gesture_settings),
-                    onUnlock = { viewModel.requestPermission(context as AppCompatActivity) },
+                    onUnlock = { viewModel.requestPermission(context as ComponentActivity) },
                 ) {
                     GesturePreference(
                         title = stringResource(R.string.preference_gesture_double_tap),
@@ -168,7 +168,7 @@ fun GestureSettingsScreen() {
                 GuardedPreference(
                     locked = hasPermission == false && requiresAccessibilityService(longPress),
                     description = stringResource(R.string.missing_permission_accessibility_gesture_settings),
-                    onUnlock = { viewModel.requestPermission(context as AppCompatActivity) },
+                    onUnlock = { viewModel.requestPermission(context as ComponentActivity) },
                 ) {
                     GesturePreference(
                         title = stringResource(R.string.preference_gesture_long_press),
@@ -184,7 +184,7 @@ fun GestureSettingsScreen() {
                 GuardedPreference(
                     locked = hasPermission == false && requiresAccessibilityService(homeButton),
                     description = stringResource(R.string.missing_permission_accessibility_gesture_settings),
-                    onUnlock = { viewModel.requestPermission(context as AppCompatActivity) },
+                    onUnlock = { viewModel.requestPermission(context as ComponentActivity) },
                 ) {
                     GesturePreference(
                         title = stringResource(R.string.preference_gesture_home_button),

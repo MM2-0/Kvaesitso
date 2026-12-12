@@ -6,16 +6,16 @@ import android.os.Handler
 import android.os.Looper
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.withContext
 
 data class WallpaperColors(
@@ -42,11 +42,12 @@ data class WallpaperColors(
 
 @Composable
 fun wallpaperColorsAsState(): State<WallpaperColors> {
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val state = remember { mutableStateOf(WallpaperColors()) }
     if (isAtLeastApiLevel(27)) {
-        DisposableEffect(null) {
+        LaunchedEffect(context) {
+            // Defer WallpaperManager Binder IPCs until after first frame is drawn
+            withFrameNanos {}
             val wallpaperManager = WallpaperManager.getInstance(context)
             val callback = WallpaperManager.OnColorsChangedListener { colors, which ->
                 if (which and WallpaperManager.FLAG_SYSTEM == 0) return@OnColorsChangedListener
@@ -60,14 +61,15 @@ fun wallpaperColorsAsState(): State<WallpaperColors> {
                 callback,
                 Handler(Looper.getMainLooper())
             )
-
-            scope.launch {
+            try {
                 val colors = withContext(Dispatchers.IO) {
                     wallpaperManager.getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-                } ?: return@launch
-                state.value = WallpaperColors.fromPlatformType(colors)
-            }
-            onDispose {
+                }
+                if (colors != null) {
+                    state.value = WallpaperColors.fromPlatformType(colors)
+                }
+                awaitCancellation()
+            } finally {
                 wallpaperManager.removeOnColorsChangedListener(callback)
             }
         }

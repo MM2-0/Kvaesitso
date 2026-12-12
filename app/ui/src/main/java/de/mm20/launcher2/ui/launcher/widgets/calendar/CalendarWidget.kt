@@ -4,7 +4,7 @@ import android.content.Context
 import android.icu.text.DateFormat
 import android.icu.util.Calendar
 import android.icu.util.ULocale
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -177,7 +177,7 @@ fun CalendarWidget(
                         .padding(4.dp)
                         .padding(horizontal = 12.dp),
                     text = stringResource(R.string.missing_permission_calendar_widget),
-                    onClick = { viewModel.requestCalendarPermission(context as AppCompatActivity) }
+                    onClick = { viewModel.requestCalendarPermission(context as ComponentActivity) }
                 )
             }
             AnimatedContent(

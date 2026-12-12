@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -496,7 +497,9 @@ private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
                     Icon(
                         modifier = Modifier
                             .size(32.dp)
-                            .offset(y = 8.dp + 11.dp * animProgress),
+                            .graphicsLayer {
+                                translationY = (8.dp + 11.dp * animProgress).toPx()
+                            },
                         imageVector = WeatherLightRainAnimatable,
                         contentDescription = null,
                         tint = colors.rain
@@ -513,7 +516,9 @@ private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
                     Icon(
                         modifier = Modifier
                             .size(32.dp)
-                            .offset(y = 8.dp + 11.dp * animProgress),
+                            .graphicsLayer {
+                                translationY = (8.dp + 11.dp * animProgress).toPx()
+                            },
                         imageVector = WeatherHailAnimatable,
                         contentDescription = null,
                         tint = colors.hail,
@@ -530,10 +535,10 @@ private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
                     Icon(
                         modifier = Modifier
                             .size(32.dp)
-                            .offset(
-                                x = sin(animProgress * 2 * PI).dp,
-                                y = 8.dp + 11.dp * animProgress
-                            ),
+                            .graphicsLayer {
+                                translationX = sin(animProgress * 2 * PI).dp.toPx()
+                                translationY = (8.dp + 11.dp * animProgress).toPx()
+                            },
                         imageVector = WeatherHailAnimatable,
                         contentDescription = null,
                         tint = colors.snow,
@@ -551,7 +556,9 @@ private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
                     Icon(
                         modifier = Modifier
                             .size(32.dp)
-                            .offset(y = 8.dp + 11.dp * animProgress),
+                            .graphicsLayer {
+                                translationY = (8.dp + 11.dp * animProgress).toPx()
+                            },
                         imageVector = WeatherRainAnimatable,
                         contentDescription = null,
                         tint = colors.rain,
@@ -568,7 +575,9 @@ private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
                     Icon(
                         modifier = Modifier
                             .size(32.dp)
-                            .offset(y = 8.dp + 11.dp * animProgress),
+                            .graphicsLayer {
+                                translationY = (8.dp + 11.dp * animProgress).toPx()
+                            },
                         imageVector = WeatherSleetRainAnimatable,
                         contentDescription = null,
                         tint = colors.rain,
@@ -576,7 +585,9 @@ private fun Precipitation(icon: WeatherIcon, colors: WeatherIconColors) {
                     Icon(
                         modifier = Modifier
                             .size(32.dp)
-                            .offset(y = 8.dp + 11.dp * animProgress),
+                            .graphicsLayer {
+                                translationY = (8.dp + 11.dp * animProgress).toPx()
+                            },
                         imageVector = WeatherSleetSnowAnimatable,
                         contentDescription = null,
                         tint = colors.snow,

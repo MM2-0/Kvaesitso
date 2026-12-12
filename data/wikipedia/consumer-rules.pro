@@ -1,2 +1,1 @@
--keep class de.mm20.launcher2.wikipedia.** { *; }
--keep class kotlin.coroutines.Continuation
+# kotlinx.serialization ships its own consumer ProGuard rules

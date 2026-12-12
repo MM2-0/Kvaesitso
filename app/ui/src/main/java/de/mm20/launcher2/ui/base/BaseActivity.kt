@@ -1,15 +1,16 @@
 package de.mm20.launcher2.ui.base
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import de.mm20.launcher2.permissions.PermissionsManager
 import org.koin.android.ext.android.inject
 
-abstract class BaseActivity : AppCompatActivity() {
+abstract class BaseActivity : ComponentActivity() {
     private val permissionsManager: PermissionsManager by inject()
 
+    @Deprecated("Deprecated in Java")
     override fun onRequestPermissionsResult(
         requestCode: Int,
-        permissions: Array<out String>,
+        permissions: Array<String>,
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)

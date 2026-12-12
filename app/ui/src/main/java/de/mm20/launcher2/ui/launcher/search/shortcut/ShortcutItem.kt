@@ -4,7 +4,7 @@ package de.mm20.launcher2.ui.launcher.search.shortcut
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionLayout
@@ -200,7 +200,7 @@ fun AppShortcutItem(
                                 stringResource(R.string.app_name)
                             ),
                             onClick = {
-                                viewModel.requestShortcutPermission(context as AppCompatActivity)
+                                viewModel.requestShortcutPermission(context as ComponentActivity)
                             }
                         )
                     }

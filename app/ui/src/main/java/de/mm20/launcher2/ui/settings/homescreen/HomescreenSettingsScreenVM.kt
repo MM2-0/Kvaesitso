@@ -3,7 +3,7 @@ package de.mm20.launcher2.ui.settings.homescreen
 import android.content.Context
 import android.content.Intent
 import android.view.WindowManager
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -59,7 +59,7 @@ class HomescreenSettingsScreenVM(
         uiSettings.setWallpaperBlurRadius(blurWallpaperRadius)
     }
 
-    fun openWallpaperChooser(context: AppCompatActivity) {
+    fun openWallpaperChooser(context: ComponentActivity) {
         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), null))
     }
 

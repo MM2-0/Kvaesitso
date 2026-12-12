@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.media
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -77,7 +77,7 @@ fun MediaIntegrationSettingsScreen() {
                 MissingPermissionBanner(
                     text = stringResource(R.string.missing_permission_music_widget),
                     onClick = {
-                        viewModel.requestNotificationPermission(context as AppCompatActivity)
+                        viewModel.requestNotificationPermission(context as ComponentActivity)
                     },
                     modifier = Modifier
                         .padding(bottom = 10.dp)

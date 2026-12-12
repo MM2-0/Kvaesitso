@@ -1,6 +1,6 @@
 package de.mm20.launcher2.search
 
-import com.aallam.similarity.JaroWinkler
+import de.mm20.launcher2.nativebridge.NativeAccel
 import de.mm20.launcher2.search.fuzzy.FzfMatcher
 
 /**
@@ -15,26 +15,15 @@ value class ResultScore(val score: Float) : Comparable<ResultScore> {
     }
 
     companion object {
-        /**
-         * Scores [query] against the best of [primaryFields] and [secondaryFields]. Queries and
-         * fields are expected to be normalized (see [StringNormalizer]) by the caller.
-         *
-         * A field matches if it contains the query's characters in order (an fzf-style
-         * subsequence match, e.g. "ytm" in "yt music"), or failing that, if it is close enough to
-         * the query to be a typo of it (Jaro-Winkler similarity, e.g. "settimgs" for "settings").
-         *
-         * Every match lands in one of three non-overlapping bands, so that the kind of evidence
-         * decides the order before the similarity within a band does:
-         *
-         * - `[0.95, 1]` Strong literal match: the characters are all there, tightly clustered or at
-         *   word boundaries. An exact match scores 1.
-         * - `[0.90, 0.95)` Weak literal match: the characters are all there, but scattered.
-         * - `[0.80, 0.90)` Typo match: some typed character is not in the field at all, so this is
-         *   a guess at a correction.
-         *
-         * All bands sit above [MatchThreshold], where the previous substring-or-similar scorer put
-         * its matches too, so the balance against usage weights in ranking is unchanged.
-         */
+        fun from(
+            query: String,
+            primaryField: String,
+        ): ResultScore {
+            if (query.isEmpty()) return ResultScore(1f)
+            val maxScore = FzfMatcher.maxScoreFor(query)
+            return ResultScore(scoreField(query, primaryField, maxScore))
+        }
+
         fun from(
             query: String,
             primaryFields: Iterable<String> = emptyList(),
@@ -44,14 +33,44 @@ value class ResultScore(val score: Float) : Comparable<ResultScore> {
             if (query.isEmpty()) return ResultScore(1f)
 
             val maxScore = FzfMatcher.maxScoreFor(query)
-            val bestPrimary = primaryFields.maxOfOrNull { scoreField(query, it, maxScore) } ?: 0f
-            val bestSecondary = secondaryFields.maxOfOrNull {
-                scoreField(query, it, maxScore) * SecondaryFieldFactor
-            } ?: 0f
+            var bestPrimary = 0f
+            for (field in primaryFields) {
+                val s = scoreField(query, field, maxScore)
+                if (s > bestPrimary) bestPrimary = s
+                if (bestPrimary >= 1f) return ResultScore(1f)
+            }
+            var bestSecondary = 0f
+            for (field in secondaryFields) {
+                val s = scoreField(query, field, maxScore) * SecondaryFieldFactor
+                if (s > bestSecondary) bestSecondary = s
+            }
             return ResultScore(maxOf(bestPrimary, bestSecondary))
         }
 
-        private fun scoreField(query: String, term: String, maxScore: Int): Float {
+        /**
+         * Fast batch scoring of many primary single-field labels against one normalized [query].
+         * Uses a single JNI call into the Zig native engine on Android.
+         */
+        fun batchScorePrimary(query: String, terms: Array<String>): FloatArray {
+            val out = FloatArray(terms.size)
+            if (terms.isEmpty()) return out
+            if (query.isEmpty()) {
+                out.fill(1f)
+                return out
+            }
+            val maxScore = FzfMatcher.maxScoreFor(query)
+            if (NativeAccel.batchScoreFields(query, terms, maxScore, out)) {
+                return out
+            }
+            for (i in terms.indices) {
+                out[i] = scoreField(query, terms[i], maxScore)
+            }
+            return out
+        }
+
+        fun scoreField(query: String, term: String, maxScore: Int): Float {
+            NativeAccel.scoreField(query, term, maxScore)?.let { return it }
+
             val literal = FzfMatcher.normalizedScore(query, term, maxScore)
             if (literal > 0f) {
                 return if (literal >= StrongLiteralThreshold) {
@@ -68,7 +87,7 @@ value class ResultScore(val score: Float) : Comparable<ResultScore> {
             // With only one or two characters, there is nothing to base a correction on.
             if (query.length < MinTypoQueryLength) return 0f
 
-            val similarity = JaroWinkler().similarity(query, term).toFloat()
+            val similarity = NativeAccel.jaroWinklerFallback(query, term)
             if (similarity < MatchThreshold) return 0f
             // Similarity is only 1 for identical strings, which the literal path has already
             // caught, so this stays below WeakLiteralBand.

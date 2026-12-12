@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.smartspacer
 
 import androidx.activity.compose.LocalActivity
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -53,7 +53,7 @@ fun SmartspacerSettingsScreen() {
                             .padding(16.dp),
                         primaryAction = {
                             Button(onClick = {
-                                viewModel.downloadSmartspacerApp(activity as AppCompatActivity)
+                                viewModel.downloadSmartspacerApp(activity as ComponentActivity)
                             }) {
                                 Text(stringResource(R.string.action_install))
                             }
@@ -78,7 +78,7 @@ fun SmartspacerSettingsScreen() {
                         title = stringResource(R.string.preference_launch_smartspacer_app),
                         icon = R.drawable.open_in_new_24px,
                         onClick = {
-                            viewModel.launchSmartspacerApp(activity as AppCompatActivity)
+                            viewModel.launchSmartspacerApp(activity as ComponentActivity)
                         }
                     )
                 }

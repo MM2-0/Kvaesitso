@@ -2,7 +2,7 @@ package de.mm20.launcher2.ui.launcher.scaffold.components
 
 import android.annotation.SuppressLint
 import androidx.activity.compose.LocalActivity
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -79,7 +79,7 @@ internal object FeedComponent : ScaffoldComponent(), KoinComponent {
 
         DisposableEffect(feedProviderPackage) {
             val conn = feedProviderPackage?.let {
-                feedService.createFeedInstance(activity as AppCompatActivity, it)
+                feedService.createFeedInstance(activity as ComponentActivity, it)
             }
             feedConnection = conn
 

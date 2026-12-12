@@ -1,6 +1,5 @@
 package de.mm20.launcher2.ui.launcher
 
-import android.app.WallpaperManager
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -105,13 +104,9 @@ abstract class SharedLauncherActivity(
             isNewIntent = savedInstanceState.getBoolean("isNewIntent")
         }
 
-        val wallpaperManager = WallpaperManager.getInstance(this)
-
         val windowSize = Resources.getSystem().displayMetrics.let {
             Size(it.widthPixels.toFloat(), it.heightPixels.toFloat())
         }
-
-        WindowCompat.setDecorFitsSystemWindows(window, false)
 
         viewModel.setSystemInDarkMode(resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
 
@@ -120,7 +115,8 @@ abstract class SharedLauncherActivity(
         setContent {
             val snackbarHostState = remember { SnackbarHostState() }
             val wallpaperColors by wallpaperColorsAsState()
-            val dimBackground by viewModel.dimBackground.collectAsState()
+            val uiState by viewModel.uiState.collectAsState()
+            val dimBackground = uiState.dimBackground
             CompositionLocalProvider(
                 LocalEnterHomeTransitionManager provides enterHomeTransitionManager,
                 LocalWindowSize provides windowSize,
@@ -131,30 +127,30 @@ abstract class SharedLauncherActivity(
             ) {
                 LauncherTheme {
                     ProvideCompositionLocals {
-                        val statusBarColor by viewModel.statusBarColor.collectAsState()
-                        val navBarColor by viewModel.navBarColor.collectAsState()
+                        val statusBarColor = uiState.statusBarColor
+                        val navBarColor = uiState.navBarColor
 
-                        val chargingAnimation by viewModel.chargingAnimation.collectAsState()
+                        val chargingAnimation = uiState.chargingAnimation
 
                         val lightStatus =
                             !dimBackground && (statusBarColor == SystemBarColors.Dark || statusBarColor == SystemBarColors.Auto && wallpaperColors.supportsDarkText)
                         val lightNav =
                             !dimBackground && (navBarColor == SystemBarColors.Dark || navBarColor == SystemBarColors.Auto && wallpaperColors.supportsDarkText)
 
-                        val hideStatus by viewModel.hideStatusBar.collectAsState()
-                        val hideNav by viewModel.hideNavBar.collectAsState()
-                        val bottomSearchBar by viewModel.bottomSearchBar.collectAsState()
-                        val reverseSearchResults by viewModel.reverseSearchResults.collectAsState()
-                        val fixedSearchBar by viewModel.fixedSearchBar.collectAsState()
+                        val hideStatus = uiState.hideStatusBar
+                        val hideNav = uiState.hideNavBar
+                        val bottomSearchBar = uiState.bottomSearchBar
+                        val reverseSearchResults = uiState.reverseSearchResults
+                        val fixedSearchBar = uiState.fixedSearchBar
                         val gestures by viewModel.gestureState.collectAsState()
-                        val searchBarStyle by viewModel.searchBarStyle.collectAsState()
-                        val searchBarColor by viewModel.searchBarColor.collectAsState()
-                        val searchBarAutofocus by viewModel.autoFocusSearch.collectAsState(false)
-                        val widgetsOnHomeScreen by viewModel.widgetsOnHomeScreen.collectAsState()
-                        val wallpaperBlur by viewModel.wallpaperBlur.collectAsState()
-                        val wallpaperBlurRadius by viewModel.wallpaperBlurRadius.collectAsState()
+                        val searchBarStyle = uiState.searchBarStyle
+                        val searchBarColor = uiState.searchBarColor
+                        val searchBarAutofocus = uiState.autoFocusSearch
+                        val widgetsOnHomeScreen = uiState.widgetsOnHomeScreen
+                        val wallpaperBlur = uiState.wallpaperBlur
+                        val wallpaperBlurRadius = uiState.wallpaperBlurRadius
 
-                        val fixedRotation by viewModel.fixedRotation.collectAsState()
+                        val fixedRotation = uiState.fixedRotation
 
                         val backgroundColor = MaterialTheme.colorScheme.surfaceContainer
 
@@ -415,13 +411,19 @@ abstract class SharedLauncherActivity(
                                 config = config,
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .graphicsLayer {
-                                        scaleX =
-                                            0.5f + enterTransitionProgress.value * 0.005f
-                                        scaleY =
-                                            0.5f + enterTransitionProgress.value * 0.005f
-                                        alpha = enterTransitionProgress.value * 0.01f
-                                    }
+                                    .then(
+                                        if (enterTransition != null) {
+                                            Modifier.graphicsLayer {
+                                                scaleX =
+                                                    0.5f + enterTransitionProgress.value * 0.005f
+                                                scaleY =
+                                                    0.5f + enterTransitionProgress.value * 0.005f
+                                                alpha = enterTransitionProgress.value * 0.01f
+                                            }
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
                             )
 
                             SnackbarHost(

@@ -37,13 +37,15 @@ class BatteryPartProvider(
     private val batteryInfo = MutableStateFlow<BatteryInfo?>(null)
 
     override fun getRanking(context: Context): Flow<Int> = channelFlow {
+        if (batteryStatusVisibility == BatteryStatusVisibility.Hide) {
+            send(0)
+            return@channelFlow
+        }
         val chargingInfo = getChargingInfo(context)
 
         chargingInfo.collectLatest {
             batteryInfo.value = it
             if (it.level !in 0..100) {
-                send(0)
-            } else if (batteryStatusVisibility == BatteryStatusVisibility.Hide) {
                 send(0)
             } else if (batteryStatusVisibility == BatteryStatusVisibility.Always) {
                 send(10)

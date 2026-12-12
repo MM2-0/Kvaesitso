@@ -16,9 +16,20 @@ import java.util.UUID
 
 class TransparenciesRepository(
     private val context: Context,
-    private val database: AppDatabase,
+    private val databaseLazy: Lazy<AppDatabase>,
 ) {
+    constructor(context: Context, database: AppDatabase) : this(context, lazyOf(database))
+
+    private val database: AppDatabase
+        get() = databaseLazy.value
+
     private val scope = CoroutineScope(Dispatchers.IO + Job())
+
+    fun getBuiltInOrNull(id: UUID?): Transparencies? = when (id) {
+        null, DefaultThemeId -> default
+        SemiTransparentId -> semiTransparent
+        else -> null
+    }
 
     fun getAll(): Flow<List<Transparencies>> {
         return database.themeDao().getAllTransparencies().map {
@@ -63,8 +74,8 @@ class TransparenciesRepository(
         )
     }
 
-    private val default: Transparencies
-        get() = Transparencies(
+    private val default: Transparencies by lazy {
+        Transparencies(
             id = DefaultThemeId,
             builtIn = true,
             name = context.getString(R.string.preference_transparencies_default),
@@ -72,10 +83,10 @@ class TransparenciesRepository(
             surface = 1f,
             elevatedSurface = 1f,
         )
+    }
 
-
-    private val semiTransparent: Transparencies
-        get() = Transparencies(
+    private val semiTransparent: Transparencies by lazy {
+        Transparencies(
             id = SemiTransparentId,
             builtIn = true,
             name = context.getString(R.string.preference_transparencies_semi_transparent),
@@ -83,5 +94,6 @@ class TransparenciesRepository(
             surface = 0.65f,
             elevatedSurface = 0.85f,
         )
+    }
 
 }

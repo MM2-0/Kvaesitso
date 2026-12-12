@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.launcher.search
 
 import androidx.activity.compose.BackHandler
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -157,11 +157,10 @@ fun SearchColumn(
         }
     }
 
-    AnimatedContent(
-        showFilters,
+    Box(
         modifier = modifier.padding(horizontal = 8.dp),
     ) {
-        if (it) {
+        if (showFilters) {
             BackHandler {
                 viewModel.showFilters.value = false
             }
@@ -260,7 +259,7 @@ fun SearchColumn(
                         shortcuts = appShortcuts,
                         missingPermission = missingShortcutsPermission,
                         onPermissionRequest = {
-                            viewModel.requestAppShortcutPermission(context as AppCompatActivity)
+                            viewModel.requestAppShortcutPermission(context as ComponentActivity)
                         },
                         onPermissionRequestRejected = {
                             viewModel.disableAppShortcutSearch()
@@ -293,7 +292,7 @@ fun SearchColumn(
                         events = events,
                         missingPermission = missingCalendarPermission,
                         onPermissionRequest = {
-                            viewModel.requestCalendarPermission(context as AppCompatActivity)
+                            viewModel.requestCalendarPermission(context as ComponentActivity)
                         },
                         onPermissionRequestRejected = {
                             viewModel.disableCalendarSearch()
@@ -312,7 +311,7 @@ fun SearchColumn(
                         contacts = contacts,
                         missingPermission = missingContactsPermission,
                         onPermissionRequest = {
-                            viewModel.requestContactsPermission(context as AppCompatActivity)
+                            viewModel.requestContactsPermission(context as ComponentActivity)
                         },
                         onPermissionRequestRejected = {
                             viewModel.disableContactsSearch()
@@ -331,7 +330,7 @@ fun SearchColumn(
                         locations = locations,
                         missingPermission = missingLocationPermission,
                         onPermissionRequest = {
-                            viewModel.requestLocationPermission(context as AppCompatActivity)
+                            viewModel.requestLocationPermission(context as ComponentActivity)
                         },
                         onPermissionRequestRejected = {
                             viewModel.disableLocationSearch()
@@ -362,7 +361,7 @@ fun SearchColumn(
                     FileResults(
                         files = files,
                         onPermissionRequest = {
-                            viewModel.requestFilesPermission(context as AppCompatActivity)
+                            viewModel.requestFilesPermission(context as ComponentActivity)
                         },
                         onPermissionRequestRejected = {
                             viewModel.disableFilesSearch()

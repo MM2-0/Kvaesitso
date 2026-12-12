@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.launcher.sheets
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -80,7 +80,7 @@ fun FailedGestureSheet(
                     }
                 },
                 onClick = {
-                    viewModel.requestPermission(context as AppCompatActivity)
+                    viewModel.requestPermission(context as ComponentActivity)
                     onDismiss()
                 })
         }

@@ -1,9 +1,10 @@
 package de.mm20.launcher2.icons.transformations
 
+import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import androidx.core.graphics.drawable.toBitmap
-import androidx.palette.graphics.Palette
 import de.mm20.launcher2.icons.*
+import de.mm20.launcher2.nativebridge.NativeAccel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -32,19 +33,22 @@ internal class LegacyToAdaptiveTransformation(
     }
 
     private suspend fun extractColor(layer: LauncherIconLayer): Int {
-
         if (layer is StaticIconLayer) {
             val drawable = layer.icon
 
-            val palette = withContext(Dispatchers.Default) {
-                val bitmap = if (drawable is BitmapDrawable) {
-                    drawable.bitmap
-                } else {
-                    drawable.toBitmap(48, 48)
+            return withContext(Dispatchers.Default) {
+                var allocated: Bitmap? = null
+                try {
+                    val bitmap = if (drawable is BitmapDrawable && drawable.bitmap.config == Bitmap.Config.ARGB_8888) {
+                        drawable.bitmap
+                    } else {
+                        drawable.toBitmap(48, 48, Bitmap.Config.ARGB_8888).also { allocated = it }
+                    }
+                    NativeAccel.extractDominantColor(bitmap)
+                } finally {
+                    allocated?.recycle()
                 }
-                Palette.from(bitmap).generate()
             }
-            return palette.getDominantColor(0)
         } else if (layer is ColorLayer) {
             return layer.color
         }

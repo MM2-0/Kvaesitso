@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.tasks
 
 import androidx.activity.compose.LocalActivity
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -56,7 +56,7 @@ fun TasksIntegrationSettingsScreen() {
                             .padding(16.dp),
                         primaryAction = {
                             Button(onClick = {
-                                viewModel.downloadTasksApp(activity as AppCompatActivity)
+                                viewModel.downloadTasksApp(activity as ComponentActivity)
                             }) {
                                 Text(stringResource(R.string.action_install))
                             }
@@ -83,7 +83,7 @@ fun TasksIntegrationSettingsScreen() {
                     GuardedPreference(
                         locked = hasTasksPermission == false,
                         onUnlock = {
-                            viewModel.requestTasksPermission(activity as AppCompatActivity)
+                            viewModel.requestTasksPermission(activity as ComponentActivity)
                         },
                         description = stringResource(R.string.missing_permission_tasks_integration),
                     ) {
@@ -105,7 +105,7 @@ fun TasksIntegrationSettingsScreen() {
                         title = stringResource(R.string.preference_launch_tasks_app),
                         icon = R.drawable.open_in_new_24px,
                         onClick = {
-                            viewModel.launchTasksApp(activity as AppCompatActivity)
+                            viewModel.launchTasksApp(activity as ComponentActivity)
                         }
                     )
                 }

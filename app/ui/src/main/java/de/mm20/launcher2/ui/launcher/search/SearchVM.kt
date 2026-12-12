@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.launcher.search
 
 import android.content.Context
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +44,7 @@ import de.mm20.launcher2.searchactions.actions.SearchAction
 import de.mm20.launcher2.services.favorites.FavoritesService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -70,9 +71,14 @@ class SearchVM : ViewModel(), KoinComponent {
     private val locationSearchSettings: LocationSearchSettings by inject()
     private val devicePoseProvider: DevicePoseProvider by inject()
     private val searchFilterSettings: SearchFilterSettings by inject()
+    private val dataStore: de.mm20.launcher2.preferences.LauncherDataStore by inject()
 
     val launchOnEnter = searchUiSettings.launchOnEnter
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            dataStore.currentValue?.searchLaunchOnEnter ?: false
+        )
 
     private val searchService: SearchService by inject()
 
@@ -81,10 +87,12 @@ class SearchVM : ViewModel(), KoinComponent {
 
     val expandedCategory = mutableStateOf<SearchCategory?>(null)
 
-    val profiles = profileManager.profiles
-    val profileStates = profileManager.profileStates
+    val profiles by lazy(LazyThreadSafetyMode.NONE) { profileManager.profiles }
+    val profileStates by lazy(LazyThreadSafetyMode.NONE) { profileManager.profileStates }
 
-    val hasProfilesPermission = permissionsManager.hasPermission(PermissionGroup.ManageProfiles)
+    val hasProfilesPermission by lazy(LazyThreadSafetyMode.NONE) {
+        permissionsManager.hasPermission(PermissionGroup.ManageProfiles)
+    }
 
     fun setProfileLock(profile: Profile?, locked: Boolean) {
         if (isAtLeastApiLevel(28) && profile != null) {
@@ -125,8 +133,8 @@ class SearchVM : ViewModel(), KoinComponent {
 
     private val defaultFilters = searchFilterSettings.defaultFilter.stateIn(
         viewModelScope,
-        SharingStarted.Eagerly,
-        SearchFilters()
+        SharingStarted.WhileSubscribed(5000),
+        dataStore.currentValue?.searchFilter ?: SearchFilters()
     )
     val filters = mutableStateOf(defaultFilters.value)
     val filterBar = searchFilterSettings.filterBar
@@ -137,7 +145,12 @@ class SearchVM : ViewModel(), KoinComponent {
     val selectedAppProfileType = mutableStateOf(Profile.Type.Personal)
 
     init {
-        search("", forceRestart = true)
+        viewModelScope.launch {
+            delay(400)
+            if (searchQuery.value.isEmpty() && searchJob == null) {
+                search("", forceRestart = true)
+            }
+        }
     }
 
     fun launchBestMatchOrAction(context: Context) {
@@ -219,27 +232,28 @@ class SearchVM : ViewModel(), KoinComponent {
 
                 allApps
                     .combine(hiddenItemKeys) { results, hiddenKeys -> results to hiddenKeys }
-                    .collectLatest { (results, hiddenKeys) ->
+                    .collectLatest { (results, hiddenKeysList) ->
+                        val hiddenKeys = if (hiddenKeysList.isEmpty()) emptySet() else hiddenKeysList.toHashSet()
                         val hiddenItems = mutableListOf<SavableSearchable>()
 
-                        val (hiddenApps, apps) = results.standardProfileApps.partition {
-                            hiddenKeys.contains(
-                                it.key
-                            )
+                        val (hiddenApps, apps) = if (hiddenKeys.isEmpty()) {
+                            emptyList<Application>() to results.standardProfileApps
+                        } else {
+                            results.standardProfileApps.partition { it.key in hiddenKeys }
                         }
                         hiddenItems += hiddenApps
 
-                        val (hiddenWorkApps, workApps) = results.workProfileApps.partition {
-                            hiddenKeys.contains(
-                                it.key
-                            )
+                        val (hiddenWorkApps, workApps) = if (hiddenKeys.isEmpty()) {
+                            emptyList<Application>() to results.workProfileApps
+                        } else {
+                            results.workProfileApps.partition { it.key in hiddenKeys }
                         }
                         hiddenItems += hiddenWorkApps
 
-                        val (hiddenPrivateApps, privateApps) = results.privateSpaceApps.partition {
-                            hiddenKeys.contains(
-                                it.key
-                            )
+                        val (hiddenPrivateApps, privateApps) = if (hiddenKeys.isEmpty()) {
+                            emptyList<Application>() to results.privateSpaceApps
+                        } else {
+                            results.privateSpaceApps.partition { it.key in hiddenKeys }
                         }
                         hiddenItems += hiddenPrivateApps
                         previousResults = SearchResults(apps = apps)
@@ -339,12 +353,14 @@ class SearchVM : ViewModel(), KoinComponent {
         }
     }
 
-    val missingCalendarPermission = combine(
-        permissionsManager.hasPermission(PermissionGroup.Calendar),
-        calendarSearchSettings.providers,
-    ) { perm, providers -> !perm && providers.contains("local") }
+    val missingCalendarPermission by lazy(LazyThreadSafetyMode.NONE) {
+        combine(
+            permissionsManager.hasPermission(PermissionGroup.Calendar),
+            calendarSearchSettings.providers,
+        ) { perm, providers -> !perm && providers.contains("local") }
+    }
 
-    fun requestCalendarPermission(context: AppCompatActivity) {
+    fun requestCalendarPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.Calendar)
     }
 
@@ -352,12 +368,14 @@ class SearchVM : ViewModel(), KoinComponent {
         calendarSearchSettings.setProviderEnabled("local", false)
     }
 
-    val missingContactsPermission = combine(
-        permissionsManager.hasPermission(PermissionGroup.Contacts),
-        contactSearchSettings.isProviderEnabled("local")
-    ) { perm, enabled -> !perm && enabled }
+    val missingContactsPermission by lazy(LazyThreadSafetyMode.NONE) {
+        combine(
+            permissionsManager.hasPermission(PermissionGroup.Contacts),
+            contactSearchSettings.isProviderEnabled("local")
+        ) { perm, enabled -> !perm && enabled }
+    }
 
-    fun requestContactsPermission(context: AppCompatActivity) {
+    fun requestContactsPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.Contacts)
     }
 
@@ -365,12 +383,14 @@ class SearchVM : ViewModel(), KoinComponent {
         contactSearchSettings.setProviderEnabled("local", false)
     }
 
-    val missingLocationPermission = combine(
-        permissionsManager.hasPermission(PermissionGroup.Location),
-        locationSearchSettings.osmLocations.distinctUntilChanged()
-    ) { perm, enabled -> !perm && enabled }
+    val missingLocationPermission by lazy(LazyThreadSafetyMode.NONE) {
+        combine(
+            permissionsManager.hasPermission(PermissionGroup.Location),
+            locationSearchSettings.osmLocations.distinctUntilChanged()
+        ) { perm, enabled -> !perm && enabled }
+    }
 
-    fun requestLocationPermission(context: AppCompatActivity) {
+    fun requestLocationPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.Location)
     }
 
@@ -378,12 +398,14 @@ class SearchVM : ViewModel(), KoinComponent {
         locationSearchSettings.setOsmLocations(false)
     }
 
-    val missingFilesPermission = combine(
-        permissionsManager.hasPermission(PermissionGroup.ExternalStorage),
-        fileSearchSettings.localFiles
-    ) { perm, enabled -> !perm && enabled }
+    val missingFilesPermission by lazy(LazyThreadSafetyMode.NONE) {
+        combine(
+            permissionsManager.hasPermission(PermissionGroup.ExternalStorage),
+            fileSearchSettings.localFiles
+        ) { perm, enabled -> !perm && enabled }
+    }
 
-    fun requestFilesPermission(context: AppCompatActivity) {
+    fun requestFilesPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.ExternalStorage)
     }
 
@@ -391,12 +413,14 @@ class SearchVM : ViewModel(), KoinComponent {
         fileSearchSettings.setLocalFiles(false)
     }
 
-    val missingAppShortcutPermission = combine(
-        permissionsManager.hasPermission(PermissionGroup.AppShortcuts),
-        shortcutSearchSettings.enabled,
-    ) { perm, enabled -> !perm && enabled }
+    val missingAppShortcutPermission by lazy(LazyThreadSafetyMode.NONE) {
+        combine(
+            permissionsManager.hasPermission(PermissionGroup.AppShortcuts),
+            shortcutSearchSettings.enabled,
+        ) { perm, enabled -> !perm && enabled }
+    }
 
-    fun requestAppShortcutPermission(context: AppCompatActivity) {
+    fun requestAppShortcutPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.AppShortcuts)
     }
 
@@ -410,30 +434,28 @@ class SearchVM : ViewModel(), KoinComponent {
 
     private suspend fun <T : SavableSearchable> List<T>.applyRanking(query: String): List<T> {
         if (size <= 1) return this
-        val sequence = asSequence()
         val weights = searchableRepository.getWeights(map { it.key }).first()
-        val sorted = sequence.sortedWith { a, b ->
-            val aWeight = weights[a.key] ?: 0.0
-            val bWeight = weights[b.key] ?: 0.0
-
-            val aScore = if (a.score.isUnspecified) {
-                ResultScore.from(query = query, primaryFields = listOf(a.labelOverride ?: a.label)).score
+        // Pre-compute total score once per item (O(N) instead of O(N log N) ResultScore calls!)
+        val scores = FloatArray(size) { i ->
+            val item = this[i]
+            val weight = weights[item.key] ?: 0.0
+            val itemScore = if (item.score.isUnspecified) {
+                ResultScore.from(query = query, primaryField = item.labelOverride ?: item.label).score
             } else {
-                a.score.score
+                item.score.score
             }
-
-            val bScore = if (b.score.isUnspecified) {
-                ResultScore.from(query = query, primaryFields = listOf(b.labelOverride ?: b.label)).score
-            } else {
-                b.score.score
-            }
-
-            val aTotal = aScore * 0.6f + aWeight.toFloat() * 0.4f
-            val bTotal = bScore * 0.6f + bWeight.toFloat() * 0.4f
-
-            bTotal.compareTo(aTotal)
+            itemScore * 0.6f + weight.toFloat() * 0.4f
         }
-        return sorted.distinctBy { it.key }.toList()
+        val indices = IntArray(size) { it }
+        // Insertion sort for small lists / sortedByDescending for larger
+        val sortedIndices = indices.sortedByDescending { scores[it] }
+        val seen = HashSet<String>(size * 2)
+        val out = ArrayList<T>(size)
+        for (idx in sortedIndices) {
+            val item = this[idx]
+            if (seen.add(item.key)) out.add(item)
+        }
+        return out
     }
 
     /**

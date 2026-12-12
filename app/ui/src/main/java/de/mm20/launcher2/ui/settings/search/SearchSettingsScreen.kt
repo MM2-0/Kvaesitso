@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.search
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -146,7 +146,7 @@ fun SearchSettingsScreen() {
                     GuardedPreference(
                         locked = hasContactsPermission == false,
                         onUnlock = {
-                            viewModel.requestContactsPermission(context as AppCompatActivity)
+                            viewModel.requestContactsPermission(context as ComponentActivity)
                         },
                         description = stringResource(R.string.missing_permission_contact_search_settings),
                     ) {
@@ -180,7 +180,7 @@ fun SearchSettingsScreen() {
                     GuardedPreference(
                         locked = hasCalendarPermission == false,
                         onUnlock = {
-                            viewModel.requestCalendarPermission(context as AppCompatActivity)
+                            viewModel.requestCalendarPermission(context as ComponentActivity)
                         },
                         description = stringResource(R.string.missing_permission_calendar_search_settings),
                     ) {
@@ -202,7 +202,7 @@ fun SearchSettingsScreen() {
                 GuardedPreference(
                     locked = hasAppShortcutsPermission == false,
                     onUnlock = {
-                        viewModel.requestAppShortcutsPermission(context as AppCompatActivity)
+                        viewModel.requestAppShortcutsPermission(context as ComponentActivity)
                     },
                     description = stringResource(
                         R.string.missing_permission_appshortcuts_search_settings,
@@ -272,7 +272,7 @@ fun SearchSettingsScreen() {
                 GuardedPreference(
                     locked = hasLocationPermission == false,
                     onUnlock = {
-                        viewModel.requestLocationPermission(context as AppCompatActivity)
+                        viewModel.requestLocationPermission(context as ComponentActivity)
                     },
                     description = stringResource(R.string.missing_permission_location_search),
                 ) {

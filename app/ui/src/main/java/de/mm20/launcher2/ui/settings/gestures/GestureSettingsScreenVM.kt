@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.gestures
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.icons.IconService
@@ -124,7 +124,7 @@ internal class GestureSettingsScreenVM : ViewModel(), KoinComponent {
         }
 
 
-    fun requestPermission(context: AppCompatActivity) {
+    fun requestPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.Accessibility)
     }
 

@@ -37,20 +37,33 @@ interface SearchService {
 }
 
 internal class SearchServiceImpl(
-    private val appRepository: SearchableRepository<Application>,
-    private val appShortcutRepository: SearchableRepository<AppShortcut>,
-    private val calendarRepository: SearchableRepository<CalendarEvent>,
-    private val contactRepository: SearchableRepository<Contact>,
-    private val fileRepository: SearchableRepository<File>,
-    private val articleRepository: SearchableRepository<Article>,
-    private val locationRepository: SearchableRepository<Location>,
-    private val unitConverterRepository: UnitConverterRepository,
-    private val calculatorRepository: CalculatorRepository,
-    private val websiteRepository: SearchableRepository<Website>,
-    private val searchActionService: SearchActionService,
-    private val customAttributesRepository: CustomAttributesRepository,
-    private val profileManager: ProfileManager,
+    private val appRepositoryLazy: Lazy<SearchableRepository<Application>>,
+    private val appShortcutRepositoryLazy: Lazy<SearchableRepository<AppShortcut>>,
+    private val calendarRepositoryLazy: Lazy<SearchableRepository<CalendarEvent>>,
+    private val contactRepositoryLazy: Lazy<SearchableRepository<Contact>>,
+    private val fileRepositoryLazy: Lazy<SearchableRepository<File>>,
+    private val articleRepositoryLazy: Lazy<SearchableRepository<Article>>,
+    private val locationRepositoryLazy: Lazy<SearchableRepository<Location>>,
+    private val unitConverterRepositoryLazy: Lazy<UnitConverterRepository>,
+    private val calculatorRepositoryLazy: Lazy<CalculatorRepository>,
+    private val websiteRepositoryLazy: Lazy<SearchableRepository<Website>>,
+    private val searchActionServiceLazy: Lazy<SearchActionService>,
+    private val customAttributesRepositoryLazy: Lazy<CustomAttributesRepository>,
+    private val profileManagerLazy: Lazy<ProfileManager>,
 ) : SearchService {
+    private val appRepository get() = appRepositoryLazy.value
+    private val appShortcutRepository get() = appShortcutRepositoryLazy.value
+    private val calendarRepository get() = calendarRepositoryLazy.value
+    private val contactRepository get() = contactRepositoryLazy.value
+    private val fileRepository get() = fileRepositoryLazy.value
+    private val articleRepository get() = articleRepositoryLazy.value
+    private val locationRepository get() = locationRepositoryLazy.value
+    private val unitConverterRepository get() = unitConverterRepositoryLazy.value
+    private val calculatorRepository get() = calculatorRepositoryLazy.value
+    private val websiteRepository get() = websiteRepositoryLazy.value
+    private val searchActionService get() = searchActionServiceLazy.value
+    private val customAttributesRepository get() = customAttributesRepositoryLazy.value
+    private val profileManager get() = profileManagerLazy.value
 
     override fun search(
         query: String,

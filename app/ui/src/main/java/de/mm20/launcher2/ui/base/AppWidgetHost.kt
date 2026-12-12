@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -25,6 +26,8 @@ fun ProvideAppWidgetHost(
     val widgetHost = remember { AppWidgetHost(context.applicationContext, 44203) }
     LaunchedEffect(null) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            // Defer AppWidgetService Binder IPC until after Frame 1 is rendered
+            withFrameNanos {}
             widgetHost.startListening()
             try {
                 awaitCancellation()

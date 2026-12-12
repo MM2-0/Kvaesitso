@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
@@ -71,12 +72,12 @@ fun ListItem(
         )
     )
 
-    var bounds by remember { mutableStateOf(IntRect.Zero) }
+    val boundsRef = remember { Ref<IntRect>().apply { value = IntRect.Zero } }
     Box(
         modifier = modifier
             .background(background)
             .onGloballyPositioned {
-                bounds = it.boundsInWindow().roundToIntRect()
+                boundsRef.value = it.boundsInWindow().roundToIntRect()
             },
     ) {
         CompositionLocalProvider(
@@ -91,7 +92,7 @@ fun ListItem(
                             .combinedClickable(
                                 enabled = !showDetails,
                                 onClick = {
-                                    if (!viewModel.launch(context, bounds)) {
+                                    if (!viewModel.launch(context, boundsRef.value ?: IntRect.Zero)) {
                                         onShowDetails(true)
                                     }
                                 },
@@ -124,7 +125,7 @@ fun ListItem(
                             .combinedClickable(
                                 enabled = !showDetails,
                                 onClick = {
-                                    if (!viewModel.launch(context, bounds)) {
+                                    if (!viewModel.launch(context, boundsRef.value ?: IntRect.Zero)) {
                                         onShowDetails(true)
                                     }
                                 },
@@ -173,7 +174,7 @@ fun ListItem(
                             .combinedClickable(
                                 enabled = !showDetails,
                                 onClick = {
-                                    if (!viewModel.launch(context, bounds)) {
+                                    if (!viewModel.launch(context, boundsRef.value ?: IntRect.Zero)) {
                                         onShowDetails(true)
                                     }
                                 },
@@ -191,7 +192,7 @@ fun ListItem(
                             .combinedClickable(
                                 enabled = !showDetails,
                                 onClick = {
-                                    if (!viewModel.launch(context, bounds)) {
+                                    if (!viewModel.launch(context, boundsRef.value ?: IntRect.Zero)) {
                                         onShowDetails(true)
                                     }
                                 },
@@ -209,7 +210,7 @@ fun ListItem(
                             .combinedClickable(
                                 enabled = !showDetails,
                                 onClick = {
-                                    if (!viewModel.launch(context, bounds)) {
+                                    if (!viewModel.launch(context, boundsRef.value ?: IntRect.Zero)) {
                                         onShowDetails(true)
                                     }
                                 },

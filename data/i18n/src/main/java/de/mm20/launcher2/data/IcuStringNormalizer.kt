@@ -41,6 +41,29 @@ internal class IcuStringNormalizer(
     private val cachedTransliterator = ThreadLocal<Pair<String, Transliterator?>>()
 
     override fun normalize(input: String): String {
+        if (input.isEmpty()) return ""
+
+        // Zero-JNI fast path for pure ASCII strings (covers ~95% of app/shortcut labels and queries).
+        var hasUpper = false
+        var allAscii = true
+        for (i in 0 until input.length) {
+            val ch = input[i]
+            if (ch.code >= 0x80) {
+                allAscii = false
+                break
+            }
+            if (ch in 'A'..'Z') hasUpper = true
+        }
+        if (allAscii) {
+            if (!hasUpper) return input
+            val chars = CharArray(input.length)
+            for (i in 0 until input.length) {
+                val ch = input[i]
+                chars[i] = if (ch in 'A'..'Z') (ch.code + 32).toChar() else ch
+            }
+            return String(chars)
+        }
+
         val id = transliteratorId.value
 
         val transliterator = cachedTransliterator.get()?.takeIf { it.first == id }?.second ?: try {

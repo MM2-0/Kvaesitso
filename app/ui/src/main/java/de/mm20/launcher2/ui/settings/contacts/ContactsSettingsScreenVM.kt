@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.contacts
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.permissions.PermissionGroup
@@ -22,7 +22,7 @@ class ContactsSettingsScreenVM : ViewModel(), KoinComponent {
     val hasCallPermission = permissionsManager.hasPermission(PermissionGroup.Call)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
-    fun requestCallPermission(activity: AppCompatActivity) =
+    fun requestCallPermission(activity: ComponentActivity) =
         permissionsManager.requestPermission(activity, PermissionGroup.Call)
 
     val callOnTap = settings.callOnTap
@@ -33,7 +33,7 @@ class ContactsSettingsScreenVM : ViewModel(), KoinComponent {
 
     val hasContactsPermission = permissionsManager.hasPermission(PermissionGroup.Contacts)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
-    fun requestContactsPermission(activity: AppCompatActivity) {
+    fun requestContactsPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.Contacts)
     }
 

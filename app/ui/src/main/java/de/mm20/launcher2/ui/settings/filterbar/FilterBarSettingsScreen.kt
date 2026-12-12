@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.filterbar
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,7 +51,7 @@ fun FilterBarSettingsScreen() {
     val backStack = LocalBackStack.current
 
     val context = LocalContext.current
-    val activity = LocalContext.current as? AppCompatActivity
+    val activity = LocalContext.current as? ComponentActivity
 
     val listState = rememberLazyDragAndDropListState(
         onDragStart = {

@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.appshortcuts
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.applications.AppRepository
@@ -52,7 +52,7 @@ class AppShortcutSettingsScreenVM : ViewModel(), KoinComponent {
         settings.setBlocklist(blocklist)
     }
 
-    fun requestAppShortcutsPermission(activity: AppCompatActivity) {
+    fun requestAppShortcutsPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.AppShortcuts)
     }
 

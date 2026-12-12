@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.media
 
 import android.os.Process
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -38,7 +38,7 @@ class MediaIntegrationSettingsScreenVM : ViewModel(), KoinComponent {
     val loading = mutableStateOf(false)
 
 
-    fun requestNotificationPermission(activity: AppCompatActivity) {
+    fun requestNotificationPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.Notifications)
     }
 

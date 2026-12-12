@@ -4,7 +4,7 @@ import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -229,7 +229,7 @@ class CalendarWidgetVM : ViewModel(), KoinComponent {
         }
     }
 
-    fun requestCalendarPermission(context: AppCompatActivity) {
+    fun requestCalendarPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.Calendar)
     }
 }

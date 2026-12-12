@@ -1,6 +1,6 @@
 package de.mm20.launcher2.ui.settings.weather
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.permissions.PermissionGroup
@@ -53,7 +53,7 @@ class WeatherIntegrationSettingsScreenVM : ViewModel(), KoinComponent {
     val hasLocationPermission = permissionsManager.hasPermission(PermissionGroup.Location)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
-    fun requestLocationPermission(activity: AppCompatActivity) {
+    fun requestLocationPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.Location)
     }
 

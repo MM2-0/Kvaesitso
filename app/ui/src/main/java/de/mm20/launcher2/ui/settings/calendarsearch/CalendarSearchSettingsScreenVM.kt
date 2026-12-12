@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.calendarsearch
 
 import android.os.Process
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.applications.AppRepository
@@ -45,11 +45,11 @@ class CalendarSearchSettingsScreenVM : ViewModel(), KoinComponent {
         settings.setProviderEnabled(providerId, enabled)
     }
 
-    fun requestCalendarPermission(activity: AppCompatActivity) {
+    fun requestCalendarPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.Calendar)
     }
 
-    fun requestTasksPermission(activity: AppCompatActivity) {
+    fun requestTasksPermission(activity: ComponentActivity) {
         permissionsManager.requestPermission(activity, PermissionGroup.Tasks)
     }
 

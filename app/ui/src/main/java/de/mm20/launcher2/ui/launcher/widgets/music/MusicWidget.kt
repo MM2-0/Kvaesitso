@@ -3,7 +3,7 @@ package de.mm20.launcher2.ui.launcher.widgets.music
 import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.media.session.PlaybackState.CustomAction
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -119,7 +120,7 @@ fun MusicWidget(widget: MusicWidget) {
                 modifier = Modifier.padding(16.dp),
                 text = stringResource(R.string.missing_permission_music_widget),
                 onClick = {
-                    viewModel.requestPermission(context as AppCompatActivity)
+                    viewModel.requestPermission(context as ComponentActivity)
                 }
             )
         }
@@ -276,29 +277,31 @@ fun MusicWidget(widget: MusicWidget) {
                     ) {
                         if (art != null) {
                             val windowSize = LocalWindowSize.current
-                            var bounds by remember { mutableStateOf(IntRect.Zero) }
+                            val boundsRef = remember { Ref<IntRect>().apply { value = IntRect.Zero } }
+                            val imageBitmap = remember(art) { art.asImageBitmap() }
                             Image(
-                                bitmap = art.asImageBitmap(),
+                                bitmap = imageBitmap,
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .onGloballyPositioned {
-                                        bounds = it.boundsInWindow().roundToIntRect()
+                                        boundsRef.value = it.boundsInWindow().roundToIntRect()
                                     },
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop
                             )
                             HandleEnterHomeTransition {
+                                val b = boundsRef.value ?: IntRect.Zero
                                 if (
                                     it.componentName.packageName == viewModel.currentPlayerPackage &&
-                                    bounds.right > 0f && bounds.left < windowSize.width &&
-                                    bounds.bottom > 0f && bounds.top < windowSize.height
+                                    b.right > 0f && b.left < windowSize.width &&
+                                    b.bottom > 0f && b.top < windowSize.height
                                 ) {
                                     return@HandleEnterHomeTransition EnterHomeTransitionParams(
-                                        bounds
+                                        b
                                     ) { _, _ ->
                                         val shape = MaterialTheme.shapes.small
                                         Image(
-                                            bitmap = art.asImageBitmap(),
+                                            bitmap = imageBitmap,
                                             modifier = Modifier
                                                 .size(96.dp)
                                                 .clip(shape),

@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.weather
 
 import android.app.PendingIntent
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -125,7 +125,7 @@ fun WeatherIntegrationSettingsScreen() {
                         locked = hasPermission == false,
                         description = stringResource(R.string.missing_permission_auto_location),
                         onUnlock = {
-                            viewModel.requestLocationPermission(context as AppCompatActivity)
+                            viewModel.requestLocationPermission(context as ComponentActivity)
                         }
                     ) {
                         SwitchPreference(

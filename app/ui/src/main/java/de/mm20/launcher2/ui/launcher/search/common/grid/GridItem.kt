@@ -38,6 +38,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -100,7 +101,7 @@ fun GridItem(
     val context = LocalContext.current
 
     var showPopup by remember(item.key) { mutableStateOf(false) }
-    var bounds by remember { mutableStateOf(IntRect.Zero) }
+    val boundsRef = remember { Ref<IntRect>().apply { value = IntRect.Zero } }
 
     val launchOnPress = !item.preferDetailsOverLaunch
     val hapticFeedback = LocalHapticFeedback.current
@@ -114,7 +115,7 @@ fun GridItem(
             .padding(4.dp)
             .combinedClickable(
                 onClick = {
-                    if (!launchOnPress || !viewModel.launch(context, bounds)) {
+                    if (!launchOnPress || !viewModel.launch(context, boundsRef.value ?: IntRect.Zero)) {
                         showPopup = true
                     }
                 },
@@ -137,13 +138,14 @@ fun GridItem(
         if (item is Application) {
             HandleEnterHomeTransition {
                 val cn = item.componentName
+                val b = boundsRef.value ?: IntRect.Zero
                 if (
                     it.componentName == cn &&
-                    bounds.right > 0f && bounds.left < windowSize.width &&
-                    bounds.bottom > 0f && bounds.top < windowSize.height
+                    b.right > 0f && b.left < windowSize.width &&
+                    b.bottom > 0f && b.top < windowSize.height
                 ) {
                     return@HandleEnterHomeTransition EnterHomeTransitionParams(
-                        bounds
+                        b
                     ) { _, _ ->
                         ShapedLauncherIcon(
                             size = LocalGridSettings.current.iconSize.dp,
@@ -172,7 +174,7 @@ fun GridItem(
                 modifier = Modifier
                     .padding(4.dp)
                     .onGloballyPositioned {
-                        bounds = it
+                        boundsRef.value = it
                             .boundsInWindow()
                             .roundToIntRect()
                     } then
@@ -202,7 +204,7 @@ fun GridItem(
     }
 
     if (showPopup) {
-        ItemPopup(origin = bounds, searchable = item, onDismissRequest = { showPopup = false })
+        ItemPopup(origin = boundsRef.value ?: IntRect.Zero, searchable = item, onDismissRequest = { showPopup = false })
     }
 }
 

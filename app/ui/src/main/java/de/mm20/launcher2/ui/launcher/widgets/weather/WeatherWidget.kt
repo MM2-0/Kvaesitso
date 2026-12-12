@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.res.Resources
 import android.net.Uri
 import android.text.format.DateUtils
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionScope
@@ -171,7 +171,7 @@ fun WeatherWidget(widget: WeatherWidget) {
                         .padding(top = 16.dp),
                     text = stringResource(id = R.string.missing_permission_auto_location),
                     onClick = {
-                        viewModel.requestLocationPermission(context as AppCompatActivity)
+                        viewModel.requestLocationPermission(context as ComponentActivity)
                     },
                     secondaryAction = {
                         OutlinedButton(onClick = {

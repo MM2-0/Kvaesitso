@@ -2,7 +2,7 @@ package de.mm20.launcher2.ui.launcher.sheets
 
 import android.content.Context
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.grid.LazyGridItemInfo
 import androidx.compose.runtime.mutableStateOf
@@ -211,7 +211,7 @@ class EditFavoritesSheetVM : ViewModel(), KoinComponent {
 
     val hasShortcutPermission = permissionsManager.hasPermission(PermissionGroup.AppShortcuts)
 
-    fun requestShortcutPermission(context: AppCompatActivity) {
+    fun requestShortcutPermission(context: ComponentActivity) {
         permissionsManager.requestPermission(context, PermissionGroup.AppShortcuts)
     }
 

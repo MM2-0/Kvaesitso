@@ -13,10 +13,13 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import org.json.JSONArray
 import org.json.JSONException
 import java.io.File
@@ -51,12 +54,27 @@ internal class CustomAttributesRepositoryImpl(
 ) : CustomAttributesRepository {
     private val scope = CoroutineScope(Job() + Dispatchers.Default)
 
-    override fun getCustomIcon(searchable: SavableSearchable): Flow<CustomIcon?> {
-        val dao = appDatabase.customAttrsDao()
-        return dao.getCustomAttribute(searchable.key, CustomAttributeType.Icon.value)
-            .map {
-                CustomAttribute.fromDatabaseEntity(it) as? CustomIcon
+    private val allCustomIcons: Flow<Map<String, CustomIcon>> by lazy {
+        appDatabase.customAttrsDao()
+            .getAllCustomAttributesByType(CustomAttributeType.Icon.value)
+            .map { entities ->
+                if (entities.isEmpty()) {
+                    emptyMap()
+                } else {
+                    val map = HashMap<String, CustomIcon>(entities.size * 2)
+                    for (entity in entities) {
+                        val icon = CustomAttribute.fromDatabaseEntity(entity) as? CustomIcon
+                        if (icon != null) map[entity.key] = icon
+                    }
+                    map
+                }
             }
+            .shareIn(scope, SharingStarted.WhileSubscribed(5000), replay = 1)
+    }
+
+    override fun getCustomIcon(searchable: SavableSearchable): Flow<CustomIcon?> {
+        val key = searchable.key
+        return allCustomIcons.map { it[key] }.distinctUntilChanged()
     }
 
     override fun setCustomIcon(searchable: SavableSearchable, icon: CustomIcon?) {

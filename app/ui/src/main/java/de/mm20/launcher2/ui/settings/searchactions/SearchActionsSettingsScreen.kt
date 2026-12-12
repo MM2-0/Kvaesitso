@@ -2,7 +2,7 @@ package de.mm20.launcher2.ui.settings.searchactions
 
 import android.net.Uri
 import androidx.activity.compose.LocalActivity
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.core.animateDpAsState
@@ -78,7 +78,7 @@ fun SearchActionsSettingsScreen() {
 
     val colorScheme = MaterialTheme.colorScheme
 
-    val activity = LocalActivity.current as? AppCompatActivity
+    val activity = LocalActivity.current as? ComponentActivity
 
     val listState = rememberLazyDragAndDropListState(
         onDragStart = {

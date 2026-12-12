@@ -59,6 +59,7 @@ import de.mm20.launcher2.preferences.ClockWidgetStyle
 import de.mm20.launcher2.preferences.ui.ClockWidgetSettings
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.base.LocalTime
+import de.mm20.launcher2.ui.base.rememberSecondTime
 import de.mm20.launcher2.ui.component.Banner
 import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.component.preferences.Preference
@@ -96,12 +97,14 @@ fun ClockWidget(
     val darkColors =
         color == ClockWidgetColors.Auto && LocalPreferDarkContentOverWallpaper.current || color == ClockWidgetColors.Dark
 
-    val contentColor =
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val contentColor = remember(primaryColor, darkColors) {
         if (darkColors) {
-            MaterialTheme.colorScheme.primary.atTone(30)
+            primaryColor.atTone(30)
         } else {
-            MaterialTheme.colorScheme.primary.atTone(99)
+            primaryColor.atTone(99)
         }
+    }
 
     LaunchedEffect(time) {
         viewModel.updateTime(time)
@@ -111,137 +114,135 @@ fun ClockWidget(
         null
     )
 
-    AnimatedContent(editMode, label = "ClockWidget") {
-        if (it) {
-            var configure by remember { mutableStateOf(false) }
-            Column {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shadowElevation = 2.dp,
-                    tonalElevation = 2.dp,
+    if (editMode) {
+        var configure by remember { mutableStateOf(false) }
+        Column {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shadowElevation = 2.dp,
+                tonalElevation = 2.dp,
+            ) {
+                Row(
+                    modifier = Modifier.padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(modifier = Modifier.size(24.dp))
-                        Text(
-                            text = stringResource(id = R.string.preference_screen_clockwidget),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 8.dp),
-                            overflow = TextOverflow.Ellipsis,
-                            maxLines = 1
+                    Box(modifier = Modifier.size(24.dp))
+                    Text(
+                        text = stringResource(id = R.string.preference_screen_clockwidget),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 8.dp),
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1
+                    )
+                    IconButton(onClick = {
+                        configure = true
+                    }) {
+                        Icon(
+                            painterResource(R.drawable.tune_24px),
+                            contentDescription = stringResource(R.string.settings)
                         )
-                        IconButton(onClick = {
-                            configure = true
-                        }) {
-                            Icon(
-                                painterResource(R.drawable.tune_24px),
-                                contentDescription = stringResource(R.string.settings)
-                            )
+                    }
+                }
+            }
+            HorizontalDivider()
+            ConfigureClockWidgetSheet(expanded = configure, onDismiss = { configure = false })
+        }
+    } else {
+        Column(modifier = modifier) {
+            Box(
+                modifier = Modifier
+                    .then(if (fillScreenHeight) Modifier.weight(1f) else Modifier)
+                    .fillMaxWidth()
+                    .padding(horizontal = if (compact == true) 0.dp else 24.dp),
+                contentAlignment = when (alignment) {
+                    ClockWidgetAlignment.Center -> Alignment.Center
+                    ClockWidgetAlignment.Top -> Alignment.TopCenter
+                    else -> Alignment.BottomCenter
+                }
+            ) {
+                CompositionLocalProvider(
+                    LocalContentColor provides contentColor
+                ) {
+                    if (compact == false) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Box(
+                                modifier = Modifier.clickable(
+                                    enabled = clockStyle !is ClockWidgetStyle.Empty,
+                                    indication = null,
+                                    interactionSource = remember { MutableInteractionSource() }
+                                ) {
+                                    viewModel.launchClockApp(context)
+                                }
+                            ) {
+                                Clock(clockStyle, false, darkColors)
+                            }
+
+                            if (partProvider != null) {
+                                DynamicZone(
+                                    modifier = Modifier.padding(bottom = 8.dp),
+                                    compact = false,
+                                    provider = partProvider,
+                                )
+                            }
+                        }
+                    }
+                    if (compact == true) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(end = 8.dp, bottom = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            if (partProvider != null) {
+                                DynamicZone(
+                                    modifier = Modifier.weight(1f),
+                                    compact = true,
+                                    provider = partProvider,
+                                )
+                            }
+                            if (clockStyle !is ClockWidgetStyle.Empty) {
+                                Box(
+                                    modifier = Modifier
+                                        .padding(horizontal = 16.dp)
+                                        .height(56.dp)
+                                        .width(2.dp)
+                                        .background(
+                                            LocalContentColor.current
+                                        ),
+                                )
+                            }
+                            Box(
+                                modifier = Modifier.clickable(
+                                    enabled = clockStyle !is ClockWidgetStyle.Empty,
+                                    indication = null,
+                                    interactionSource = remember { MutableInteractionSource() }
+                                ) {
+                                    viewModel.launchClockApp(context)
+                                }
+                            ) {
+                                Clock(clockStyle, true, darkColors)
+                            }
                         }
                     }
                 }
-                HorizontalDivider()
-                ConfigureClockWidgetSheet(expanded = configure, onDismiss = { configure = false })
             }
-        } else {
-            Column(modifier = modifier) {
+            val dockProvider by viewModel.dockProvider.collectAsState()
+            if (dockProvider != null) {
                 Box(
                     modifier = Modifier
-                        .then(if (fillScreenHeight) Modifier.weight(1f) else Modifier)
                         .fillMaxWidth()
-                        .padding(horizontal = if (compact == true) 0.dp else 24.dp),
-                    contentAlignment = when (alignment) {
-                        ClockWidgetAlignment.Center -> Alignment.Center
-                        ClockWidgetAlignment.Top -> Alignment.TopCenter
-                        else -> Alignment.BottomCenter
-                    }
+                        .padding(bottom = 16.dp)
                 ) {
-                    CompositionLocalProvider(
-                        LocalContentColor provides contentColor
-                    ) {
-                        if (compact == false) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Box(
-                                    modifier = Modifier.clickable(
-                                        enabled = clockStyle !is ClockWidgetStyle.Empty,
-                                        indication = null,
-                                        interactionSource = remember { MutableInteractionSource() }
-                                    ) {
-                                        viewModel.launchClockApp(context)
-                                    }
-                                ) {
-                                    Clock(clockStyle, false, darkColors)
-                                }
-
-                                if (partProvider != null) {
-                                    DynamicZone(
-                                        modifier = Modifier.padding(bottom = 8.dp),
-                                        compact = false,
-                                        provider = partProvider,
-                                    )
-                                }
-                            }
-                        }
-                        if (compact == true) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(end = 8.dp, bottom = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                if (partProvider != null) {
-                                    DynamicZone(
-                                        modifier = Modifier.weight(1f),
-                                        compact = true,
-                                        provider = partProvider,
-                                    )
-                                }
-                                if (clockStyle !is ClockWidgetStyle.Empty) {
-                                    Box(
-                                        modifier = Modifier
-                                            .padding(horizontal = 16.dp)
-                                            .height(56.dp)
-                                            .width(2.dp)
-                                            .background(
-                                                LocalContentColor.current
-                                            ),
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier.clickable(
-                                        enabled = clockStyle !is ClockWidgetStyle.Empty,
-                                        indication = null,
-                                        interactionSource = remember { MutableInteractionSource() }
-                                    ) {
-                                        viewModel.launchClockApp(context)
-                                    }
-                                ) {
-                                    Clock(clockStyle, true, darkColors)
-                                }
-                            }
-                        }
-                    }
-                }
-                val dockProvider by viewModel.dockProvider.collectAsState()
-                if (dockProvider != null) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 16.dp)
-                    ) {
-                        dockProvider?.Component(false)
-                    }
+                    dockProvider?.Component(false)
                 }
             }
         }
@@ -257,13 +258,15 @@ fun Clock(
     compact: Boolean,
     darkColors: Boolean = false
 ) {
-    val time = LocalTime.current
     val timeFormat = LocalTimeFormat.current
     val context = LocalContext.current
     val clockSettings: ClockWidgetSettings = koinInject()
-    val showSeconds by clockSettings.showSeconds.collectAsState(initial = false)
-    val monospaced by clockSettings.monospaced.collectAsState(initial = false)
-    val useThemeColor by clockSettings.useThemeColor.collectAsState(initial = false)
+    val dataStore: de.mm20.launcher2.preferences.LauncherDataStore = koinInject()
+    val snap = remember(dataStore) { dataStore.currentValue }
+    val showSeconds by remember { clockSettings.showSeconds }.collectAsState(initial = snap?.clockWidgetShowSeconds ?: false)
+    val monospaced by remember { clockSettings.monospaced }.collectAsState(initial = snap?.clockWidgetMonospaced ?: false)
+    val useThemeColor by remember { clockSettings.useThemeColor }.collectAsState(initial = snap?.clockWidgetUseThemeColor ?: false)
+    val time = rememberSecondTime(enabled = showSeconds && (!compact || style is ClockWidgetStyle.Binary))
 
 
     val isTwentyFourHours = timeFormat.isTwentyFourHours(context)

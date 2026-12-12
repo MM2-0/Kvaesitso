@@ -19,9 +19,23 @@ import java.util.UUID
 
 class TypographyRepository(
     private val context: Context,
-    private val database: AppDatabase,
+    private val databaseLazy: Lazy<AppDatabase>,
 ) {
+    constructor(context: Context, database: AppDatabase) : this(context, lazyOf(database))
+
+    private val database: AppDatabase
+        get() = databaseLazy.value
+
     private val scope = CoroutineScope(Dispatchers.IO + Job())
+
+    fun getBuiltInOrNull(id: UUID?): Typography? = when (id) {
+        null, DefaultThemeId -> default
+        RoundedTypographyId -> defaultRound
+        SystemFontId -> systemFont
+        SerifId -> serif
+        MonospaceId -> monospace
+        else -> null
+    }
 
     fun getAll(): Flow<List<Typography>> {
         return database.themeDao().getAllTypographies().map {
@@ -72,8 +86,8 @@ class TypographyRepository(
         )
     }
 
-    private val default: Typography
-        get() = Typography(
+    private val default: Typography by lazy {
+        Typography(
             id = DefaultThemeId,
             builtIn = true,
             name = "Google Sans",
@@ -84,9 +98,10 @@ class TypographyRepository(
             styles = DefaultTextStyles,
             emphasizedStyles = DefaultEmphasizedTextStyles,
         )
+    }
 
-    private val defaultRound: Typography
-        get() = Typography(
+    private val defaultRound: Typography by lazy {
+        Typography(
             id = RoundedTypographyId,
             builtIn = true,
             name = "Google Sans (Rounded)",
@@ -97,10 +112,10 @@ class TypographyRepository(
             styles = DefaultTextStyles,
             emphasizedStyles = DefaultEmphasizedTextStyles,
         )
+    }
 
-
-    private val systemFont: Typography
-        get() = Typography(
+    private val systemFont: Typography by lazy {
+        Typography(
             id = SystemFontId,
             builtIn = true,
             name = context.getString(R.string.preference_value_system_default),
@@ -111,9 +126,10 @@ class TypographyRepository(
             styles = DefaultTextStyles,
             emphasizedStyles = DefaultEmphasizedTextStyles,
         )
+    }
 
-    private val serif: Typography
-        get() = Typography(
+    private val serif: Typography by lazy {
+        Typography(
             id = SerifId,
             builtIn = true,
             name = "Serif",
@@ -124,9 +140,10 @@ class TypographyRepository(
             styles = DefaultTextStyles,
             emphasizedStyles = DefaultEmphasizedTextStyles,
         )
+    }
 
-    private val monospace: Typography
-        get() = Typography(
+    private val monospace: Typography by lazy {
+        Typography(
             id = MonospaceId,
             builtIn = true,
             name = "Monospace",
@@ -137,5 +154,6 @@ class TypographyRepository(
             styles = DefaultTextStyles,
             emphasizedStyles = DefaultEmphasizedTextStyles,
         )
+    }
 
 }

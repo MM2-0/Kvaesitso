@@ -5,6 +5,8 @@ import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +35,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -55,6 +59,7 @@ fun SearchBar(
     value: String,
     onValueChange: (String) -> Unit,
     focusRequester: FocusRequester = remember { FocusRequester() },
+    focused: Boolean = true,
     onFocus: () -> Unit = {},
     onUnfocus: () -> Unit = {},
     reverse: Boolean = false,
@@ -133,9 +138,17 @@ fun SearchBar(
         else 1f
     }
 
+    if (style == SearchBarStyle.Hidden && level == SearchBarLevel.Resting && opacity <= 0f) return
+
     LauncherCard(
-        modifier = modifier
-            .alpha(opacity),
+        modifier = if (opacity < 1f) {
+            modifier.graphicsLayer {
+                alpha = opacity
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
+        } else {
+            modifier
+        },
         backgroundOpacity = backgroundOpacity,
         elevation = elevation
     ) {
@@ -158,40 +171,64 @@ fun SearchBar(
                     Box(
                         modifier = Modifier.weight(1f)
                     ) {
-                        if (value.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.search_bar_placeholder),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = contentColor
+                        if (!focused && value.isEmpty() && !readOnly) {
+                            // Lightweight clickable placeholder avoids mounting BasicTextField / TextInputService on Frame 1!
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = onFocus,
+                                    )
+                                    .semantics {
+                                        contentDescription = context.getString(R.string.search_bar_placeholder)
+                                    },
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.search_bar_placeholder),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = contentColor
+                                )
+                            }
+                        } else {
+                            if (value.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.search_bar_placeholder),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = contentColor
+                                )
+                            }
+                            BasicTextField(
+                                modifier = Modifier
+                                    .onFocusChanged {
+                                        if (it.hasFocus) onFocus()
+                                    }
+                                    .focusRequester(focusRequester)
+                                    .fillMaxWidth()
+                                    .semantics {
+                                        contentDescription = context.getString(R.string.search_bar_placeholder)
+                                    },
+                                textStyle = MaterialTheme.typography.titleMedium.copy(
+                                    color = contentColor
+                                ),
+                                singleLine = true,
+                                value = value,
+                                onValueChange = onValueChange,
+                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                keyboardOptions = KeyboardOptions(
+                                    imeAction = ImeAction.Go,
+                                    autoCorrectEnabled = false,
+                                    capitalization = KeyboardCapitalization.None,
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onGo = onKeyboardActionGo,
+                                ),
+                                readOnly = readOnly,
                             )
                         }
-                        BasicTextField(
-                            modifier = Modifier
-                                .onFocusChanged {
-                                    if (it.hasFocus) onFocus()
-                                }
-                                .focusRequester(focusRequester)
-                                .fillMaxWidth()
-                                .semantics {
-                                    contentDescription = context.getString(R.string.search_bar_placeholder)
-                                },
-                            textStyle = MaterialTheme.typography.titleMedium.copy(
-                                color = contentColor
-                            ),
-                            singleLine = true,
-                            value = value,
-                            onValueChange = onValueChange,
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            keyboardOptions = KeyboardOptions(
-                                imeAction = ImeAction.Go,
-                                autoCorrectEnabled = false,
-                                capitalization = KeyboardCapitalization.None,
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onGo = onKeyboardActionGo,
-                            ),
-                            readOnly = readOnly,
-                        )
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically

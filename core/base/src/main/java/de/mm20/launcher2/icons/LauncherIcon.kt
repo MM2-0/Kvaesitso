@@ -13,6 +13,7 @@ import android.graphics.Rect
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withScale
 import de.mm20.launcher2.ktx.drawWithColorFilter
+import de.mm20.launcher2.nativebridge.NativeAccel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -161,12 +162,53 @@ data class StaticLauncherIcon(
     ) {
         val width = canvas.width
         val height = canvas.height
+        val drawable = layer.icon
+        val oldBounds = Rect(drawable.bounds)
+
+        // Fast Zig native single-bitmap in-place path (eliminates 2 bitmaps, 1 draw, ColorMatrix, and 3 JVM arrays)
+        if (NativeAccel.isAvailable) {
+            val workBitmap = createBitmap(width, height)
+            try {
+                try {
+                    drawable.setBounds(0, 0, width, height)
+                    drawable.draw(Canvas(workBitmap))
+                } finally {
+                    drawable.bounds = oldBounds
+                }
+                val mapping = layer.toneMapping
+                if (NativeAccel.applyMonochromeToneMap(
+                        workBitmap,
+                        mapping.darkLuminance,
+                        mapping.brightLuminance,
+                        darkColor,
+                        brightColor,
+                    )
+                ) {
+                    val destination = Rect(0, 0, width, height)
+                    canvas.withScale(
+                        layer.scale,
+                        layer.scale,
+                        width / 2f,
+                        height / 2f,
+                    ) {
+                        drawBitmap(
+                            workBitmap,
+                            destination,
+                            destination,
+                            FILTER_BITMAP_PAINT,
+                        )
+                    }
+                    return
+                }
+            } finally {
+                workBitmap.recycle()
+            }
+        }
+
         val flatBitmap = createBitmap(width, height)
         val alphaBitmap = createBitmap(width, height, Bitmap.Config.ALPHA_8)
         val coverageBitmap = createBitmap(width, height)
         try {
-            val drawable = layer.icon
-            val oldBounds = Rect(drawable.bounds)
             try {
                 drawable.setBounds(0, 0, width, height)
                 Canvas(flatBitmap).apply {
@@ -265,9 +307,15 @@ data class StaticLauncherIcon(
     }
 
     private fun getTone(argb: Int, tone: Int): Int {
-        return TonalPalette
-            .fromInt(argb)
-            .tone(tone)
+        val key = (argb.toLong() shl 8) or (tone.toLong() and 0xFFL)
+        return toneCache.getOrPut(key) {
+            TonalPalette.fromInt(argb).tone(tone)
+        }
+    }
+
+    companion object {
+        private val FILTER_BITMAP_PAINT = Paint(Paint.FILTER_BITMAP_FLAG)
+        private val toneCache = java.util.concurrent.ConcurrentHashMap<Long, Int>(64)
     }
 }
 

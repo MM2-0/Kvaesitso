@@ -99,6 +99,13 @@ abstract class AppDatabase : RoomDatabase() {
                 ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "room")
                     //.fallbackToDestructiveMigration()
                     .addCallback(object : Callback() {
+                        override suspend fun onOpen(connection: SQLiteConnection) {
+                            super.onOpen(connection)
+                            connection.execSQL("PRAGMA synchronous = NORMAL")
+                            connection.execSQL("PRAGMA temp_store = MEMORY")
+                            connection.execSQL("PRAGMA mmap_size = 33554432")
+                        }
+
                         override suspend fun onCreate(connection: SQLiteConnection) {
                             super.onCreate(connection)
                             connection.execSQL(
@@ -188,6 +195,7 @@ abstract class AppDatabase : RoomDatabase() {
                         Migration_32_33(),
                         Migration_33_34(),
                     )
+                    .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                     .setDriver(AndroidSQLiteDriver())
                     .build()
             if (_instance == null) _instance = instance

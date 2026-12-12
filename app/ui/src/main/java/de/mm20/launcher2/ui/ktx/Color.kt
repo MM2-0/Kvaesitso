@@ -21,12 +21,18 @@ fun Color.Companion.hct(hue: Float, chroma: Float, tone: Float): Color {
     return Color(hct.toInt())
 }
 
+private val atToneCache = java.util.concurrent.ConcurrentHashMap<Long, Color>(64)
+
 fun Color.atTone(tone: Int): Color {
-    return Color(
-        Hct.fromInt(this.toArgb()).apply {
-            this.setTone(tone.toDouble())
-        }.toInt()
-    )
+    val argb = this.toArgb()
+    val key = (argb.toLong() shl 8) or (tone.toLong() and 0xFFL)
+    return atToneCache.getOrPut(key) {
+        Color(
+            Hct.fromInt(argb).apply {
+                this.setTone(tone.toDouble())
+            }.toInt()
+        )
+    }
 }
 
 val Color.hue: Float

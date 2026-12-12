@@ -85,6 +85,20 @@ class ClockWidgetSettings internal constructor(
         }
     }
 
+    fun currentClockStyleOrNull(): ClockWidgetStyle? {
+        val it = launcherDataStore.currentValue ?: return null
+        return when (it.clockWidgetStyle) {
+            ClockWidgetStyleEnum.Digital1 -> it.clockWidgetDigital1
+            ClockWidgetStyleEnum.Digital2 -> ClockWidgetStyle.Digital2
+            ClockWidgetStyleEnum.Orbit -> ClockWidgetStyle.Orbit
+            ClockWidgetStyleEnum.Analog -> it.clockWidgetAnalog
+            ClockWidgetStyleEnum.Binary -> ClockWidgetStyle.Binary
+            ClockWidgetStyleEnum.Segment -> ClockWidgetStyle.Segment
+            ClockWidgetStyleEnum.Empty -> ClockWidgetStyle.Empty
+            ClockWidgetStyleEnum.Custom -> it.clockWidgetCustom
+        }
+    }
+
     val clockStyle: Flow<ClockWidgetStyle>
         get() = launcherDataStore.data.map {
             when (it.clockWidgetStyle) {

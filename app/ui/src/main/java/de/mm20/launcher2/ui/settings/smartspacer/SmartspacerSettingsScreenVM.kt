@@ -2,7 +2,7 @@ package de.mm20.launcher2.ui.settings.smartspacer
 
 import android.content.Intent
 import android.os.Process
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -28,7 +28,7 @@ class SmartspacerSettingsScreenVM: ViewModel(), KoinComponent {
         .map { it != null }
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), 1)
 
-    fun downloadSmartspacerApp(activity: AppCompatActivity) {
+    fun downloadSmartspacerApp(activity: ComponentActivity) {
         activity.startActivity(
             Intent(Intent.ACTION_VIEW).apply {
                 data = "https://github.com/KieronQuinn/Smartspacer".toUri()
@@ -36,7 +36,7 @@ class SmartspacerSettingsScreenVM: ViewModel(), KoinComponent {
         )
     }
 
-    fun launchSmartspacerApp(activity: AppCompatActivity) {
+    fun launchSmartspacerApp(activity: ComponentActivity) {
         viewModelScope.launch {
             smartspacerApp.first()?.launch(activity, null)
         }

@@ -1,9 +1,11 @@
 package de.mm20.launcher2
 
 import android.app.Application
+import androidx.work.Configuration
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.SvgDecoder
+import com.balsikandar.crashreporter.CrashReporter as BalsikandarCrashReporter
 import de.mm20.launcher2.accounts.accountsModule
 import de.mm20.launcher2.applications.applicationsModule
 import de.mm20.launcher2.appshortcuts.appShortcutsModule
@@ -34,6 +36,7 @@ import de.mm20.launcher2.data.plugins.dataPluginsModule
 import de.mm20.launcher2.devicepose.devicePoseModule
 import de.mm20.launcher2.feed.feedModule
 import de.mm20.launcher2.plugins.servicesPluginsModule
+import de.mm20.launcher2.preferences.LauncherDataStore
 import de.mm20.launcher2.preferences.preferencesModule
 import de.mm20.launcher2.profiles.profilesModule
 import de.mm20.launcher2.searchactions.searchActionsModule
@@ -47,20 +50,32 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
+import org.koin.dsl.module
 import kotlin.coroutines.CoroutineContext
 
-class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
+class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory, Configuration.Provider {
 
     override val coroutineContext: CoroutineContext
         get() = Dispatchers.Main + SupervisorJob()
 
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().build()
+
     override fun onCreate() {
         super.onCreate()
+
+        // Start reading settings.json & cached resolved ColorScheme on IO immediately in parallel with Koin setup
+        de.mm20.launcher2.ui.theme.colorscheme.ColorSchemeDiskCache.preload(this)
+        val preloadedDataStore = LauncherDataStore(this).also { it.preload() }
+
+        BalsikandarCrashReporter.initialize(this)
 
         if (BuildConfig.BUILD_TYPE == "debug") initDebugMode()
 
         startKoin {
-            androidLogger(if (BuildConfig.DEBUG) Level.ERROR else Level.NONE)
+            if (BuildConfig.DEBUG) {
+                androidLogger(Level.ERROR)
+            }
             androidContext(this@LauncherApplication)
             modules(
                 listOf(
@@ -84,6 +99,7 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                     notificationsModule,
                     permissionsModule,
                     preferencesModule,
+                    module { single { preloadedDataStore } },
                     searchModule,
                     searchActionsModule,
                     themesModule,

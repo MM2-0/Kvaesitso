@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Process
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.core.net.toUri
 import java.text.Collator
 
@@ -12,7 +12,7 @@ class FeedService(
     private val context: Context,
 ) {
     fun createFeedInstance(
-        activity: AppCompatActivity,
+        activity: ComponentActivity,
         feedProvider: String,
     ): FeedConnection {
         val intent = Intent(

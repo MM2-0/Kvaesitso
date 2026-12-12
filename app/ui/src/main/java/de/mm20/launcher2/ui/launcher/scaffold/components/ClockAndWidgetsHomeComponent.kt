@@ -75,7 +75,11 @@ internal object ClockAndWidgetsHomeComponent : ScaffoldComponent() {
         val scope = rememberCoroutineScope()
 
         val clockWidgetSettings: ClockWidgetSettings = koinInject()
-        val fillHeight by clockWidgetSettings.fillHeight.collectAsState(null)
+        val dataStore: de.mm20.launcher2.preferences.LauncherDataStore = koinInject()
+        val initialFillHeight = remember(dataStore) {
+            dataStore.currentValue?.let { it.clockWidgetFillHeight || !it.homeScreenWidgets }
+        }
+        val fillHeight by clockWidgetSettings.fillHeight.collectAsState(initialFillHeight)
 
         if (fillHeight == null) return
 

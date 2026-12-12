@@ -116,6 +116,11 @@ internal class SearchComponent(
 
     override fun onPreActivate(state: LauncherScaffoldState) {
         super.onPreActivate(state)
+    }
+
+    override suspend fun onActivate(state: LauncherScaffoldState) {
+        super.onActivate(state)
+        // Focus search bar (open IME) after transition settles so IME animation doesn't contend with swipe GPU frames
         if (openKeyboard) {
             state.isSearchBarFocused = true
         }

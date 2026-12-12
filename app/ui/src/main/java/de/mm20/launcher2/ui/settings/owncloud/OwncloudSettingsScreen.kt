@@ -1,7 +1,7 @@
 package de.mm20.launcher2.ui.settings.owncloud
 
 import androidx.activity.compose.LocalActivity
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -132,7 +132,7 @@ fun OwncloudSettingsScreen() {
             }
         } else {
             item {
-                val activity = LocalActivity.current as AppCompatActivity
+                val activity = LocalActivity.current as ComponentActivity
                 PreferenceCategory {
                     Preference(
                         title = stringResource(R.string.preference_owncloud_signin),

@@ -10,13 +10,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import de.mm20.launcher2.ktx.tryStartActivity
-import de.mm20.launcher2.ui.base.LocalTime
+import de.mm20.launcher2.ui.base.LocalDate
 import de.mm20.launcher2.ui.locals.LocalCalendarSystems
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -29,8 +30,7 @@ class DatePartProvider : PartProvider {
 
     @Composable
     override fun Component(compactLayout: Boolean) {
-        val time = LocalTime.current
-        val date = Date(time)
+        val dayKey = LocalDate.current
         val verticalLayout = !compactLayout
         val context = LocalContext.current
 
@@ -38,6 +38,28 @@ class DatePartProvider : PartProvider {
 
         val primaryCal = calendars.first()
         val secondaryCal = calendars.getOrNull(1)
+        val locale = ULocale.getDefault()
+
+        val date = remember(dayKey) { Date(System.currentTimeMillis()) }
+        val formattedPrimary = remember(dayKey, primaryCal, locale, verticalLayout, secondaryCal) {
+            if (verticalLayout) {
+                DateFormat.getInstanceForSkeleton(primaryCal, "EEEE, MMMM d, yyyy", locale).format(date)
+            } else if (secondaryCal == null) {
+                val line1 = DateFormat.getInstanceForSkeleton(primaryCal, "EEEE", locale).format(date)
+                val line2 = DateFormat.getInstanceForSkeleton(primaryCal, "MMMM d", locale).format(date)
+                "$line1\n$line2"
+            } else {
+                DateFormat.getInstanceForSkeleton(primaryCal, "E MMMM d", locale).format(date)
+            }
+        }
+        val formattedSecondary = remember(dayKey, secondaryCal, locale, verticalLayout) {
+            if (secondaryCal == null) null
+            else if (verticalLayout) {
+                DateFormat.getInstanceForSkeleton(secondaryCal, "MMMM dd, yyyy", locale).format(date)
+            } else {
+                DateFormat.getInstanceForSkeleton(secondaryCal, "MMMM d", locale).format(date)
+            }
+        }
 
         TextButton(
             colors = ButtonDefaults.textButtonColors(
@@ -60,21 +82,13 @@ class DatePartProvider : PartProvider {
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = DateFormat.getInstanceForSkeleton(
-                            primaryCal,
-                            "EEEE, MMMM d, yyyy",
-                            ULocale.getDefault(),
-                        ).format(date),
+                        text = formattedPrimary,
                         style = MaterialTheme.typography.titleMedium
                     )
 
-                    if (secondaryCal != null) {
+                    if (formattedSecondary != null) {
                         Text(
-                            text = DateFormat.getInstanceForSkeleton(
-                                secondaryCal,
-                                "MMMM dd, yyyy",
-                                ULocale.getDefault(),
-                            ).format(date),
+                            text = formattedSecondary,
                             style = MaterialTheme.typography.labelMedium,
                             color = LocalContentColor.current.copy(
                                 LocalContentColor.current.alpha * 0.7f
@@ -83,48 +97,23 @@ class DatePartProvider : PartProvider {
                     }
                 }
             } else {
-                if (secondaryCal == null) {
-                    val line1 = DateFormat.getInstanceForSkeleton(
-                        primaryCal,
-                        "EEEE",
-                        ULocale.getDefault(),
-                    ).format(date)
-                    val line2 =
-                        DateFormat.getInstanceForSkeleton(
-                            primaryCal,
-                            "MMMM d",
-                            ULocale.getDefault(),
-                        ).format(date)
+                if (formattedSecondary == null) {
                     Text(
-                        text = "$line1\n$line2",
+                        text = formattedPrimary,
                         lineHeight = 1.2.em,
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Medium,
                         )
                     )
                 } else {
-                    val line2 =
-                        DateFormat.getInstanceForSkeleton(
-                            secondaryCal,
-                            "MMMM d",
-                            ULocale.getDefault(),
-                        ).format(date)
                     Column {
                         Text(
-                            text = DateFormat.getInstanceForSkeleton(
-                                primaryCal,
-                                "E MMMM d",
-                                ULocale.getDefault(),
-                            ).format(date),
+                            text = formattedPrimary,
                             lineHeight = 1.2.em,
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
-                            text = DateFormat.getInstanceForSkeleton(
-                                secondaryCal,
-                                "MMMM d",
-                                ULocale.getDefault(),
-                            ).format(date),
+                            text = formattedSecondary,
                             lineHeight = 1.2.em,
                             style = MaterialTheme.typography.labelLarge,
                             color = LocalContentColor.current.copy(

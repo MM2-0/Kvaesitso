@@ -345,10 +345,20 @@ fun Color?.get(corePalette: CorePalette): Int {
     }
 }
 
+private val hctCache = java.util.concurrent.ConcurrentHashMap<Int, Pair<Double, Double>>(16)
+private val intToneCache = java.util.concurrent.ConcurrentHashMap<Long, Int>(128)
+
 fun Int.atTone(tone: Int): Int {
-    return Hct.fromInt(this).apply {
-        setTone(tone.toDouble())
-    }.toInt()
+    val key = (this.toLong() shl 8) or (tone.toLong() and 0xFFL)
+    intToneCache[key]?.let { return it }
+    val hc = hctCache.getOrPut(this) {
+        val hct = Hct.fromInt(this)
+        hct.hue to hct.chroma
+    }
+    val solved = Hct.from(hc.first, hc.second, tone.toDouble()).toInt()
+    if (intToneCache.size > 512) intToneCache.clear()
+    intToneCache[key] = solved
+    return solved
 }
 
 fun CorePalette.merge(other: CorePalette): CorePalette {
