@@ -35,8 +35,7 @@ internal class SearchComponent(
 
     override val isAtBottom: MutableState<Boolean?> = mutableStateOf(true)
 
-    final override var reverseScrolling: Boolean by mutableStateOf(reverse)
-        private set
+    override val reverseScrolling = reverse
 
     // Null outside the app browser, where the usual floating search bar takes over.
     var browserScrollOffset by mutableStateOf<Int?>(null)
@@ -58,11 +57,9 @@ internal class SearchComponent(
         val browsePager = rememberPagerState(initialPage = 1) { 2 }
         val allAppsEnabled by searchVM.allAppsEnabled.collectAsState(false)
         val browsing = searchVM.isSearchEmpty.value && allAppsEnabled
-        val reverseSearch = reverse && !browsing
         val visibleList = if (browsing && browsePager.settledPage == 1) alphabeticalState else lazyListState
 
         SideEffect {
-            reverseScrolling = reverseSearch
             if (!browsing) browserScrollOffset = null
         }
 
@@ -79,11 +76,11 @@ internal class SearchComponent(
             lazyListState.requestScrollToItem(0, 0)
         }
 
-        SideEffect(visibleList, visibleList.canScrollForward, visibleList.canScrollBackward, reverseSearch) {
+        SideEffect(visibleList, visibleList.canScrollForward, visibleList.canScrollBackward, reverse) {
             isAtBottom.value =
-                !visibleList.canScrollForward && !reverseSearch || !visibleList.canScrollBackward && reverseSearch
+                !visibleList.canScrollForward && !reverse || !visibleList.canScrollBackward && reverse
             isAtTop.value =
-                !visibleList.canScrollForward && reverseSearch || !visibleList.canScrollBackward && !reverseSearch
+                !visibleList.canScrollForward && reverse || !visibleList.canScrollBackward && !reverse
         }
 
         SideEffect(searchVM.isSearchEmpty.value) {
@@ -91,7 +88,7 @@ internal class SearchComponent(
         }
 
 
-        val scrollConnection = remember(state, reverseSearch) {
+        val scrollConnection = remember(state, reverse) {
             object : NestedScrollConnection {
                 override fun onPostScroll(
                     consumed: Offset,
@@ -101,7 +98,7 @@ internal class SearchComponent(
                     if (consumed.y != 0f) {
                         searchVM.bestMatch.value = null
                         state.isSearchBarFocused = false
-                        state.onComponentScroll(if (reverseSearch) consumed.y else -consumed.y)
+                        state.onComponentScroll(if (reverse) consumed.y else -consumed.y)
                     }
                     return super.onPostScroll(consumed, available, source)
                 }
@@ -123,7 +120,7 @@ internal class SearchComponent(
                 alphabeticalState = alphabeticalState,
                 browsePager = browsePager,
                 onBrowserScroll = { browserScrollOffset = it },
-                reverse = reverseSearch,
+                reverse = reverse,
                 userScrollEnabled = !state.isDragged,
                 active = isActive,
                 onHideKeyboard = {

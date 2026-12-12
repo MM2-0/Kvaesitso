@@ -55,6 +55,7 @@ internal fun AppProfileControls(
         PrimaryScrollableTabRow(
             selectedTabIndex = profileIndex,
             containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             edgePadding = 16.dp,
             divider = {}
         ) {
@@ -246,6 +247,7 @@ internal fun BrowseTabs(
             selectedTabIndex = if (categorized) 0 else 1,
             modifier = Modifier.weight(1f),
             containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             edgePadding = 16.dp,
             divider = {},
         ) {
@@ -267,6 +269,7 @@ internal fun BrowseTabs(
                     Icon(
                         painterResource(R.drawable.settings_24px),
                         contentDescription = stringResource(R.string.apps_customize_categories),
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }

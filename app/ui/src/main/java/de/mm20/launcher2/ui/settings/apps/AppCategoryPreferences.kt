@@ -10,6 +10,7 @@ import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
+import de.mm20.launcher2.ui.locals.LocalGridSettings
 
 @Composable
 fun AppCategoryPreferences(
@@ -35,7 +36,9 @@ fun AppCategoryPreferences(
             onValueChanged = { value -> onChange { it.copy(iconSize = value) } },
         )
         SwitchPreference(
-            title = stringResource(R.string.app_category_show_labels), value = settings.showLabels,
+            title = stringResource(R.string.app_category_show_labels),
+            enabled = LocalGridSettings.current.showLabels,
+            value = LocalGridSettings.current.showLabels && settings.showLabels,
             onValueChanged = { value -> onChange { it.copy(showLabels = value) } },
         )
         ListPreference(

@@ -14,10 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -26,6 +23,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -117,10 +118,12 @@ private fun CategoryCard(
     settings: AppCategorySettings,
     onOpenCategory: (AppCategory) -> Unit,
 ) {
-    val preferredIconSize = when (settings.iconSize) {
-        CategoryDisplaySize.SMALL -> 32.dp
-        CategoryDisplaySize.MEDIUM -> 44.dp
-        CategoryDisplaySize.LARGE -> 56.dp
+    val grid = LocalGridSettings.current
+    val showLabels = grid.showLabels && settings.showLabels
+    val preferredIconSize = grid.iconSize.dp * when (settings.iconSize) {
+        CategoryDisplaySize.SMALL -> 0.75f
+        CategoryDisplaySize.MEDIUM -> 1f
+        CategoryDisplaySize.LARGE -> 1.25f
     }
     val cardPadding = when (settings.cardSize) {
         CategoryDisplaySize.SMALL -> 8.dp
@@ -143,7 +146,7 @@ private fun CategoryCard(
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                 val cellWidth = maxWidth / 2
                 val cellHeight = maxHeight / 2
-                val labelSpace = if (settings.showLabels) {
+                val labelSpace = if (showLabels) {
                     val style = MaterialTheme.typography.bodySmall
                     LocalDensity.current.categoryLabelHeight(style.fontSize, style.lineHeight)
                 } else {
@@ -154,10 +157,10 @@ private fun CategoryCard(
                     cellWidth - 8.dp,
                     cellHeight - 8.dp - labelSpace,
                 ).coerceAtLeast(16.dp)
-                val itemWidth = minOf(cellWidth, iconSize + if (settings.showLabels) 24.dp else 8.dp)
-                val gridSettings = LocalGridSettings.current.copy(
+                val itemWidth = minOf(cellWidth, iconSize + if (showLabels) 24.dp else 8.dp)
+                val gridSettings = grid.copy(
                     iconSize = iconSize.value.toInt(),
-                    showLabels = settings.showLabels,
+                    showLabels = showLabels,
                 )
                 CompositionLocalProvider(LocalGridSettings provides gridSettings) {
                     Column(Modifier.fillMaxSize()) {
@@ -171,7 +174,7 @@ private fun CategoryCard(
                                             GridItem(
                                                 modifier = Modifier.width(itemWidth),
                                                 item = app,
-                                                showLabels = settings.showLabels,
+                                                showLabels = showLabels,
                                                 labelMaxLines = 1,
                                                 viewModelScopeKey = "category-preview-${app.componentName.className}",
                                                 horizontalAlignment = Alignment.Start,
@@ -208,11 +211,9 @@ fun AppCategoryDetailsSheet(
 ) {
     DismissableBottomSheet(expanded = true, onDismissRequest = onDismiss) {
         val gridSettings = LocalGridSettings.current
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(gridSettings.columnCount.coerceIn(1, 6)),
-            modifier = Modifier.fillMaxSize().navigationBarsPadding(),
-        ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
+        var selected by remember(category, apps) { mutableIntStateOf(-1) }
+        LazyColumn(Modifier.fillMaxSize().navigationBarsPadding()) {
+            item {
                 CenterAlignedTopAppBar(
                     title = { Text(stringResource(category.titleResource())) },
                     actions = {
@@ -222,13 +223,14 @@ fun AppCategoryDetailsSheet(
                     },
                 )
             }
-            items(apps, key = { "${it.key}:${it.componentName}" }) { app ->
-                GridItem(
-                    item = app,
-                    showLabels = gridSettings.showLabels,
-                    viewModelScopeKey = "category-detail-${app.componentName.className}",
-                )
-            }
+            AppResults(
+                apps = apps,
+                selectedIndex = selected,
+                onSelect = { selected = it },
+                columns = gridSettings.columnCount.coerceAtLeast(1),
+                reverse = false,
+                showList = gridSettings.showList,
+            )
         }
     }
 }

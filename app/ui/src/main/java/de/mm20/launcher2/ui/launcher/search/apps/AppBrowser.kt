@@ -2,6 +2,7 @@ package de.mm20.launcher2.ui.launcher.search.apps
 
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +24,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
+import de.mm20.launcher2.ui.layout.BottomReversed
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -35,6 +37,7 @@ internal fun AppBrowser(
     alphabeticalState: LazyListState,
     padding: PaddingValues,
     userScrollEnabled: Boolean,
+    reverse: Boolean,
     onHeaderScroll: (Int) -> Unit,
     header: @Composable () -> Unit,
     categories: LazyListScope.() -> Unit,
@@ -65,10 +68,14 @@ internal fun AppBrowser(
                     .scrollable(
                         state = activeList,
                         orientation = Orientation.Vertical,
-                        reverseDirection = true,
+                        reverseDirection = !reverse,
                         enabled = userScrollEnabled,
                     )
-                    .padding(top = padding.calculateTopPadding()),
+                    .padding(
+                        if (reverse) PaddingValues(bottom = padding.calculateBottomPadding())
+                        else PaddingValues(top = padding.calculateTopPadding())
+                    ),
+                verticalArrangement = if (reverse) Arrangement.BottomReversed else Arrangement.Top,
             ) {
                 header()
             }
@@ -90,7 +97,9 @@ internal fun AppBrowser(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     state = if (page == 0) categoriesState else alphabeticalState,
-                    contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()),
+                    reverseLayout = reverse,
+                    contentPadding = if (reverse) PaddingValues(top = padding.calculateTopPadding())
+                        else PaddingValues(bottom = padding.calculateBottomPadding()),
                     userScrollEnabled = userScrollEnabled,
                 ) {
                     item(key = "browser-header") {
@@ -111,8 +120,10 @@ internal fun AppBrowser(
             val progress = abs(pager.currentPage - activePage + pager.currentPageOffsetFraction)
             val reveal = (hidden * progress.coerceIn(0f, 1f)).roundToInt()
             val remaining = hidden - reveal
-            pages.place(0, reveal)
-            if (remaining < height) headerPlaceable.place(0, -remaining)
+            pages.place(0, if (reverse) -reveal else reveal)
+            if (remaining < height) {
+                headerPlaceable.place(0, if (reverse) pages.height - height + remaining else -remaining)
+            }
             onHeaderScroll(remaining)
         }
     }

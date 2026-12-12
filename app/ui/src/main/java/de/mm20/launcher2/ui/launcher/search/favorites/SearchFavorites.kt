@@ -65,7 +65,7 @@ fun SearchFavorites(
                     tags = pinnedTags,
                     selectedTag = selectedTag,
                     editButton = editButton,
-                    reverse = false,
+                    reverse = reverse,
                     onSelectTag = onSelectTag,
                     scrollState = rememberScrollState(),
                     expanded = tagsExpanded,

@@ -200,7 +200,7 @@ fun GridItem(
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = labelMaxLines,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = if (compact) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onBackground,
             )
         }
     }

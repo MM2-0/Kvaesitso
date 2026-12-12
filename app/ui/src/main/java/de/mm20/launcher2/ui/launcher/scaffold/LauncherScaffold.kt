@@ -325,9 +325,10 @@ internal class LauncherScaffoldState(
     private var isOpeningSearch by mutableStateOf(false)
     val currentSearchBarOffset by derivedStateOf {
         fun offsetFor(component: ScaffoldComponent?, fallback: Float): Float {
-            if (isSearchBarHidden || config.searchBarPosition != SearchBarPosition.Top) return fallback
+            if (isSearchBarHidden || config.fixedSearchBar) return fallback
             val scroll = (component as? SearchComponent)?.browserScrollOffset ?: return fallback
-            return -scroll.toFloat().coerceAtMost(maxSearchBarOffset)
+            val offset = scroll.toFloat().coerceAtMost(maxSearchBarOffset)
+            return if (config.searchBarPosition == SearchBarPosition.Top) -offset else offset
         }
         val home = offsetFor(config.homeComponent, homePageSearchBarOffset)
         val base = when {
