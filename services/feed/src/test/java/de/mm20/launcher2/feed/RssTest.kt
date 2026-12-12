@@ -13,6 +13,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.IOException
 import java.time.Instant
+import java.util.concurrent.CopyOnWriteArrayList
 
 class RssTest {
     @get:Rule val folder = TemporaryFolder()
@@ -77,6 +78,28 @@ class RssTest {
             RssSource("https://c.org", RssFeed("C", listOf(older.copy(title = "C", published = 2)))),
         )
         assertEquals(listOf("C", "A"), sources.headlines().map { it.source })
+    }
+
+    @Test
+    fun manualRefreshTargetsOnlyTheSelectedFeedAndPreservesOtherTabs() = runBlocking {
+        val second = "https://example.org/atom"
+        val requests = CopyOnWriteArrayList<String>()
+        val saved = RssFeed("Saved", emptyList())
+        val updated = RssFeed("Updated", emptyList())
+        val current = listOf(RssSource(url, saved, failed = true), RssSource(second, saved, failed = true))
+        val repository = RssRepository(folder.newFolder()) {
+            requests.add(it)
+            if (it == url) throw IOException()
+            updated
+        }
+
+        val result = repository.refresh(current, second)
+        assertEquals(listOf(second), requests)
+        assertEquals(listOf(current.first(), RssSource(second, updated)), result)
+
+        requests.clear()
+        assertEquals(result, repository.refresh(result, null))
+        assertEquals(listOf(url, second).sorted(), requests.sorted())
     }
 
     @Test

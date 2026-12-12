@@ -8,6 +8,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -62,6 +63,16 @@ class RssRepository(
 
     suspend fun remove(url: String) = withContext(Dispatchers.IO) {
         cache(url).delete()
+    }
+
+    /** A null selection is the combined timeline. Keep other tabs and their errors intact. */
+    suspend fun refresh(current: List<RssSource>, selected: String?): List<RssSource> {
+        val urls = current.filter { selected == null || it.url == selected }.map { it.url }
+        val updated = sources(urls, force = true).last().associateBy { it.url }
+        return current.map { previous ->
+            val result = updated[previous.url] ?: return@map previous
+            result.copy(feed = result.feed ?: previous.feed)
+        }
     }
 
     /** Emit the saved articles immediately, then refresh stale sources independently. */

@@ -7,11 +7,13 @@
 3. Tap **Add feed** and paste a direct HTTPS link to an RSS or Atom feed.
    Use the gear to add more feeds or remove a subscription.
 
-Stories appear newest first. With multiple subscriptions, tap the page title to filter by source.
-Tap a story to open it in your preferred app. Swipe back or use Back to return home.
+**All feeds** shows stories from every subscription, newest first. Tap a tab or swipe
+between feeds. You can also scroll the tab row to find a source. Tap a story to open
+it in your preferred app. Swipe back past **All feeds** or use Back to return home.
 
 The page checks for updates when opened if its copy is at least 30 minutes old.
-Tap the refresh icon to check immediately. If a source is unavailable, saved stories remain
+Pull down at the top of the list or tap the refresh icon to update the current source.
+On **All feeds**, either action updates every source. If a source is unavailable, saved stories remain
 visible while they are in the cache. Feed URLs are included in launcher settings backups.
 
 ## External feed providers
