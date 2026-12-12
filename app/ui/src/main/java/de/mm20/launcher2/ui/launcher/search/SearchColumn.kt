@@ -204,7 +204,7 @@ fun SearchColumn(
     }
     val alphabeticalApps = remember(categoryApps, locale) { sortApps(categoryApps, locale) }
     val appsByCategory = remember(alphabeticalApps) {
-        alphabeticalApps.groupBy { AppCategory.classify(it.componentName.packageName, it.androidCategory) }
+        alphabeticalApps.groupBy { AppCategory.classify(it) }
     }
     val cards = remember(appsByCategory, orderedCategories, categoryLaunchCounts) {
         orderedCategories.mapNotNull { category ->

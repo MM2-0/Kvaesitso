@@ -1,13 +1,24 @@
 package de.mm20.launcher2.applications
 
 import android.content.pm.ApplicationInfo
+import de.mm20.launcher2.search.Application
 
 enum class AppCategory {
     SOCIAL, GAMES, ENTERTAINMENT, CREATIVITY, PRODUCTIVITY, FINANCE, SHOPPING,
     TRAVEL_MAPS, NEWS, UTILITIES, OTHER;
 
     companion object {
-        fun classify(packageName: String, androidCategory: Int?): AppCategory = when (androidCategory) {
+        fun classify(app: Application): AppCategory = classify(
+            app.componentName.packageName,
+            app.androidCategory,
+            (app as? LauncherApp)?.isSystemApp == true,
+        )
+
+        internal fun classify(
+            packageName: String,
+            androidCategory: Int?,
+            isSystemApp: Boolean = false,
+        ): AppCategory = when (androidCategory) {
             ApplicationInfo.CATEGORY_GAME -> AppCategory.GAMES
             ApplicationInfo.CATEGORY_AUDIO, ApplicationInfo.CATEGORY_VIDEO -> AppCategory.ENTERTAINMENT
             ApplicationInfo.CATEGORY_IMAGE -> AppCategory.CREATIVITY
@@ -16,7 +27,19 @@ enum class AppCategory {
             ApplicationInfo.CATEGORY_MAPS -> AppCategory.TRAVEL_MAPS
             ApplicationInfo.CATEGORY_PRODUCTIVITY -> AppCategory.PRODUCTIVITY
             ApplicationInfo.CATEGORY_ACCESSIBILITY -> AppCategory.UTILITIES
-            else -> fallbacks[packageName] ?: OTHER
+            else -> fallbacks[packageName] ?: if (isSystemApp) systemCategory(packageName) else OTHER
+        }
+
+        // OEMs use different prefixes for the same built-in tools. Match only the final segment.
+        private fun systemCategory(packageName: String): AppCategory {
+            return when (packageName.substringAfterLast('.').lowercase()) {
+                "calculator", "calculator2", "clock", "deskclock", "alarmclock", "compass",
+                "documentsui", "filemanager", "myfiles", "files", "phonemanager", "safecenter",
+                "settings", "irremote", "soundrecorder", "recorder" -> UTILITIES
+                "camera", "camera2", "gallery", "gallery3d", "photos" -> CREATIVITY
+                "notes", "note", "notepad", "calendar" -> PRODUCTIVITY
+                else -> OTHER
+            }
         }
 
         // Many apps leave their Android category undefined. Keep the fallback
@@ -38,14 +61,18 @@ enum class AppCategory {
             "com.android.messaging" to SOCIAL,
             "com.android.settings" to UTILITIES,
             "com.android.vending" to SHOPPING,
+            "com.aum.nammametro" to TRAVEL_MAPS,
             "com.bbc.news" to NEWS,
             "com.booking" to TRAVEL_MAPS,
+            "com.bt.bms" to ENTERTAINMENT,
             "com.canva.editor" to CREATIVITY,
             "com.cnn.mobile.android.phone" to NEWS,
             "com.coinbase.android" to FINANCE,
             "com.discord" to SOCIAL,
+            "com.disha.quickride" to TRAVEL_MAPS,
             "com.disney.disneyplus" to ENTERTAINMENT,
             "com.dropbox.android" to PRODUCTIVITY,
+            "com.duckduckgo.mobile.android" to UTILITIES,
             "com.duolingo" to PRODUCTIVITY,
             "com.ebay.mobile" to SHOPPING,
             "com.facebook.katana" to SOCIAL,
@@ -70,6 +97,7 @@ enum class AppCategory {
             "com.google.android.apps.translate" to UTILITIES,
             "com.google.android.apps.walletnfcrel" to FINANCE,
             "com.google.android.apps.youtube.music" to ENTERTAINMENT,
+            "com.google.android.calculator" to UTILITIES,
             "com.google.android.calendar" to PRODUCTIVITY,
             "com.google.android.contacts" to UTILITIES,
             "com.google.android.deskclock" to UTILITIES,
@@ -91,6 +119,7 @@ enum class AppCategory {
             "com.netflix.mediaclient" to ENTERTAINMENT,
             "com.notion.id" to PRODUCTIVITY,
             "com.paypal.android.p2pmobile" to FINANCE,
+            "com.pinterest" to SOCIAL,
             "com.reddit.frontpage" to SOCIAL,
             "com.roblox.client" to GAMES,
             "com.samsung.android.accessibility.talkback" to UTILITIES,
@@ -106,6 +135,8 @@ enum class AppCategory {
             "com.waze" to TRAVEL_MAPS,
             "com.whatsapp" to SOCIAL,
             "com.whatsapp.w4b" to SOCIAL,
+            "in.amazon.mShop.android.shopping" to SHOPPING,
+            "org.fdroid.fdroid" to UTILITIES,
             "org.telegram.messenger" to SOCIAL,
             "org.thoughtcrime.securesms" to SOCIAL,
         )

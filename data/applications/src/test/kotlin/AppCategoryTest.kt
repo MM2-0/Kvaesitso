@@ -18,6 +18,27 @@ class AppCategoryTest {
     }
 
     @Test
+    fun recognizesRegionalPackages() {
+        assertEquals(AppCategory.SHOPPING, AppCategory.classify("in.amazon.mShop.android.shopping", null))
+        assertEquals(AppCategory.TRAVEL_MAPS, AppCategory.classify("com.aum.nammametro", null))
+        assertEquals(AppCategory.TRAVEL_MAPS, AppCategory.classify("com.disha.quickride", null))
+    }
+
+    @Test
+    fun builtInToolsRequireAnExactSegmentAndSystemFlag() {
+        fun category(id: String, system: Boolean = true, metadata: Int? = null) =
+            AppCategory.classify(id, metadata, system)
+
+        assertEquals(AppCategory.UTILITIES, category("com.vendor.deskclock"))
+        assertEquals(AppCategory.CREATIVITY, category("com.vendor.camera"))
+        assertEquals(AppCategory.PRODUCTIVITY, category("com.vendor.notes"))
+        assertEquals(AppCategory.SOCIAL, category("com.vendor.notes", metadata = ApplicationInfo.CATEGORY_SOCIAL))
+        assertEquals(AppCategory.OTHER, category("com.example.camera", system = false))
+        assertEquals(AppCategory.OTHER, category("com.vendor.camerastore"))
+        assertEquals(AppCategory.OTHER, category("com.vendor.camera.plugin"))
+    }
+
+    @Test
     fun unrecognizedAppsRemainAccessible() {
         assertEquals(AppCategory.OTHER, AppCategory.classify("example.app", null))
         assertEquals(AppCategory.OTHER, AppCategory.classify("example.app", Int.MAX_VALUE))
