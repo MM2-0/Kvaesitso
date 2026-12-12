@@ -1,10 +1,20 @@
 # Feed
 
-The feed is a personalized content page that lives to the left of your home screen, which can be
-opened without leaving the launcher. Traditionally, launchers show the Google Discover feed here,
-but there are other alternatives.
+## Built-in RSS news
 
-## Feed providers
+1. Open **Settings → Gestures** and choose **Swipe left** or **Swipe right**.
+2. Select **RSS news**, then swipe in that direction from the home screen.
+3. Tap **Add feed** and paste a direct HTTPS link to an RSS or Atom feed.
+   Use the gear to add more feeds or remove a subscription.
+
+Stories appear newest first. With multiple subscriptions, tap the page title to filter by source.
+Tap a story to open it in your preferred app. Swipe back or use Back to return home.
+
+The page checks for updates when opened if its copy is at least 30 minutes old.
+Tap the refresh icon to check immediately. If a source is unavailable, saved stories remain
+visible while they are in the cache. Feed URLs are included in launcher settings backups.
+
+## External feed providers
 
 The feed content is provided by a third party app, which needs to be installed on the device.
 
@@ -28,11 +38,11 @@ The following feed providers have been tested and are known to be working:
 - **[Neo-Feed](https://github.com/NeoApplications/Neo-Feed)**: A simple RSS feed reader
 - **[Smartspacer](https://github.com/KieronQuinn/Smartspacer)**: A customizable widgets page
 
-## Enable the feed
+## Enable an external feed
 
 After you have installed at least one feed provider, you can enable it under Settings >
 Integrations > Feed. Then you can assign the feed action to the swipe right gesture under Settings >
 Gestures
 
 > [!NOTE]
-> The feed can only be assigned to the swipe right gesture
+> External providers use the **Feed** action, which is available for swipe right only.
