@@ -49,6 +49,8 @@ android {
 
 dependencies {
     implementation(libs.bundles.kotlin)
+    implementation(libs.jsoup)
+    testImplementation(libs.junit)
     implementation(libs.androidx.core)
     implementation(libs.androidx.appcompat)
     implementation(libs.bundles.androidx.lifecycle)
