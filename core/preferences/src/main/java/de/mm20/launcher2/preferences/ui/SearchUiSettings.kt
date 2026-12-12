@@ -7,6 +7,15 @@ import kotlinx.coroutines.flow.map
 class SearchUiSettings internal constructor(
     private val launcherDataStore: LauncherDataStore,
 ) {
+    val appCategories
+        get() = launcherDataStore.data.map { it.appCategorySettings.sanitized() }.distinctUntilChanged()
+
+    fun updateAppCategories(transform: (AppCategorySettings) -> AppCategorySettings) {
+        launcherDataStore.update { data ->
+            data.copy(appCategorySettings = transform(data.appCategorySettings).sanitized())
+        }
+    }
+
     val launchOnEnter
         get() = launcherDataStore.data.map { it.searchLaunchOnEnter }.distinctUntilChanged()
 

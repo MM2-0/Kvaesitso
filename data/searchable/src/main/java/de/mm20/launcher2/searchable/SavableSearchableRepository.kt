@@ -116,6 +116,8 @@ interface SavableSearchableRepository : Backupable {
 
     fun getWeights(keys: List<String>): Flow<Map<String, Double>>
 
+    fun getLaunchCounts(keys: List<String>): Flow<Map<String, Int>>
+
     /**
      * Remove this item from the Searchable database
      */
@@ -399,6 +401,15 @@ internal class SavableSearchableRepositoryImpl(
     override fun getWeights(keys: List<String>): Flow<Map<String, Double>> {
         if (keys.size > 999) return flowOf(emptyMap())
         return database.searchableDao().getWeights(keys)
+    }
+
+    override fun getLaunchCounts(keys: List<String>): Flow<Map<String, Int>> {
+        val dao = database.searchableDao()
+        if (keys.isEmpty()) return flowOf(emptyMap())
+        if (keys.size <= 999) return dao.getLaunchCounts(keys)
+        return combine(keys.chunked(999).map(dao::getLaunchCounts)) { counts ->
+            buildMap { counts.forEach { putAll(it) } }
+        }
     }
 
     private suspend fun fromDatabaseEntity(entity: SavedSearchableEntity): SavedSearchable {
