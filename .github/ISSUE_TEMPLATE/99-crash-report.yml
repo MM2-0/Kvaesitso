@@ -1,0 +1,92 @@
+name: "Crash Report"
+description: "Application crash reports. Use Settings > Debug > Crash reporter to create a new issue of this type."
+labels:
+  - crash report
+
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description / How to reproduce
+      description: |
+        Please describe what happened and how the crash can be reproduced.
+        Include the steps you performed before the crash.
+      placeholder: |
+        1. Open the app
+        2. Navigate to ...
+        3. The app crashes
+    validations:
+      required: true
+      min_length: 10
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does this happen?
+      options:
+        - Every time
+        - Sometimes
+        - Once / Not reproducible
+    validations:
+      required: true
+
+  - type: textarea
+    id: stacktrace
+    attributes:
+      label: Stacktrace
+      description: Automatically collected stacktrace. Please do not modify it.
+      render: text
+      placeholder: |
+        Stacktrace will be inserted automatically.
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        ## Device Info
+
+        The following information is automatically collected by the app.
+
+  - type: input
+    id: app_version
+    attributes:
+      label: App Version
+      placeholder: "e.g. 1.42.1"
+    validations:
+      required: true
+
+  - type: input
+    id: channel
+    attributes:
+      label: Distribution Channel
+      description: Which version of the app are you using?
+      placeholder: "GitHub, F-Droid, Nightly, Debug, or Custom"
+    validations:
+      required: true
+
+  - type: input
+    id: android_version
+    attributes:
+      label: Android Version
+      description: Android major version and build number.
+      placeholder: "e.g. Android 15 (AP3A.241005.015)"
+    validations:
+      required: true
+
+  - type: input
+    id: device_model
+    attributes:
+      label: Device Model
+      description: Manufacturer / brand and model.
+      placeholder: "e.g. Google Pixel 9 Pro"
+    validations:
+      required: false
+
+  - type: input
+    id: cpu_abi
+    attributes:
+      label: CPU ABI
+      placeholder: "e.g. arm64-v8a"
+    validations:
+      required: false
