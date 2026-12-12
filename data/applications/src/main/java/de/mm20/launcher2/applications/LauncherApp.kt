@@ -45,6 +45,9 @@ internal data class LauncherApp(
     override val componentName: ComponentName
         get() = launcherActivityInfo.componentName
 
+    override val androidCategory: Int
+        get() = launcherActivityInfo.applicationInfo.category
+
     /**
      * If this activity is an alias, returns the target activity
      */

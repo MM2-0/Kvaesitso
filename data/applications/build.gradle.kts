@@ -57,4 +57,5 @@ dependencies {
     implementation(project(":core:compat"))
     implementation(project(":core:profiles"))
 
+    testImplementation(libs.junit)
 }
