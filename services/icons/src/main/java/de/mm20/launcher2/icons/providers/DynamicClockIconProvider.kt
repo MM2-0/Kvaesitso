@@ -45,33 +45,20 @@ class DynamicClockIconProvider(val context: Context, private val themed: Boolean
         val defaultSecond =
             appInfo.metaData.getInt("com.android.launcher3.DEFAULT_SECOND")
 
-        // Workaround for Google Clock themed icon because it is weird and I don't understand
-        // how to get the correct layers from the drawable without hardcoding them here.
-        val clockConfig = if (themed && searchable.componentName.packageName == "com.google.android.deskclock") {
-            ClockIconConfig(
-                hourLayer = 0,
-                minuteLayer = 2,
-                secondLayer = -1,
-                defaultHour = defaultHour,
-                defaultMinute = defaultMinute,
-                defaultSecond = defaultSecond
-            )
-        } else {
-            val hourLayer =
-                appInfo.metaData.getInt("com.android.launcher3.HOUR_LAYER_INDEX", -1)
-            val minuteLayer =
-                appInfo.metaData.getInt("com.android.launcher3.MINUTE_LAYER_INDEX", -1)
-            val secondLayer =
-                appInfo.metaData.getInt("com.android.launcher3.SECOND_LAYER_INDEX", -1)
-            ClockIconConfig(
-                hourLayer = hourLayer,
-                minuteLayer = minuteLayer,
-                secondLayer = secondLayer,
-                defaultHour = defaultHour,
-                defaultMinute = defaultMinute,
-                defaultSecond = defaultSecond
-            )
-        }
+        val hourLayer =
+            appInfo.metaData.getInt("com.android.launcher3.HOUR_LAYER_INDEX", -1)
+        val minuteLayer =
+            appInfo.metaData.getInt("com.android.launcher3.MINUTE_LAYER_INDEX", -1)
+        val secondLayer =
+            appInfo.metaData.getInt("com.android.launcher3.SECOND_LAYER_INDEX", -1)
+        val clockConfig = ClockIconConfig(
+            hourLayer = hourLayer,
+            minuteLayer = minuteLayer,
+            secondLayer = secondLayer,
+            defaultHour = defaultHour,
+            defaultMinute = defaultMinute,
+            defaultSecond = defaultSecond
+        )
 
         return@withContext icon.toLauncherIcon(
             themed = themed,
