@@ -7,16 +7,16 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import de.mm20.launcher2.crashreporter.CrashReport
 import de.mm20.launcher2.crashreporter.CrashReporter
+import de.mm20.launcher2.crashreporter.DeviceInfo
 import kotlinx.coroutines.flow.flow
 import java.io.File
-import java.net.URLEncoder
 
 class CrashReportScreenVM : ViewModel() {
     fun getCrashReport(fileName: String) = flow<CrashReport?> {
         emit(CrashReporter.getCrashReport(fileName))
     }
 
-    fun getDeviceInformation(context: Context): String {
+    fun getDeviceInformation(context: Context): DeviceInfo {
         return CrashReporter.getDeviceInformation(context)
     }
 
@@ -26,24 +26,45 @@ class CrashReportScreenVM : ViewModel() {
                 .joinToString("\n") + "\n[${it.size - 15} lines truncated]"
             else it.joinToString("\n")
         } ?: ""
-        val body =
-            "## Description\n\n" +
-                    "*Please provide as many information about the crash as possible (What did you do before the crash happened? Steps to reproduce?)*\n\n" +
-                    "## Stack trace\n\n" +
-                    "```\n" +
-                    "${stacktrace}\n" +
-                    "```\n\n" +
-                    "## Device info\n" +
-                    "${getDeviceInformation(context).replace("\n", "<br>")}\n"
-        val url = "https://github.com/MM2-0/Kvaesitso/issues/new?labels=crash+report&body=${
-            URLEncoder.encode(
-                body,
-                "utf8"
+
+        val title = formatTitle(crashReport.stacktrace ?: "")
+
+        val deviceInfo = getDeviceInformation(context)
+        val url = Uri.Builder()
+            .scheme("https")
+            .authority("github.com")
+            .path("MM2-0/Kvaesitso/issues/new")
+            .appendQueryParameter("template", "99-crash-report.yml")
+            .appendQueryParameter("title", title)
+            .appendQueryParameter("stacktrace", stacktrace)
+            .appendQueryParameter("app_version", deviceInfo.appVersion)
+            .appendQueryParameter("channel", deviceInfo.appChannel.value)
+            .appendQueryParameter(
+                "android_version",
+                "Android ${deviceInfo.androidVersion} (${deviceInfo.buildNumber}, ${deviceInfo.buildTags})"
             )
-        }"
+            .appendQueryParameter(
+                "device_model",
+                "${deviceInfo.manufacturer} ${deviceInfo.model} (${deviceInfo.product})"
+            )
+            .appendQueryParameter("cpu_abi", deviceInfo.abis.joinToString())
+            .build()
+            .toString()
+
         context.startActivity(Intent(Intent.ACTION_VIEW).apply {
             data = Uri.parse(url)
         })
+    }
+
+    private fun formatTitle(stacktrace: String?): String {
+        val firstLine = stacktrace?.lineSequence()?.firstOrNull()?.trim().orEmpty()
+        return firstLine
+            .replace(Regex(""""(?:\\.|[^"\\])*""""), "\"...\"")
+            .replace(Regex("""(?<!\w)'(?:\\.|[^'\\])*'(?!\w)"""), "'...'")
+            .replace(Regex("""\b[a-zA-Z][a-zA-Z0-9+.-]*://[^\s"'<>]+"""), "...")
+            .replace(Regex("""\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"""), "...")
+            .replace(Regex("""\b0x[0-9a-fA-F]+\b|\b\d+\b"""), "...")
+            .replace(Regex("""(?:[A-Za-z_$][\w$]*\.)+([A-Z_$][\w$]*)"""), "$1")
     }
 
     fun shareCrashReport(context: Context, crashReport: CrashReport) {
@@ -55,7 +76,10 @@ class CrashReportScreenVM : ViewModel() {
         )
         val intent = Intent(Intent.ACTION_SEND)
         intent.type = "*/*"
-        intent.putExtra(Intent.EXTRA_TEXT, CrashReporter.getDeviceInformation(context))
+        intent.putExtra(
+            Intent.EXTRA_TEXT,
+            CrashReporter.getDeviceInformation(context).toFormattedString()
+        )
         intent.putExtra(Intent.EXTRA_STREAM, uri)
         context.startActivity(Intent.createChooser(intent, "Share via"))
     }

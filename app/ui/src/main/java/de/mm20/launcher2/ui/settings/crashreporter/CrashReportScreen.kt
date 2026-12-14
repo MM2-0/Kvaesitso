@@ -84,7 +84,7 @@ fun CrashReportScreen(fileName: String) {
                     .padding(12.dp),
             ) {
                 Text(text = "Device Information", style = MaterialTheme.typography.titleMedium)
-                val deviceInformation = remember { viewModel.getDeviceInformation(context) }
+                val deviceInformation = remember { viewModel.getDeviceInformation(context).toFormattedString() }
                 Text(
                     text = deviceInformation,
                     style = MaterialTheme.typography.bodySmall,
