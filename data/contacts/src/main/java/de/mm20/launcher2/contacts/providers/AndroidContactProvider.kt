@@ -80,6 +80,8 @@ internal class AndroidContactProvider(
         var firstName: String? = null
         var lastName: String? = null
         var displayName: String? = null
+        var nickname: String? = null
+        var company: String? = null
         val phoneNumbers = mutableListOf<PhoneNumber>()
         val emailAddresses = mutableListOf<EmailAddress>()
         val postalAddresses = mutableListOf<PostalAddress>()
@@ -100,6 +102,10 @@ internal class AndroidContactProvider(
             dataCursor.getColumnIndex(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME)
         val familyNameColumn =
             dataCursor.getColumnIndex(ContactsContract.CommonDataKinds.StructuredName.FAMILY_NAME)
+        val nicknameColumn =
+            dataCursor.getColumnIndex(ContactsContract.CommonDataKinds.Nickname.NAME)
+        val companyColumn =
+            dataCursor.getColumnIndex(ContactsContract.CommonDataKinds.Organization.COMPANY)
         val accountTypeColumn =
             dataCursor.getColumnIndex(ContactsContract.Data.ACCOUNT_TYPE_AND_DATA_SET)
 
@@ -151,6 +157,14 @@ internal class AndroidContactProvider(
                     displayName = dataCursor.getStringOrNull(displayNameColumn)
                 }
 
+                ContactsContract.CommonDataKinds.Nickname.CONTENT_ITEM_TYPE -> {
+                    nickname = dataCursor.getStringOrNull(nicknameColumn)
+                }
+
+                ContactsContract.CommonDataKinds.Organization.CONTENT_ITEM_TYPE -> {
+                    company = dataCursor.getStringOrNull(companyColumn)
+                }
+
                 else -> {
                     customActions += CustomContactAction(
                         label = dataCursor.getStringOrNull(data3Column) ?: continue,
@@ -169,10 +183,13 @@ internal class AndroidContactProvider(
 
         return AndroidContact(
             id = id,
-            name = displayName
-                ?: listOfNotNull(firstName, lastName).joinToString(" ")
-                    .takeIf { it.isNotBlank() }
-                ?: return null,
+            name = formatDisplayName(
+                displayName = displayName,
+                firstName = firstName,
+                lastName = lastName,
+                nickname = nickname,
+                company = company
+            ) ?: return null,
             phoneNumbers = phoneNumbers.sortedByDescending {
                 it.number.count { !PhoneNumberUtils.isReallyDialable(it) }
             }.map {
@@ -192,6 +209,22 @@ internal class AndroidContactProvider(
             customActions = customActions.distinct(),
             lookupKey = lookupKey
         )
+    }
+
+    private fun formatDisplayName(
+        displayName: String?,
+        firstName: String?,
+        lastName: String?,
+        nickname: String?,
+        company: String?,
+    ): String? {
+        if (!displayName.isNullOrBlank()) return displayName
+        if (!firstName.isNullOrBlank() && !lastName.isNullOrBlank()) return "$firstName $lastName"
+        if (!firstName.isNullOrBlank()) return firstName
+        if (!lastName.isNullOrBlank()) return lastName
+        if (!nickname.isNullOrBlank()) return nickname
+        if (!company.isNullOrBlank()) return company
+        return null
     }
 
     /**
