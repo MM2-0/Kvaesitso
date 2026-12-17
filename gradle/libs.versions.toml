@@ -19,14 +19,14 @@ kotlinx-serialization = "1.13.0"
 
 jetbrains-markdown = "0.7.18"
 
-androidx-compose = "1.14.0-alpha02"
-androidx-compose-material3 = "1.6.0-alpha02"
+androidx-compose = "1.14.0-alpha03"
+androidx-compose-material3 = "1.6.0-alpha03"
 androidx-compose-material3adaptive = "1.3.0"
 androidx-lifecycle = "2.11.1"
-androidx-core = "1.19.1"
+androidx-core = "1.20.0"
 androidx-appcompat = "1.8.0"
 androidx-activity = "1.13.0"
-androidx-navigation3 = "1.3.0-alpha06"
+androidx-navigation3 = "1.3.0-alpha07"
 androidx-work = "2.12.0"
 androidx-browser = "1.10.0"
 androidx-palette = "1.1.0"
@@ -123,7 +123,7 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 
 osmopeninghours = { group = "de.westnordost", name = "osm-opening-hours", version.ref = "osmOpeningHours" }
 
-smartspacer = { group = "com.kieronquinn.smartspacer", name = "sdk-client", version = "1.2" }
+smartspacer = { group = "com.kieronquinn.smartspacer", name = "sdk-client", version = "1.3" }
 
 [bundles]
 kotlin = ["kotlin-stdlib", "kotlinx-coroutines-core", "kotlinx-coroutines-android", "kotlinx-collections-immutable", "kotlinx-serialization-json"]
