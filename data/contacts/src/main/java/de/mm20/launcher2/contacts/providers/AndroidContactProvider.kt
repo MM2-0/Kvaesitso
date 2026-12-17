@@ -2,6 +2,7 @@ package de.mm20.launcher2.contacts.providers
 
 import android.content.ContentUris
 import android.content.Context
+import android.content.Intent
 import android.database.Cursor
 import android.os.Build
 import android.provider.ContactsContract
@@ -166,14 +167,20 @@ internal class AndroidContactProvider(
                 }
 
                 else -> {
+                    val uri = ContentUris.withAppendedId(
+                        ContactsContract.Data.CONTENT_URI,
+                        dataCursor.getLongOrNull(idColumn) ?: continue
+                    )
+                    val mimeType = dataCursor.getStringOrNull(mimeTypeColumn) ?: continue
+
+                    val activity = context.packageManager.resolveActivity(
+                        Intent(Intent.ACTION_VIEW).setDataAndType(uri, mimeType), 0
+                    ) ?: continue
                     customActions += CustomContactAction(
                         label = dataCursor.getStringOrNull(data3Column) ?: continue,
-                        packageName = dataCursor.getStringOrNull(accountTypeColumn) ?: continue,
-                        mimeType = dataCursor.getStringOrNull(mimeTypeColumn) ?: continue,
-                        uri = ContentUris.withAppendedId(
-                            ContactsContract.Data.CONTENT_URI,
-                            dataCursor.getLongOrNull(idColumn) ?: continue
-                        ),
+                        packageName = activity.activityInfo.packageName ?: continue,
+                        mimeType = mimeType,
+                        uri = uri,
                     )
                 }
             }
