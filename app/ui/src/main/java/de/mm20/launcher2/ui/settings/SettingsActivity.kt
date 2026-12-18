@@ -2,20 +2,11 @@ package de.mm20.launcher2.ui.settings
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.material3.HorizontalSharedAxisNavigationTransitions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -23,11 +14,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.core.app.GrammaticalInflectionManagerCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -369,7 +358,8 @@ class SettingsActivity : BaseActivity() {
                         val view = LocalView.current
                         LaunchedEffect(isDarkTheme) {
                             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                                val insetsController = WindowInsetsControllerCompat(activity!!.window, view)
+                                val insetsController =
+                                    WindowInsetsControllerCompat(activity!!.window, view)
                                 insetsController.isAppearanceLightStatusBars = !isDarkTheme
                                 insetsController.isAppearanceLightNavigationBars = !isDarkTheme
                             }
@@ -380,27 +370,24 @@ class SettingsActivity : BaseActivity() {
                                 .fillMaxSize()
                                 .background(MaterialTheme.colorScheme.surfaceContainer)
                         ) {
+                            val density = LocalDensity.current
+                            val scrim = HorizontalSharedAxisNavigationTransitions.scrimColor
                             NavDisplay(
                                 backStack = backStack,
                                 onBack = { backStack.removeLastOrNull() },
                                 entryProvider = entryProvider,
                                 transitionSpec = {
-                                    (slideInHorizontally { it / 2 } + scaleIn(initialScale = 0.9f) + fadeIn())
-                                        .togetherWith(
-                                            slideOutHorizontally { -it / 4 }
-                                        )
+                                    HorizontalSharedAxisNavigationTransitions.forwardTransform()
                                 },
                                 popTransitionSpec = {
-                                    (slideInHorizontally { -it / 4 })
-                                        .togetherWith(
-                                            slideOutHorizontally { it / 2 } + scaleOut(targetScale = 0.9f) + fadeOut()
-                                        )
+                                    HorizontalSharedAxisNavigationTransitions.backwardTransform()
                                 },
-                                predictivePopTransitionSpec = {
-                                    (slideInHorizontally { -it / 4 })
-                                        .togetherWith(
-                                            slideOutHorizontally { it / 2 } + scaleOut(targetScale = 0.9f) + fadeOut()
-                                        )
+                                predictivePopTransformSpec = {
+                                    HorizontalSharedAxisNavigationTransitions.predictiveBackTransform(
+                                        it,
+                                        density,
+                                        scrim
+                                    )
                                 },
                             )
                         }
@@ -422,7 +409,7 @@ class SettingsActivity : BaseActivity() {
         } else {
             intent.getStringExtra(EXTRA_ROUTE) ?: return null
         }
-        return when(routeName) {
+        return when (routeName) {
             ROUTE_WEATHER_INTEGRATION -> WeatherIntegrationSettingsRoute
             ROUTE_MEDIA_INTEGRATION -> MediaIntegrationSettingsRoute
             ROUTE_SEARCH_ACTIONS -> SearchActionsSettingsRoute
@@ -430,6 +417,7 @@ class SettingsActivity : BaseActivity() {
             ROUTE_CRASH_REPORT if (intent.hasExtra(EXTRA_CRASH_REPORT_PATH)) -> {
                 CrashReportRoute(intent.getStringExtra(EXTRA_CRASH_REPORT_PATH)!!)
             }
+
             else -> null
         }
     }
