@@ -17,6 +17,10 @@ export const UserGuideSidebar: DefaultTheme.SidebarItem[] = [
         link: '/docs/user-guide/concepts/favorites',
       },
       {
+        text: 'App categories',
+        link: '/docs/user-guide/concepts/app-categories',
+      },
+      {
         text: 'Tags',
         link: '/docs/user-guide/concepts/tags',
       },

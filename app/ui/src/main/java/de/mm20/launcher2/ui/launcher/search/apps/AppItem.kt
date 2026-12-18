@@ -164,6 +164,9 @@ fun AppItem(
                             icon = { icon },
                         )
                     }
+                    if (!app.isPrivate) {
+                        ChangeCategoryAction(app, onBack)
+                    }
                     val notifications by viewModel.notifications.collectAsState(emptyList())
 
                     AnimatedVisibility(notifications.isNotEmpty()) {

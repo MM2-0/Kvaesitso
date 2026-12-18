@@ -1,0 +1,21 @@
+<resources>
+    <string name="preference_open_apps_alphabetically">Open A–Z by default</string>
+    <string name="preference_default_app_view_summary">Apps open in %1$s</string>
+    <string name="apps_customize_categories">Customize categories</string>
+    <string name="app_category_preferences_title">Categories</string>
+    <string name="app_category_columns">Columns</string>
+    <string name="app_category_card_size">Card size</string>
+    <string name="app_category_icon_size">Preview icon size</string>
+    <string name="apps_category_show_all">Show all apps in this category</string>
+    <string name="app_category_show_labels">Show app labels</string>
+    <string name="app_category_preview_sort">Preview order</string>
+    <string name="app_category_sort_alphabetical">A–Z</string>
+    <string name="app_category_sort_most_used">Most used</string>
+    <string name="app_category_size_small">Small</string>
+    <string name="app_category_size_medium">Standard</string>
+    <string name="app_category_size_large">Large</string>
+    <string name="app_category_reorder">Reorder categories</string>
+    <string name="app_category_reorder_summary">Arrange category cards</string>
+    <string name="app_category_reset_order">Reset order</string>
+    <string name="app_category_reset_order_summary">Restore the default category order</string>
+</resources>

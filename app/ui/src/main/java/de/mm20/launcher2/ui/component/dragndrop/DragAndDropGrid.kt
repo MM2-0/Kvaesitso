@@ -33,6 +33,7 @@ fun rememberLazyDragAndDropGridState(
     onDrag: (item: LazyGridItemInfo, offset: Offset, position: Offset) -> Unit = {_, _, _ ->},
     onDragEnd: (item: LazyGridItemInfo) -> Unit = {},
     onDragCancel: (item: LazyGridItemInfo) -> Unit = {},
+    moveDelayMillis: Long = 300,
     onItemMove: (from: LazyGridItemInfo, to: LazyGridItemInfo) -> Unit
 ): LazyDragAndDropGridState {
     return remember {
@@ -42,7 +43,8 @@ fun rememberLazyDragAndDropGridState(
             onDrag,
             onDragEnd,
             onDragCancel,
-            onItemMove
+            onItemMove,
+            moveDelayMillis
         )
     }
 }
@@ -53,7 +55,8 @@ data class LazyDragAndDropGridState(
     val onDrag: (item: LazyGridItemInfo, offset: Offset, position: Offset) -> Unit = {_, _, _ ->},
     val onDragEnd: (item: LazyGridItemInfo) -> Unit = {},
     val onDragCancel: (item: LazyGridItemInfo) -> Unit = {},
-    val onItemMove: (from: LazyGridItemInfo, to: LazyGridItemInfo) -> Unit
+    val onItemMove: (from: LazyGridItemInfo, to: LazyGridItemInfo) -> Unit,
+    private val moveDelayMillis: Long = 300,
 ) {
     var draggedItem by mutableStateOf<LazyGridItemInfo?>(null)
     var draggedItemAbsolutePosition by mutableStateOf<Offset?>(null)
@@ -81,8 +84,7 @@ data class LazyDragAndDropGridState(
 
     /**
      * Move the currently dragged item to the specified drop target if the dragged item is held
-     * for at least 300ms over the drop target. The move operation is canceled if the dragged item
-     * is released or moved out of the dropTarget area during the 300ms time frame.
+     * over the drop target for the configured delay. Releasing the item cancels any pending move.
      */
     suspend fun attemptMove(dropTarget: LazyGridItemInfo) {
         if (currentDropPosition != dropTarget.index) {
@@ -90,7 +92,7 @@ data class LazyDragAndDropGridState(
                 dropJob?.cancelAndJoin()
                 dropJob = launch {
                     currentDropPosition = dropTarget.index
-                    delay(300)
+                    delay(moveDelayMillis)
                     // Get a fresh copy of layout info because index in saved layout info might be outdated
                     val dragged =
                         gridState.layoutInfo.visibleItemsInfo.find { it.key == draggedItem?.key }
@@ -113,6 +115,7 @@ data class LazyDragAndDropGridState(
     }
 
     private suspend fun afterDragEnded() {
+        dropJob?.cancelAndJoin()
         endScrolling()
         val key = draggedItem?.key
         val startOffset = draggedItemOffset
@@ -244,7 +247,7 @@ fun Modifier.dragAndDrop(
                 val draggedItem = state.draggedItem
                 if (absPosition != null && draggedItem != null) {
                     state.draggedItemAbsolutePosition = absPosition + dragAmount
-                    val draggedCenter = Rect(absPosition, draggedItem.size.toSize()).center
+                    val draggedCenter = Rect(absPosition + dragAmount, draggedItem.size.toSize()).center
                     val dragOver = state.gridState.layoutInfo.visibleItemsInfo.find {
                         Rect(
                             it.offset.toOffset(),

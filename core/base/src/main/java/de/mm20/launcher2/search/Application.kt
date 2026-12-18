@@ -19,6 +19,10 @@ interface Application: SavableSearchable {
     val componentName: ComponentName
     val isSuspended: Boolean
 
+    /** Android's coarse application category, when the platform provides one. */
+    val androidCategory: Int?
+        get() = null
+
     /**
      * If true, the app's identity should not be revealed to the user.
      */

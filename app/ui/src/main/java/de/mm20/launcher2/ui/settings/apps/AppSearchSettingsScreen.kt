@@ -3,11 +3,17 @@ package de.mm20.launcher2.ui.settings.apps
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.applications.AppCategory
+import de.mm20.launcher2.ui.launcher.search.apps.AppCategoryReorderDialog
+import de.mm20.launcher2.ui.launcher.search.apps.orderedAppCategories
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
 import de.mm20.launcher2.ui.component.preferences.SwitchPreference
@@ -25,6 +31,8 @@ fun AppSearchSettingsScreen() {
     val showAppDetails by viewModel.showAppDetails.collectAsStateWithLifecycle()
     val showList by viewModel.showList.collectAsStateWithLifecycle()
     val showListIcons by viewModel.showListIcons.collectAsStateWithLifecycle()
+    val appCategories by viewModel.appCategories.collectAsStateWithLifecycle()
+    var showCategoryReorder by remember { mutableStateOf(false) }
 
     PreferenceScreen(
         title = stringResource(R.string.preference_search_apps)
@@ -72,5 +80,26 @@ fun AppSearchSettingsScreen() {
                 }
             }
         }
+        appCategories?.let { settings ->
+            item {
+                AppCategoryPreferences(
+                    settings = settings,
+                    onChange = viewModel::updateAppCategories,
+                    onReorder = { showCategoryReorder = true },
+                )
+            }
+        }
+    }
+    val settings = appCategories
+    if (showCategoryReorder && settings != null) {
+        AppCategoryReorderDialog(
+            categories = remember(settings.order) { orderedAppCategories(settings.order) },
+            columns = settings.columns,
+            onDismiss = { showCategoryReorder = false },
+            onSave = { order ->
+                viewModel.updateAppCategories { it.copy(order = order.map(AppCategory::name)) }
+                showCategoryReorder = false
+            },
+        )
     }
 }

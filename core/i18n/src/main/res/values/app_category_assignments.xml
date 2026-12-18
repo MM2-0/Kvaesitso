@@ -1,0 +1,13 @@
+<resources>
+    <string name="apps_category_health_fitness">Health &amp; Fitness</string>
+    <string name="apps_category_education">Education</string>
+    <string name="apps_category_developer_tools">Developer Tools</string>
+    <string name="apps_category_change">Change category</string>
+    <string name="apps_category_automatic">Automatic</string>
+    <string name="apps_category_select">Select</string>
+    <string name="apps_category_move">Move (%1$d)</string>
+    <plurals name="apps_category_move_to">
+        <item quantity="one">Move %1$d app to</item>
+        <item quantity="other">Move %1$d apps to</item>
+    </plurals>
+</resources>

@@ -45,6 +45,9 @@ internal data class LauncherApp(
     override val componentName: ComponentName
         get() = launcherActivityInfo.componentName
 
+    override val androidCategory: Int
+        get() = launcherActivityInfo.applicationInfo.category
+
     /**
      * If this activity is an alias, returns the target activity
      */
@@ -81,7 +84,7 @@ internal data class LauncherApp(
 
     private val isMainProfile = launcherActivityInfo.user == Process.myUserHandle()
 
-    private val isSystemApp: Boolean =
+    internal val isSystemApp: Boolean =
         launcherActivityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0
 
     override val canUninstall: Boolean
