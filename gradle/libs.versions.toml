@@ -112,7 +112,7 @@ commons-text = { group = "org.apache.commons", name = "commons-text", version = 
 stringsimilarity = { group = "com.aallam.similarity", name = "string-similarity-kotlin", version = "0.1.0" }
 
 #noinspection NewerVersionAvailable 4.4.2 is the last GPL compatible version, don't update to 5.x
-mathparser = { group = "org.mariuszgromada.math", name = "MathParser.org-mXparser", version = "4.4.2" }
+libqalculate = { group = "com.jherkenhoff", name = "libqalculate", version = "5.13.1-1" }
 
 koin-android = { group = "io.insert-koin", name = "koin-android", version.ref = "koin" }
 koin-androidxcompose = { group = "io.insert-koin", name = "koin-androidx-compose", version.ref = "koin" }

@@ -8,8 +8,11 @@ import kotlin.math.roundToInt
 
 data class Calculator(
     val term: String,
-    val solution: Double
+    val solution: Double?,
+    private val resultText: String? = null,
 ): Searchable {
+
+    val clipboardText: String get() = resultText ?: solution.toString()
 
     val formattedString: String
     val formattedBinaryString: String
@@ -17,8 +20,8 @@ data class Calculator(
     val formattedOctString: String
 
     init {
-        if (solution.isNaN()) {
-            formattedString = "NaN"
+        if (solution == null || solution.isNaN()) {
+            formattedString = resultText ?: "NaN"
             formattedOctString = "NaN"
             formattedBinaryString = "NaN"
             formattedHexString = "NaN"
@@ -71,6 +74,7 @@ data class Calculator(
         if(term.matches(Regex("0[0-7]+"))) {
             return term.substring(1) + "₈"
         }
+        if (resultText != null) return term
         return term.replace(Regex("\\s+"), "")
             .replace("pi", " \u03C0 ", ignoreCase = true)
             .replace("*", " \u00D7 ")
