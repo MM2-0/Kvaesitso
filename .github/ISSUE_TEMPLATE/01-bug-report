@@ -1,0 +1,69 @@
+name: "Bug Report"
+description: "Report a bug in the app"
+labels:
+  - crash report
+
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description / How to reproduce
+      description: |
+        Please describe the bug and how it can be reproduced.
+      placeholder: |
+        1. Open the app
+        2. Navigate to ...
+        3. ...
+    validations:
+      required: true
+      min_length: 10
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does this happen?
+      options:
+        - Every time
+        - Sometimes
+        - Once / Not reproducible
+    validations:
+      required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: App Version
+      placeholder: "e.g. 1.42.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Distribution Channel
+      description: Which version of the app are you using?
+      options:
+        - GitHub / IzzyOnDroid repo
+        - F-Droid main repo
+        - Nightly
+        - Custom
+    validations:
+      required: true
+
+  - type: input
+    id: android_version
+    attributes:
+      label: Android Version
+      description: Android major version and build number.
+      placeholder: "e.g. Android 17 QRP 2"
+    validations:
+      required: true
+
+  - type: input
+    id: device_model
+    attributes:
+      label: Device Model
+      description: Manufacturer / brand and model.
+      placeholder: "e.g. Google Pixel 9 Pro"
+    validations:
+      required: false
