@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="apps_view_categories">Categories</string>
+    <string name="apps_view_az">A–Z</string>
+    <string name="apps_category_social">Social</string>
+    <string name="apps_category_games">Games</string>
+    <string name="apps_category_entertainment">Entertainment</string>
+    <string name="apps_category_creativity">Creativity</string>
+    <string name="apps_category_productivity">Productivity</string>
+    <string name="apps_category_finance">Finance</string>
+    <string name="apps_category_shopping">Shopping</string>
+    <string name="apps_category_travel_maps">Travel &amp; Maps</string>
+    <string name="apps_category_news">News</string>
+    <string name="apps_category_utilities">Utilities</string>
+    <string name="apps_category_other">Other</string>
     <string name="location_open">Open</string>
     <string name="location_closed">Closed</string>
     <!-- Time when a place next closes (on the same day). $1%s: time (hh:mm) -->

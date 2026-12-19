@@ -155,4 +155,6 @@ dependencies {
     implementation(project(":services:favorites"))
     implementation(project(":services:feed"))
     implementation(project(":core:devicepose"))
+
+    testImplementation(libs.junit)
 }

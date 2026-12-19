@@ -70,6 +70,7 @@ fun HomescreenSettingsScreen() {
     val dock by viewModel.dock.collectAsStateWithLifecycle(null)
     val dockRows by viewModel.dockRows.collectAsStateWithLifecycle(1)
     val fixedRotation by viewModel.fixedRotation.collectAsStateWithLifecycle(null)
+    val openAlphabetically by viewModel.openAlphabetically.collectAsStateWithLifecycle(null)
     val widgetsOnHomeScreen by viewModel.widgetsOnHomeScreen.collectAsStateWithLifecycle(null)
     val editButton by viewModel.widgetEditButton.collectAsStateWithLifecycle(null)
     val searchBarStyle by viewModel.searchBarStyle.collectAsStateWithLifecycle(null)
@@ -88,6 +89,16 @@ fun HomescreenSettingsScreen() {
     PreferenceScreen(title = stringResource(id = R.string.preference_screen_homescreen)) {
         item {
             PreferenceCategory {
+                SwitchPreference(
+                    title = stringResource(R.string.preference_open_apps_alphabetically),
+                    summary = stringResource(
+                        R.string.preference_default_app_view_summary,
+                        stringResource(if (openAlphabetically == true) R.string.apps_view_az else R.string.apps_view_categories),
+                    ),
+                    value = openAlphabetically == true,
+                    enabled = openAlphabetically != null,
+                    onValueChanged = viewModel::setOpenAlphabetically,
+                )
                 SwitchPreference(
                     title = stringResource(R.string.preference_layout_fixed_rotation),
                     summary = stringResource(R.string.preference_layout_fixed_rotation_summary),

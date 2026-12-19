@@ -41,4 +41,11 @@ class AppSearchSettingsScreenVM: ViewModel(), KoinComponent {
     fun setShowListIcons(showIcons: Boolean) {
         uiSettings.setGridShowListIcons(showIcons)
     }
+
+    val appCategories = searchUiSettings.appCategories
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    fun updateAppCategories(transform: (de.mm20.launcher2.preferences.ui.AppCategorySettings) -> de.mm20.launcher2.preferences.ui.AppCategorySettings) {
+        searchUiSettings.updateAppCategories(transform)
+    }
 }

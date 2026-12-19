@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,7 +35,11 @@ internal class SearchComponent(
 
     override val isAtBottom: MutableState<Boolean?> = mutableStateOf(true)
 
-    override val reverseScrolling: Boolean = reverse
+    override val reverseScrolling = reverse
+
+    // Null outside the app browser, where the usual floating search bar takes over.
+    var browserScrollOffset by mutableStateOf<Int?>(null)
+        private set
 
     override val hasIme: Boolean = true
 
@@ -47,11 +53,21 @@ internal class SearchComponent(
     ) {
         val searchVM = viewModel<SearchVM>()
         val lazyListState = rememberLazyListState()
+        val alphabeticalState = rememberLazyListState()
+        val browsePager = rememberPagerState(initialPage = 1) { 2 }
+        val allAppsEnabled by searchVM.allAppsEnabled.collectAsState(false)
+        val browsing = searchVM.isSearchEmpty.value && allAppsEnabled
+        val visibleList = if (browsing && browsePager.settledPage == 1) alphabeticalState else lazyListState
+
+        SideEffect {
+            if (!browsing) browserScrollOffset = null
+        }
 
         SideEffect(isActive) {
             if (!isActive) {
                 searchVM.reset()
                 lazyListState.requestScrollToItem(0, 0)
+                alphabeticalState.requestScrollToItem(0, 0)
             }
         }
 
@@ -60,11 +76,11 @@ internal class SearchComponent(
             lazyListState.requestScrollToItem(0, 0)
         }
 
-        SideEffect(lazyListState.canScrollForward, lazyListState.canScrollBackward) {
+        SideEffect(visibleList, visibleList.canScrollForward, visibleList.canScrollBackward, reverse) {
             isAtBottom.value =
-                !lazyListState.canScrollForward && !reverse || !lazyListState.canScrollBackward && reverse
+                !visibleList.canScrollForward && !reverse || !visibleList.canScrollBackward && reverse
             isAtTop.value =
-                !lazyListState.canScrollForward && reverse || !lazyListState.canScrollBackward && !reverse
+                !visibleList.canScrollForward && reverse || !visibleList.canScrollBackward && !reverse
         }
 
         SideEffect(searchVM.isSearchEmpty.value) {
@@ -72,18 +88,18 @@ internal class SearchComponent(
         }
 
 
-        val scrollConnection = remember(state) {
+        val scrollConnection = remember(state, reverse) {
             object : NestedScrollConnection {
                 override fun onPostScroll(
                     consumed: Offset,
                     available: Offset,
                     source: NestedScrollSource,
                 ): Offset {
-                    searchVM.bestMatch.value = null
-                    state.isSearchBarFocused = false
-                    state.onComponentScroll(
-                        if (reverse) consumed.y else -consumed.y,
-                    )
+                    if (consumed.y != 0f) {
+                        searchVM.bestMatch.value = null
+                        state.isSearchBarFocused = false
+                        state.onComponentScroll(if (reverse) consumed.y else -consumed.y)
+                    }
                     return super.onPostScroll(consumed, available, source)
                 }
             }
@@ -101,8 +117,12 @@ internal class SearchComponent(
                     .fillMaxHeight(),
                 paddingValues = insets,
                 state = lazyListState,
+                alphabeticalState = alphabeticalState,
+                browsePager = browsePager,
+                onBrowserScroll = { browserScrollOffset = it },
                 reverse = reverse,
                 userScrollEnabled = !state.isDragged,
+                active = isActive,
                 onHideKeyboard = {
                     state.isSearchBarFocused = false
                 }

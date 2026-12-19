@@ -20,6 +20,7 @@ import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.preferences.SystemBarColors
 import de.mm20.launcher2.preferences.ui.ClockWidgetSettings
 import de.mm20.launcher2.preferences.ui.GestureSettings
+import de.mm20.launcher2.preferences.ui.SearchUiSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
@@ -31,6 +32,7 @@ import org.koin.core.component.get
 
 class HomescreenSettingsScreenVM(
     private val uiSettings: UiSettings,
+    private val searchUiSettings: SearchUiSettings,
     private val clockWidgetSettings: ClockWidgetSettings,
     private val gestureSettings: GestureSettings,
 ) : ViewModel() {
@@ -138,6 +140,12 @@ class HomescreenSettingsScreenVM(
         uiSettings.setDockRows(rows)
     }
 
+    val openAlphabetically = searchUiSettings.appCategories.map { it.openAlphabetically }
+
+    fun setOpenAlphabetically(enabled: Boolean) {
+        searchUiSettings.updateAppCategories { it.copy(openAlphabetically = enabled) }
+    }
+
     val fixedRotation = uiSettings.orientation.map { it != ScreenOrientation.Auto }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
@@ -171,6 +179,7 @@ class HomescreenSettingsScreenVM(
             initializer {
                 HomescreenSettingsScreenVM(
                     uiSettings = get(),
+                    searchUiSettings = get(),
                     clockWidgetSettings = get(),
                     gestureSettings = get(),
                 )

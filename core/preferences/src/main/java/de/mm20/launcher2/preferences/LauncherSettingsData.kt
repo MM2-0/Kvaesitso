@@ -73,6 +73,7 @@ data class LauncherSettingsData internal constructor(
 
     val searchAllApps: Boolean = true,
     val appsShowDetails: Boolean = true,
+    val appCategorySettings: de.mm20.launcher2.preferences.ui.AppCategorySettings = de.mm20.launcher2.preferences.ui.AppCategorySettings(),
 
     val fileSearchProviders: Set<String> = setOf("local"),
 
