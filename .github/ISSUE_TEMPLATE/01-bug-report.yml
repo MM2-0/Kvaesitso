@@ -2,6 +2,7 @@ name: "Bug Report"
 description: "Report a bug in the app"
 labels:
   - bug
+type: bug
 
 body:
   - type: textarea
@@ -41,7 +42,6 @@ body:
     id: channel
     attributes:
       label: Distribution Channel
-      description: Which version of the app are you using?
       options:
         - GitHub / IzzyOnDroid repo
         - F-Droid main repo
@@ -54,7 +54,6 @@ body:
     id: android_version
     attributes:
       label: Android Version
-      description: Android major version and build number.
       placeholder: "e.g. Android 17 QRP 2"
     validations:
       required: true
