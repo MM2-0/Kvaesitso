@@ -5,4 +5,5 @@ import org.koin.dsl.module
 
 val feedModule = module {
     single { FeedService(androidContext()) }
+    single { RssRepository(androidContext().cacheDir.resolve("rss")) }
 }

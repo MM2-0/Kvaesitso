@@ -157,6 +157,17 @@ internal fun GesturePreference(
                                     }
                                 )
                             }
+                            if (GestureAction.Rss::class in options) {
+                                GestureItem(
+                                    title = stringResource(R.string.rss_news),
+                                    icon = R.drawable.newspaper_24px,
+                                    selected = value is GestureAction.Rss,
+                                    onClick = {
+                                        onValueChanged(GestureAction.Rss, null)
+                                        showSheet = false
+                                    }
+                                )
+                            }
                             if (options.contains(GestureAction.Feed::class)) {
                                 GestureItem(
                                     title = stringResource(R.string.gesture_action_feed),
@@ -398,6 +409,7 @@ private fun getActionLabel(
     shortcutOptions: List<SavableSearchable>
 ): String {
     return when (action) {
+        GestureAction.Rss -> resources.getString(R.string.rss_news)
         GestureAction.Feed -> resources.getString(R.string.gesture_action_feed)
         is GestureAction.Launch -> {
             shortcutOptions.find { it.key == action.key }
