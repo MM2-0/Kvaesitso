@@ -68,6 +68,7 @@ internal data class PluginContact(
             val request = ImageRequest.Builder(context)
                 .data(photoUri)
                 .size(size)
+                .allowHardware(false)
                 .build()
             val result = context.imageLoader.execute(request)
             val drawable = result.drawable ?: return null
