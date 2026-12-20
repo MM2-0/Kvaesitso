@@ -111,6 +111,7 @@ fun GridItem(
 
     Column(
         modifier = modifier
+            .fillMaxWidth()
             .padding(4.dp)
             .combinedClickable(
                 onClick = {
@@ -124,7 +125,7 @@ fun GridItem(
                 },
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
-            ) then if (!showLabels) Modifier.aspectRatio(1f) else Modifier,
+            ) then if (!showLabels) Modifier.padding(vertical = 4.dp) else Modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
