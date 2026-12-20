@@ -1,0 +1,5 @@
+- fix contact app actions on Android 17
+- contact search now matches more fields and ignores diacritics
+- fix Google Clock themed icon
+- fix incorrect dock padding
+- fix crashes
