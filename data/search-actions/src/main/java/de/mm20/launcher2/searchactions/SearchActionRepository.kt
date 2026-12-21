@@ -25,6 +25,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -36,6 +37,7 @@ import java.util.UUID
 
 interface SearchActionRepository : Backupable {
     fun getSearchActionBuilders(): Flow<List<SearchActionBuilder>>
+    suspend fun newCustomIconFile(): File
     fun getBuiltinSearchActionBuilders(): List<SearchActionBuilder>
 
     fun updateSearchActionBuilders(
@@ -50,10 +52,16 @@ internal class SearchActionRepositoryImpl(
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val updateMutex = Mutex()
+    private val icons = SearchActionIconFiles(context.filesDir) {
+        database.searchActionDao().getSearchActions().first().mapNotNull { it.customIcon }.toSet()
+    }
+
+    override suspend fun newCustomIconFile() = icons.newIconFile()
 
     override fun getSearchActionBuilders(): Flow<List<SearchActionBuilder>> {
         val dao = database.searchActionDao()
         return dao.getSearchActions()
+            .onStart { icons.cleanOnce() }
             .map { it.mapNotNull { SearchActionBuilder.from(context, it) } }
     }
 
