@@ -170,18 +170,25 @@ fun MusicWidget(widget: MusicWidget) {
 
                         var seekPosition by remember { mutableStateOf<Float?>(null) }
 
+                        val boundedPos = boundedPlaybackPosition(pos, dur)
+                        val displayedPosition = if (isDragged) {
+                            boundedPlaybackPosition(seekPosition?.toLong(), dur)
+                        } else {
+                            boundedPos
+                        }
+
                         if (pos != null && dur != null && dur > 0) {
                             CompositionLocalProvider(
                                 LocalLayoutDirection provides LayoutDirection.Ltr
                             ) {
                                 if (playbackState != PlaybackState.Stopped && supportedActions.seekTo && widget.config.interactiveProgressBar) {
                                     val sliderState = rememberSliderState(
-                                        value = pos?.toFloat() ?: 0f,
-                                        trackRange =  0f..dur.toFloat(),
+                                        value = boundedPos?.toFloat() ?: 0f,
+                                        trackRange = 0f..dur.toFloat(),
                                     )
-                                    SideEffect(pos) {
+                                    SideEffect(boundedPos) {
                                         if (!isDragged) {
-                                            sliderState.value = pos?.toFloat() ?: 0f
+                                            sliderState.value = boundedPos?.toFloat() ?: 0f
                                         }
                                     }
                                     Slider(
@@ -196,9 +203,9 @@ fun MusicWidget(widget: MusicWidget) {
                                             seekPosition = it
                                         },
                                         onValueChangeFinished = {
-                                            seekPosition?.let {
-                                                viewModel.seekTo(it.toLong())
-                                                pos = it.toLong()
+                                            boundedPlaybackPosition(seekPosition?.toLong(), dur)?.let {
+                                                viewModel.seekTo(it)
+                                                pos = it
                                             }
                                         },
                                         track = {
@@ -210,7 +217,7 @@ fun MusicWidget(widget: MusicWidget) {
                                     )
                                 } else {
                                     LinearProgressIndicator(
-                                        progress = { (pos?.toFloat() ?: 0f) / dur.toFloat() },
+                                        progress = { (boundedPos?.toFloat() ?: 0f) / dur.toFloat() },
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(vertical = 8.dp, horizontal = 16.dp),
@@ -236,9 +243,7 @@ fun MusicWidget(widget: MusicWidget) {
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text(
-                                text = formatTimestamp(
-                                    if (isDragged) seekPosition?.toLong() else pos
-                                ),
+                                text = formatTimestamp(displayedPosition),
                                 style = MaterialTheme.typography.labelSmall,
                             )
                             Text(
