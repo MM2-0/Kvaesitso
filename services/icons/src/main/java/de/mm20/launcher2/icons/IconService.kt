@@ -88,9 +88,6 @@ class IconService internal constructor(
 
     private val iconProviders: MutableStateFlow<List<IconProvider>> = MutableStateFlow(listOf())
 
-    @Volatile
-    private var themedIcons = false
-
     /**
      * Signal that installed icon packs have been updated. Force a reload of all icons.
      */
@@ -155,7 +152,6 @@ class IconService internal constructor(
                         ForceThemedIconTransformation()
                     )
 
-                    themedIcons = settings.themedIcons
                     iconProviders.value = providers
                     this@IconService.transformations.value = transformations
                 }
@@ -279,7 +275,7 @@ class IconService internal constructor(
             )
         }
         if (customIcon is CustomActivityIcon) {
-            return listOf(CustomActivityIconProvider(customIcon, context, themedIcons))
+            return listOf(CustomActivityIconProvider(customIcon, context))
         }
         if (customIcon is DefaultPlaceholderIcon) {
             return iconProviders.value.lastOrNull()?.let { listOf(it) } ?: emptyList()

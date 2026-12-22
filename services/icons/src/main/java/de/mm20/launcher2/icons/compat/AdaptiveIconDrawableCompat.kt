@@ -45,7 +45,7 @@ data class AdaptiveIconDrawableCompat(
             if (isAtLeastApiLevel(33)) {
                 return try {
                     val drawable = ResourcesCompat.getDrawable(resources, resId, null)
-                    if (drawable is AdaptiveIconDrawable) {
+                    if (drawable is AdaptiveIconDrawable && drawable.foreground != null && drawable.background != null) {
                         from(drawable)
                     } else {
                         null
