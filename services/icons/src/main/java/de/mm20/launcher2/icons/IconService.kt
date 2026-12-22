@@ -4,10 +4,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.util.Log
 import android.util.LruCache
 import de.mm20.launcher2.data.customattrs.AdaptifiedLegacyIcon
+import de.mm20.launcher2.data.customattrs.CustomActivityIcon
 import de.mm20.launcher2.data.customattrs.CustomAttributesRepository
 import de.mm20.launcher2.data.customattrs.CustomIcon
 import de.mm20.launcher2.data.customattrs.CustomIconPackIcon
@@ -22,6 +24,7 @@ import de.mm20.launcher2.events.PackagesInvalidationEvent
 import de.mm20.launcher2.events.SystemEventBus
 import de.mm20.launcher2.icons.providers.CalendarIconProvider
 import de.mm20.launcher2.icons.providers.CompatIconProvider
+import de.mm20.launcher2.icons.providers.CustomActivityIconProvider
 import de.mm20.launcher2.icons.providers.CustomIconPackIconProvider
 import de.mm20.launcher2.icons.providers.CustomTextIconProvider
 import de.mm20.launcher2.icons.providers.CustomThemedIconProvider
@@ -61,6 +64,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -83,6 +87,9 @@ class IconService internal constructor(
     private val cache = LruCache<String, LauncherIcon>(200)
 
     private val iconProviders: MutableStateFlow<List<IconProvider>> = MutableStateFlow(listOf())
+
+    @Volatile
+    private var themedIcons = false
 
     /**
      * Signal that installed icon packs have been updated. Force a reload of all icons.
@@ -148,6 +155,7 @@ class IconService internal constructor(
                         ForceThemedIconTransformation()
                     )
 
+                    themedIcons = settings.themedIcons
                     iconProviders.value = providers
                     this@IconService.transformations.value = transformations
                 }
@@ -270,6 +278,9 @@ class IconService internal constructor(
                 )
             )
         }
+        if (customIcon is CustomActivityIcon) {
+            return listOf(CustomActivityIconProvider(customIcon, context, themedIcons))
+        }
         if (customIcon is DefaultPlaceholderIcon) {
             return iconProviders.value.lastOrNull()?.let { listOf(it) } ?: emptyList()
         }
@@ -378,6 +389,8 @@ class IconService internal constructor(
         val providerOptions = mutableListOf<CustomIcon>()
 
         if (searchable is Application) {
+            providerOptions.addAll(getAlternativeActivityIcons(searchable))
+
             val iconPackIcons = iconPackManager.getAllIconPackIcons(
                 searchable.componentName
             )
@@ -435,6 +448,29 @@ class IconService internal constructor(
         return suggestions
 
     }
+
+    /**
+     * Get the icons of all other launcher activities in the package of [app], including disabled
+     * ones. Activities that share the same icon resource are only returned once.
+     */
+    private suspend fun getAlternativeActivityIcons(app: Application): List<CustomActivityIcon> =
+        withContext(Dispatchers.IO) {
+            val component = app.componentName
+            val intent = Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .setPackage(component.packageName)
+
+            val activities = context.packageManager
+                .queryIntentActivities(intent, PackageManager.MATCH_DISABLED_COMPONENTS)
+                .map { it.activityInfo }
+
+            val currentIcon = activities.find { it.name == component.className }?.iconResource
+
+            activities
+                .filter { it.iconResource != 0 && it.iconResource != currentIcon }
+                .distinctBy { it.iconResource }
+                .map { CustomActivityIcon(packageName = it.packageName, activityName = it.name) }
+        }
 
     suspend fun getUncustomizedDefaultIcon(
         searchable: SavableSearchable,
