@@ -200,6 +200,7 @@ class ProfileManager(
             val launcherUserInfo = launcherApps.getLauncherUserInfo(userHandle)
             return when (launcherUserInfo?.userType) {
                 UserManager.USER_TYPE_PROFILE_PRIVATE -> Profile.Type.Private
+                UserManager.USER_TYPE_PROFILE_CLONE -> Profile.Type.Cloned
                 UserManager.USER_TYPE_PROFILE_MANAGED -> Profile.Type.Work
                 else -> Profile.Type.Personal
 
