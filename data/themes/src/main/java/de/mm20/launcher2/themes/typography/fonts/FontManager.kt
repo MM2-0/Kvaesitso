@@ -7,6 +7,7 @@ data class FontList(
     val generic: List<FontFamily>,
     val deviceDefault: List<FontFamily>,
     val system: List<FontFamily>,
+    val user: List<FontFamily>,
 )
 
 data class VariableFontAxis(
@@ -43,6 +44,7 @@ class FontManager(
                 if (deviceBodyExists) FontFamily.DeviceBody else null,
             ),
             system = emptyList(),
+            user = emptyList(),
         )
     }
 
