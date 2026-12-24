@@ -51,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -175,10 +176,12 @@ fun MusicWidget(widget: MusicWidget) {
                                 LocalLayoutDirection provides LayoutDirection.Ltr
                             ) {
                                 if (playbackState != PlaybackState.Stopped && supportedActions.seekTo && widget.config.interactiveProgressBar) {
-                                    val sliderState = rememberSliderState(
-                                        value = pos?.toFloat() ?: 0f,
-                                        trackRange =  0f..dur.toFloat(),
-                                    )
+                                    val sliderState = key(dur) {
+                                        rememberSliderState(
+                                            value = pos?.toFloat() ?: 0f,
+                                            trackRange = 0f..dur.toFloat(),
+                                        )
+                                    }
                                     SideEffect(pos) {
                                         if (!isDragged) {
                                             sliderState.value = pos?.toFloat() ?: 0f

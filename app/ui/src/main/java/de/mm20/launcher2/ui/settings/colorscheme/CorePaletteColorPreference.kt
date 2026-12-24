@@ -78,7 +78,7 @@ fun CorePaletteColorPreference(
         )
     }
 
-    var currentValue by remember { mutableStateOf(value) }
+    var currentValue by remember(value) { mutableStateOf(value) }
     DismissableBottomSheet(
         expanded = showDialog,
         onDismissRequest = {

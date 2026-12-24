@@ -23,6 +23,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -199,6 +200,9 @@ fun HctColorPicker(
                 value = state.chroma,
                 trackRange = 0f..150f,
             )
+            LaunchedEffect(state.chroma) {
+                chromaSliderState.value = state.chroma
+            }
             Slider(
                 modifier = Modifier.weight(1f),
                 state = chromaSliderState,
@@ -270,6 +274,9 @@ fun HctColorPicker(
                 value = state.tone,
                 trackRange = 0f..100f
             )
+            LaunchedEffect(state.tone) {
+                toneSliderState.value = state.tone
+            }
             Slider(
                 modifier = Modifier.weight(1f),
                 state = toneSliderState,
