@@ -1,0 +1,20 @@
+<resources>
+    <string name="rss_news">RSS news</string>
+    <string name="rss_all">All feeds</string>
+    <string name="rss_manage">Manage feeds</string>
+    <string name="rss_refresh">Refresh news</string>
+    <string name="rss_empty">Add an RSS or Atom feed to see its latest stories here.</string>
+    <string name="rss_no_articles">No stories yet</string>
+    <string name="rss_failed">Could not refresh one or more feeds. Showing any saved stories.</string>
+    <string name="rss_unavailable">Refresh failed</string>
+    <string name="rss_no_browser">No app could open this story.</string>
+    <string name="rss_address">Feed URL</string>
+    <string name="rss_invalid">Enter an HTTPS feed URL.</string>
+    <string name="rss_duplicate">This feed is already in your list.</string>
+    <string name="rss_load_error">Could not read this feed. Check the address and your connection.</string>
+    <string name="rss_add">Add feed</string>
+    <string name="rss_remove">Remove %1$s</string>
+    <string name="rss_remove_title">Remove this feed?</string>
+    <string name="rss_remove_action">Remove</string>
+    <string name="rss_help">Paste a direct RSS or Atom link. Feeds refresh when you open this page after 30 minutes.</string>
+</resources>
