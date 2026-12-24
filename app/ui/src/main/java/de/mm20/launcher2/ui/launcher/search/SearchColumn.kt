@@ -9,21 +9,21 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +44,7 @@ import de.mm20.launcher2.search.Location
 import de.mm20.launcher2.search.Website
 import de.mm20.launcher2.ui.component.LauncherCard
 import de.mm20.launcher2.ui.launcher.search.apps.AppResults
+import de.mm20.launcher2.ui.launcher.search.apps.ProfilePager
 import de.mm20.launcher2.ui.launcher.search.calculator.CalculatorResults
 import de.mm20.launcher2.ui.launcher.search.calendar.CalendarResults
 import de.mm20.launcher2.ui.launcher.search.contacts.ContactResults
@@ -63,12 +64,14 @@ import de.mm20.launcher2.ui.theme.transparency.transparency
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.zip
+import kotlinx.coroutines.launch
 
 @Composable
 fun SearchColumn(
     modifier: Modifier = Modifier,
     paddingValues: PaddingValues = PaddingValues(0.dp),
     state: LazyListState = rememberLazyListState(),
+    onStateChange: (LazyListState) -> Unit = {},
     reverse: Boolean = false,
     userScrollEnabled: Boolean = true,
     onHideKeyboard: () -> Unit = {},
@@ -125,8 +128,12 @@ fun SearchColumn(
 
     val expandedCategory: SearchCategory? by viewModel.expandedCategory
 
-    var selectedAppProfileIndex by remember { mutableIntStateOf(-1) }
-    var selectedAppIndex: Int by remember(query) { mutableIntStateOf(-1) }
+    val visibleProfiles = profiles.filter { profileStates[it.type]?.hidden == false }
+    val showProfiles = isSearchEmpty && profiles.size > 1 && allAppsEnabled
+    val pagerState = rememberPagerState { visibleProfiles.size.coerceAtLeast(1) }
+    val scope = rememberCoroutineScope()
+
+    var selectedAppIndex: Int by remember(query, pagerState.currentPage) { mutableIntStateOf(-1) }
     var selectedContactIndex: Int by remember(query) { mutableIntStateOf(-1) }
     var selectedFileIndex: Int by remember(query) { mutableIntStateOf(-1) }
     var selectedCalendarIndex: Int by remember(query) { mutableIntStateOf(-1) }
@@ -136,6 +143,10 @@ fun SearchColumn(
     var selectedWebsiteIndex: Int by remember(query) { mutableIntStateOf(-1) }
 
     val showFilters by viewModel.showFilters
+
+    SideEffect(visibleProfiles.size) {
+        if (pagerState.currentPage >= visibleProfiles.size) pagerState.requestScrollToPage(0)
+    }
 
     LaunchedEffect(profiles) {
         var previousState: Profile.State? = null
@@ -150,7 +161,7 @@ fun SearchColumn(
                 if (it?.locked == false && !it.hidden) {
                     val index = profiles.indexOfFirst { p -> p.type == Profile.Type.Private }
                     if (index != -1) {
-                        selectedAppProfileIndex = index
+                        pagerState.requestScrollToPage(index)
                     }
                 }
             }
@@ -187,12 +198,15 @@ fun SearchColumn(
                 )
             }
         } else {
-            LazyColumn(
+            ProfilePager(
+                pagerState = pagerState,
                 state = state,
+                onStateChange = onStateChange,
+                swipeEnabled = userScrollEnabled && showProfiles,
                 userScrollEnabled = userScrollEnabled,
                 contentPadding = paddingValues,
                 reverseLayout = reverse,
-            ) {
+            ) { page ->
                 if (!hideFavs && favoritesEnabled) {
                     SearchFavorites(
                         favorites = favorites,
@@ -213,11 +227,8 @@ fun SearchColumn(
                     }
                 }
 
-                if (isSearchEmpty && profiles.size > 1 && allAppsEnabled) {
-                    val visibleProfiles by derivedStateOf {
-                        profiles.filter { profileStates[it.type]?.hidden == false }
-                    }
-                    val selectedProfile = visibleProfiles.getOrNull(selectedAppProfileIndex) ?: visibleProfiles.firstOrNull()
+                if (showProfiles) {
+                    val selectedProfile = visibleProfiles.getOrNull(page)
                     AppResults(
                         apps = when (selectedProfile?.type) {
                             Profile.Type.Private -> privateApps
@@ -227,9 +238,10 @@ fun SearchColumn(
                         highlightedItem = bestMatch as? Application,
                         profiles = visibleProfiles,
                         profileStates = profileStates,
-                        selectedProfile = visibleProfiles.getOrNull(selectedAppProfileIndex),
+                        selectedProfile = selectedProfile,
+                        selectedTab = visibleProfiles.getOrNull(pagerState.currentPage),
                         onProfileSelected = {
-                            selectedAppProfileIndex = visibleProfiles.indexOf(it)
+                            scope.launch { pagerState.animateScrollToPage(visibleProfiles.indexOf(it)) }
                             onHideKeyboard()
                         },
                         onProfileLockChange = { p, l ->
@@ -239,7 +251,7 @@ fun SearchColumn(
                         reverse = reverse,
                         showProfileLockControls = hasProfilesPermission,
                         showList = showList,
-                        selectedIndex = selectedAppIndex,
+                        selectedIndex = if (page == pagerState.currentPage) selectedAppIndex else -1,
                         onSelect = { selectedAppIndex = it },
                     )
                 } else if (!isSearchEmpty || allAppsEnabled) {
