@@ -51,6 +51,7 @@ private fun createVariableFontFamily(@FontRes resId: Int, vararg settings: FontV
                 FontVariation.Settings(
                     weight = FontWeight(weight),
                     style = FontStyle.Italic,
+                    FontVariation.slant(-15f),
                     *settings
                 )
         )
