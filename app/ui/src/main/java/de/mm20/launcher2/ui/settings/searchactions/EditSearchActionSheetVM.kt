@@ -31,7 +31,7 @@ class EditSearchActionSheetVM : ViewModel(), KoinComponent {
 
     private val searchActionService: SearchActionService by inject()
 
-    private var initialCustomIcon: String? = null
+    private var savedCustomIcon: String? = null
 
     val currentPage = mutableStateOf<EditSearchActionPage?>(null)
     val createNew = mutableStateOf(false)
@@ -39,7 +39,7 @@ class EditSearchActionSheetVM : ViewModel(), KoinComponent {
     val searchAction = mutableStateOf<CustomizableSearchActionBuilder?>(null)
 
     fun init(searchAction: CustomizableSearchActionBuilder?) {
-        initialCustomIcon = searchAction?.customIcon
+        savedCustomIcon = searchAction?.customIcon
         currentPage.value = when (searchAction) {
             is AppSearchActionBuilder -> EditSearchActionPage.CustomizeAppSearch
             is CustomWebsearchActionBuilder -> EditSearchActionPage.CustomizeWebSearch
@@ -201,25 +201,21 @@ class EditSearchActionSheetVM : ViewModel(), KoinComponent {
         return true
     }
 
+    private val unsavedCustomIcon: String?
+        get() = searchAction.value?.customIcon?.takeIf { it != savedCustomIcon }
+
     fun onSave() {
-        val action = searchAction.value ?: return
-        if (initialCustomIcon != action.customIcon) deleteCustomIcon(initialCustomIcon)
+        savedCustomIcon = searchAction.value?.customIcon
     }
 
     fun onDismiss() {
         currentPage.value = null
-        val action = searchAction.value ?: return
-        val newIcon = action.customIcon
-        if (newIcon != initialCustomIcon) {
-            deleteCustomIcon(newIcon)
-        }
+        deleteCustomIcon(unsavedCustomIcon)
     }
 
     fun setIcon(icon: SearchActionIcon) {
         val action = searchAction.value ?: return
-        if (action.customIcon != initialCustomIcon) {
-            deleteCustomIcon(action.customIcon)
-        }
+        deleteCustomIcon(unsavedCustomIcon)
         searchAction.value = when (action) {
             is CustomWebsearchActionBuilder -> action.copy(
                 icon = icon,
@@ -239,9 +235,7 @@ class EditSearchActionSheetVM : ViewModel(), KoinComponent {
 
     fun setCustomIcon(iconPath: String?) {
         val action = searchAction.value ?: return
-        if (action.customIcon != initialCustomIcon) {
-            deleteCustomIcon(action.customIcon)
-        }
+        if (action.customIcon != iconPath) deleteCustomIcon(unsavedCustomIcon)
         searchAction.value = when (action) {
             is CustomWebsearchActionBuilder -> action.copy(
                 customIcon = iconPath,

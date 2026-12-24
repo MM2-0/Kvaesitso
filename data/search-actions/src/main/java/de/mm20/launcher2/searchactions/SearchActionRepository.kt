@@ -19,11 +19,16 @@ import de.mm20.launcher2.searchactions.builders.ShareActionBuilder
 import de.mm20.launcher2.searchactions.builders.TimerActionBuilder
 import de.mm20.launcher2.searchactions.builders.WebsearchActionBuilder
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONException
@@ -32,9 +37,12 @@ import java.util.UUID
 
 interface SearchActionRepository : Backupable {
     fun getSearchActionBuilders(): Flow<List<SearchActionBuilder>>
+    suspend fun newCustomIconFile(): File
     fun getBuiltinSearchActionBuilders(): List<SearchActionBuilder>
 
-    fun saveSearchActionBuilders(builders: List<SearchActionBuilder>)
+    fun updateSearchActionBuilders(
+        update: (List<SearchActionBuilder>) -> List<SearchActionBuilder>
+    )
 }
 
 internal class SearchActionRepositoryImpl(
@@ -42,10 +50,18 @@ internal class SearchActionRepositoryImpl(
     private val database: AppDatabase
 ) : SearchActionRepository {
 
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val updateMutex = Mutex()
+    private val icons = SearchActionIconFiles(context.filesDir) {
+        database.searchActionDao().getSearchActions().first().mapNotNull { it.customIcon }.toSet()
+    }
+
+    override suspend fun newCustomIconFile() = icons.newIconFile()
+
     override fun getSearchActionBuilders(): Flow<List<SearchActionBuilder>> {
         val dao = database.searchActionDao()
         return dao.getSearchActions()
+            .onStart { icons.cleanOnce() }
             .map { it.mapNotNull { SearchActionBuilder.from(context, it) } }
     }
 
@@ -66,12 +82,22 @@ internal class SearchActionRepositoryImpl(
         return allActions
     }
 
-    override fun saveSearchActionBuilders(builders: List<SearchActionBuilder>) {
-        scope.launch {
-            val dao = database.searchActionDao()
-            dao.replaceAll(
-                builders.mapIndexed { i, it -> SearchActionBuilder.toDatabaseEntity(it, i) }
-            )
+    override fun updateSearchActionBuilders(
+        update: (List<SearchActionBuilder>) -> List<SearchActionBuilder>
+    ) {
+        // Queue edits in caller order and apply each to the last committed list.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            updateMutex.withLock {
+                val previous = getSearchActionBuilders().first()
+                val actions = update(previous)
+                if (actions === previous) return@withLock
+                database.searchActionDao().replaceAll(
+                    actions.mapIndexed { i, it -> SearchActionBuilder.toDatabaseEntity(it, i) }
+                )
+                val retained = actions.mapNotNull { it.customIcon }.toSet()
+                val removed = previous.mapNotNull { it.customIcon }.toSet() - retained
+                removed.forEach { File(it).delete() }
+            }
         }
     }
 
