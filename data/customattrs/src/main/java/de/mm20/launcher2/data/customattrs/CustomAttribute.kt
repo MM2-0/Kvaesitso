@@ -117,6 +117,12 @@ sealed class CustomIcon : CustomAttribute {
                         bgColor = payload.getInt("bg_color")
                     )
                 }
+                "activity_icon" -> {
+                    CustomActivityIcon(
+                        packageName = payload.getString("package"),
+                        activityName = payload.getString("activity"),
+                    )
+                }
                 "force_themed_icon" -> ForceThemedIcon
                 "default_placeholder_icon" -> DefaultPlaceholderIcon
                 "custom_text_icon" -> {
@@ -207,6 +213,22 @@ data class CustomThemedIcon(
         return jsonObjectOf(
             "type" to "custom_themed_icon",
             "icon" to iconPackageName,
+        ).toString()
+    }
+}
+
+/**
+ * Use the icon of a specific activity. The activity may be disabled.
+ */
+data class CustomActivityIcon(
+    val packageName: String,
+    val activityName: String,
+) : CustomIcon() {
+    override fun toDatabaseValue(): String {
+        return jsonObjectOf(
+            "type" to "activity_icon",
+            "package" to packageName,
+            "activity" to activityName,
         ).toString()
     }
 }
