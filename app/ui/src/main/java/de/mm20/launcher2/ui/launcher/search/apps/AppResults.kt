@@ -84,6 +84,7 @@ fun LazyListScope.AppResults(
                                         Profile.Type.Personal -> stringResource(R.string.apps_profile_main)
                                         Profile.Type.Work -> stringResource(R.string.apps_profile_work)
                                         Profile.Type.Private -> stringResource(R.string.apps_profile_private)
+                                        Profile.Type.Cloned -> stringResource(R.string.apps_profile_main)
                                     }
                                 )
                             },
@@ -101,6 +102,11 @@ fun LazyListScope.AppResults(
 
                                     Profile.Type.Private -> Icon(
                                         painterResource(if (selected) R.drawable.encrypted_24px_filled else R.drawable.encrypted_24px),
+                                        contentDescription = null
+                                    )
+
+                                    Profile.Type.Cloned -> Icon(
+                                        painterResource(if (selected) R.drawable.person_24px_filled else R.drawable.person_24px),
                                         contentDescription = null
                                     )
                                 }
