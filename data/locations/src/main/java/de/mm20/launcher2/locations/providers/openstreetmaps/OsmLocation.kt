@@ -382,8 +382,10 @@ internal fun parseOpeningSchedule(
                 when (selector) {
                     is Weekday -> rulesMap[selector]!!.add(rule)
                     is WeekdayRange -> {
-                        for (weekday in selector.start.ordinal..selector.end.ordinal) {
-                            rulesMap[Weekday.entries[weekday]]!!.add(rule)
+                        for (weekday in Weekday.entries) {
+                            if (isInRange(weekday.ordinal, selector.start.ordinal, selector.end.ordinal)) {
+                                rulesMap[weekday]!!.add(rule)
+                            }
                         }
                     }
                     is SpecificWeekdays -> {
@@ -430,6 +432,14 @@ internal fun parseOpeningSchedule(
 }
 
 /**
+ * Checks whether [value] is part of the range from [start] to [end] (inclusive). If [start] comes
+ * after [end], the range continues at the beginning of the week or year (e.g. Su-Th or Oct-Mar).
+ */
+private fun isInRange(value: Int, start: Int, end: Int): Boolean {
+    return if (start <= end) value in start..end else value >= start || value <= end
+}
+
+/**
  * Returns only the rules that are valid for the given year.
  */
 private fun List<Range>.filterYears(localTime: LocalDateTime): List<Range> {
@@ -459,7 +469,7 @@ private fun List<Range>.filterMonths(localTime: LocalDateTime): List<Range> {
     val thisMonth = filter {
         it.months?.any {
             when (it) {
-                is MonthRange -> (it.year?.let { it == localTime.year } != false) && localTime.month.ordinal in it.start.ordinal..it.end.ordinal
+                is MonthRange -> (it.year?.let { it == localTime.year } != false) && isInRange(localTime.month.ordinal, it.start.ordinal, it.end.ordinal)
 
                 is SingleMonth -> (it.year?.let { it == localTime.year } != false) && localTime.month.ordinal == it.month.ordinal
 
