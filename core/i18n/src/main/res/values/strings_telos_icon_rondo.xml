@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_icon_theme_rondo_all_title">Generate Rondo / Numix Icons for All Apps</string>
+    <string name="telos_icon_theme_rondo_all_summary">One-tap circular Rondo/Numix 2026 icons for every installed &amp; future app</string>
+    <string name="telos_icon_theme_rondo_all_done">Rondo / Numix icons applied to all apps!</string>
+</resources>

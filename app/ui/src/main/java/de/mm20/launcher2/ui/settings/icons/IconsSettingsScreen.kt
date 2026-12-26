@@ -450,6 +450,27 @@ fun IconsSettingsScreen() {
                         de.mm20.launcher2.search.TelosIconThemeEngine.setUniversalAutoThemeEnabled(context, enabled)
                     },
                 )
+                Preference(
+                    icon = BaseR.drawable.palette_24px,
+                    title = stringResource(I18nR.string.telos_icon_theme_rondo_all_title),
+                    summary = stringResource(I18nR.string.telos_icon_theme_rondo_all_summary),
+                    onClick = {
+                        viewModel.setIconShape(IconShape.Circle)
+                        viewModel.setIconPack(null)
+                        selectedStyle = de.mm20.launcher2.search.TelosIconStyle.VIBRANT_LIGHT
+                        universalAutoTheme = true
+                        de.mm20.launcher2.search.TelosIconThemeEngine.setStyle(
+                            context,
+                            de.mm20.launcher2.search.TelosIconStyle.VIBRANT_LIGHT,
+                        )
+                        de.mm20.launcher2.search.TelosIconThemeEngine.setUniversalAutoThemeEnabled(context, true)
+                        android.widget.Toast.makeText(
+                            context,
+                            context.getString(I18nR.string.telos_icon_theme_rondo_all_done),
+                            android.widget.Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                )
             }
         }
         item {
