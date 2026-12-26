@@ -1,0 +1,1 @@
+- feat(media): remove Linux desktop release notes, speed up Stremio/YouTube & add signed-out default feeds (#232)
