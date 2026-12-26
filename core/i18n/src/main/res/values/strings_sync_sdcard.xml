@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_sync_sdcard_permission_title">All Files Access needed for SD Card sync</string>
+    <string name="telos_sync_sdcard_permission_desc">Grant All Files Access so Telos Sync can read and write your SD card and folders directly.</string>
+    <string name="telos_sync_sdcard_permission_btn">Grant Access</string>
+    <string name="telos_sync_quick_laptop_title">Quick Phone ↔ Laptop Sync</string>
+    <string name="telos_sync_quick_laptop_desc">Tap a folder or SD card below to start syncing it with your paired laptop.</string>
+    <string name="telos_sync_sdcard_unmounted">Storage volume is not mounted or readable.</string>
+</resources>

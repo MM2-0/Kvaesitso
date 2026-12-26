@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_sync_sdcard_permission_title">Απαιτείται πρόσβαση σε όλα τα αρχεία για κάρτα SD</string>
+    <string name="telos_sync_sdcard_permission_desc">Δώσε άδεια πρόσβασης σε όλα τα αρχεία ώστε το Telos Sync να συγχρονίζει απευθείας την κάρτα SD και τους φακέλους σου.</string>
+    <string name="telos_sync_sdcard_permission_btn">Δώσε άδεια</string>
+    <string name="telos_sync_quick_laptop_title">Γρήγορος Συγχρονισμός Κινητό ↔ Λάπτοπ</string>
+    <string name="telos_sync_quick_laptop_desc">Πάτησε έναν φάκελο ή την κάρτα SD παρακάτω για άμεσο συγχρονισμό με το λάπτοπ σου.</string>
+    <string name="telos_sync_sdcard_unmounted">Ο αποθηκευτικός χώρος δεν είναι διαθέσιμος ή προσαρτημένος.</string>
+</resources>

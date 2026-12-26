@@ -112,6 +112,72 @@ internal fun SyncthingHome() {
         }
     }
 
+    // SD Card & Storage All-Files-Access guard
+    val hasAllFilesAccess = remember { SdCardSyncHelper.hasAllFilesAccess() }
+    if (!hasAllFilesAccess) {
+        Column(Modifier.fillMaxWidth().telosTechSurface().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(I18nR.string.telos_sync_sdcard_permission_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+            Text(
+                stringResource(I18nR.string.telos_sync_sdcard_permission_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = { SdCardSyncHelper.openAllFilesAccessSettings(context) }) {
+                Text(stringResource(I18nR.string.telos_sync_sdcard_permission_btn))
+            }
+        }
+    }
+
+    // 1-tap Quick Phone <-> Laptop Folder & SD Card Sync presets
+    val syncVolumes = remember { listSyncVolumes(context) }
+    val quickPresets = remember(syncVolumes) { SdCardSyncHelper.quickLaptopPresets(syncVolumes) }
+    if (quickPresets.isNotEmpty()) {
+        Column(Modifier.fillMaxWidth().telosTechSurface().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(I18nR.string.telos_sync_quick_laptop_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(I18nR.string.telos_sync_quick_laptop_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val onPresetClick: (QuickSyncPreset) -> Unit = { preset ->
+                if (!SdCardSyncHelper.isVolumeSafeForSync(preset.path)) {
+                    Toast.makeText(context, context.getString(I18nR.string.telos_sync_sdcard_unmounted), Toast.LENGTH_SHORT).show()
+                } else {
+                    scope.launch {
+                        withContext(Dispatchers.IO) {
+                            engine.shareFolder(
+                                path = preset.path.absolutePath,
+                                label = preset.label,
+                                type = "sendreceive",
+                                deviceIds = remoteDevices.map { it.id },
+                            )
+                        }
+                        reload()
+                    }
+                }
+            }
+            quickPresets.chunked(2).forEach { rowPresets ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    rowPresets.forEach { preset ->
+                        OutlinedButton(
+                            modifier = Modifier.weight(1f),
+                            onClick = { onPresetClick(preset) },
+                        ) {
+                            Text(preset.label, maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     Column(Modifier.fillMaxWidth().telosTechSurface().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SyncIcon(BaseR.drawable.share_24px)
