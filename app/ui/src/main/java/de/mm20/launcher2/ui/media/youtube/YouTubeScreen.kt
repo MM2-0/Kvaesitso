@@ -171,6 +171,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                     )
                 }
                 IconButton(
+                    modifier = Modifier.size(36.dp),
                     onClick = {
                         pipOnLeave = !pipOnLeave
                         de.mm20.launcher2.comms.media.video.VideoPrefs.setPipOnLeave(
@@ -184,18 +185,19 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                         painterResource(BaseR.drawable.settings_24px),
                         contentDescription = stringResource(I18nR.string.au_media_pip_on_leave),
                         tint = if (pipOnLeave) TelosCyber.NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
-            IconButton(onClick = { accountPanel = true }) {
+            IconButton(onClick = { accountPanel = true }, modifier = Modifier.size(36.dp)) {
                 Box(contentAlignment = Alignment.TopEnd) {
                     Box(
                         modifier = Modifier
-                            .size(32.dp)
+                            .size(26.dp)
                             .clip(CircleShape)
                             .background(if (accountLoggedIn) TelosCyber.NeonGreen.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceContainerHigh)
                             .border(
-                                width = 1.5.dp,
+                                width = 1.dp,
                                 color = if (accountLoggedIn) TelosCyber.NeonGreen else MaterialTheme.colorScheme.outline,
                                 shape = CircleShape
                             ),
@@ -205,13 +207,13 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                             painter = painterResource(BaseR.drawable.person_24px),
                             contentDescription = stringResource(I18nR.string.hc_account),
                             tint = if (accountLoggedIn) TelosCyber.NeonGreen else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                     if (accountLoggedIn) {
                         Box(
                             modifier = Modifier
-                                .size(8.dp)
+                                .size(7.dp)
                                 .clip(CircleShape)
                                 .background(TelosCyber.NeonGreen)
                         )
@@ -224,7 +226,7 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             state = gridState,
             columns = GridCells.Adaptive((if (music) 360.dp else 320.dp) * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 110.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
