@@ -1163,21 +1163,13 @@ private fun PlayerContent(
                 stalledZeroPeers = false
             }
         }
-        if (isTorrent && !inPictureInPicture && !playbackError && playbackStage == Player.STATE_BUFFERING) {
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+        if (isTorrent && !inPictureInPicture && !playbackError && playbackStage == Player.STATE_BUFFERING && stalledZeroPeers) {
+            androidx.compose.material3.OutlinedButton(
+                onClick = { player.pause(); onClose() },
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.7f)),
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 52.dp, end = 12.dp),
             ) {
-                TorrentConnectionCard(torrent)
-                if (stalledZeroPeers) {
-                    androidx.compose.material3.OutlinedButton(
-                        onClick = { player.pause(); onClose() },
-                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.7f)),
-                    ) {
-                        Text(stringResource(I18nR.string.au22_stremio_streams), color = Color.White)
-                    }
-                }
+                Text(stringResource(I18nR.string.au22_stremio_streams), color = Color.White)
             }
         } else if (!isTorrent && !inPictureInPicture && !playbackError && playbackStage == Player.STATE_BUFFERING) {
             val bufPct = player.bufferedPercentage.coerceIn(0, 100)

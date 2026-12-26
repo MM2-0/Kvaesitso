@@ -378,12 +378,12 @@ internal object PrivilegedWifiStore {
         val extras = extrasBundle()
         val iwifi = runCatching { Class.forName("android.net.wifi.IWifiManager") }.getOrNull() ?: wm.javaClass
 
-        fun tryInvoke3(methodName: String, p1: String, p2: String, bundle: Bundle?): Any? = runCatching {
+        fun tryInvoke3(methodName: String, p1: String, p2: String?, bundle: Bundle?): Any? = runCatching {
             val m = HiddenApiBypass.getDeclaredMethod(
                 iwifi, methodName, String::class.java, String::class.java, Bundle::class.java,
             )
             m.invoke(wm, p1, p2, bundle)
-        }.getOrNull()
+        }.onFailure { Log.w(TAG, "$methodName($p1, $p2, bundle) failed", it) }.getOrNull()
 
         fun tryInvoke2(methodName: String, p1: String, p2: String?): Any? = runCatching {
             val m = HiddenApiBypass.getDeclaredMethod(
@@ -407,20 +407,20 @@ internal object PrivilegedWifiStore {
             return list.orEmpty()
         }
 
-        // Exact Khh-vu/wifi-password-manager order:
-        // 1. Android 13–17 (API 33+): getPrivilegedConfiguredNetworks(user, callingPackage, extras)
-        // 2. Fallback with (callingPackage, callingPackage, extras)
-        // 3. Android 11–12: getPrivilegedConfiguredNetworks(user, callingPackage)
-        // 4. Android 10: getPrivilegedConfiguredNetworks(user)
-        // 5. Fallback getConfiguredNetworks(user, callingPackage, extras)
+        // Android 13–17 (including ColorOS/OxygenOS): try null callingFeatureId as well as pkg/user
         val candidates = listOf(
+            { tryInvoke3("getPrivilegedConfiguredNetworks", pkg, null, extras) },
+            { tryInvoke3("getPrivilegedConfiguredNetworks", user, null, extras) },
             { tryInvoke3("getPrivilegedConfiguredNetworks", user, pkg, extras) },
             { tryInvoke3("getPrivilegedConfiguredNetworks", pkg, pkg, extras) },
+            { tryInvoke3("getPrivilegedConfiguredNetworks", pkg, null, Bundle.EMPTY) },
             { tryInvoke3("getPrivilegedConfiguredNetworks", user, pkg, Bundle.EMPTY) },
+            { tryInvoke2("getPrivilegedConfiguredNetworks", pkg, null) },
             { tryInvoke2("getPrivilegedConfiguredNetworks", user, pkg) },
             { tryInvoke2("getPrivilegedConfiguredNetworks", pkg, pkg) },
-            { tryInvoke1("getPrivilegedConfiguredNetworks", user) },
             { tryInvoke1("getPrivilegedConfiguredNetworks", pkg) },
+            { tryInvoke1("getPrivilegedConfiguredNetworks", user) },
+            { tryInvoke3("getConfiguredNetworks", pkg, null, extras) },
             { tryInvoke3("getConfiguredNetworks", user, pkg, extras) },
         )
         for (attempt in candidates) {
