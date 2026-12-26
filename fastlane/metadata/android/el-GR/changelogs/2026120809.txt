@@ -1,0 +1,1 @@
+- fix(player,wifi): remove floating TorrentConnectionCard and fix ColorOS Android 17 Wi-Fi password invocation (#238)
