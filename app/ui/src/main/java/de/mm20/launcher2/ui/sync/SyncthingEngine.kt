@@ -130,8 +130,22 @@ internal class SyncthingEngine(private val context: Context) {
         check(apiKey.isNotBlank()) { "syncthing gui key missing" }
     }
 
-    private fun ensureBinary() {
-        if (binary.isFile && binary.canExecute() && binary.length() > 1_000_000) return
+    private val versionFile = File(context.filesDir, "syncthing.version")
+
+    fun installedVersion(): String? =
+        if (versionFile.isFile) versionFile.readText().trim().takeIf { it.isNotEmpty() } else null
+
+    suspend fun updateToLatest(): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            process?.destroy()
+            process = null
+            ensureBinary(forceUpdate = true)
+            installedVersion() ?: "latest"
+        }
+    }
+
+    private fun ensureBinary(forceUpdate: Boolean = false) {
+        if (!forceUpdate && binary.isFile && binary.canExecute() && binary.length() > 1_000_000) return
         val arch = when {
             Build.SUPPORTED_ABIS.contains("arm64-v8a") -> "arm64"
             Build.SUPPORTED_ABIS.contains("x86_64") -> "amd64"
@@ -143,6 +157,7 @@ internal class SyncthingEngine(private val context: Context) {
         api.readTimeout = 30000
         val release = api.inputStream.bufferedReader().use { JSONObject(it.readText()) }
         val tag = release.getString("tag_name")
+        if (!forceUpdate && installedVersion() == tag && binary.isFile && binary.canExecute()) return
         val asset = "syncthing-linux-$arch-$tag.tar.gz"
         val sumsUrl = release.getJSONArray("assets").let { assets ->
             (0 until assets.length()).map { assets.getJSONObject(it) }.first { it.getString("name").startsWith("sha256sum") && it.getString("name").endsWith(".txt") }
@@ -168,6 +183,7 @@ internal class SyncthingEngine(private val context: Context) {
             check(found.canonicalFile.path.startsWith(root.path + "/")) { "zip slip" }
             found.copyTo(binary, overwrite = true)
             binary.setExecutable(true, false)
+            versionFile.writeText(tag)
             unpack.deleteRecursively()
         } finally {
             gz.delete()
