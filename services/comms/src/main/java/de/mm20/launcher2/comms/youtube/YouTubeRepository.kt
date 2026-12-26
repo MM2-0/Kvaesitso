@@ -420,21 +420,37 @@ class YouTubeRepository(private val context: Context) {
     }
 
     suspend fun resolve(item: YouTubeEntry, audioOnly: Boolean): YouTubePlayback = withContext(Dispatchers.IO) {
+        val cacheKey = "${item.url}|$audioOnly"
+        val now = System.currentTimeMillis()
+        playbackCache[cacheKey]?.let { cached ->
+            if (now - cached.cachedAtMs < PLAYBACK_CACHE_TTL_MS) {
+                return@withContext cached.playback
+            }
+        }
         initialize()
         val info = StreamInfo.getInfo(ServiceList.YouTube, item.url)
         val audio = AudioStreamSelector.selectPreferredAudioStream(info.audioStreams.filter { it.isUrl }, "original")
         val selected = entry(info)
-        if (audioOnly) {
+        val resolved = if (audioOnly) {
             val url = audio?.content ?: info.hlsUrl.takeIf { !it.isNullOrBlank() }
                 ?: throw IllegalStateException("No playable audio stream")
-            return@withContext YouTubePlayback(selected, url, audioOnly = true)
+            YouTubePlayback(selected, url, audioOnly = true)
+        } else {
+            val combined = info.videoStreams.filter { it.isUrl }.maxByOrNull { it.height }
+            if (combined != null) {
+                YouTubePlayback(selected, combined.content, audioOnly = false)
+            } else {
+                val video = info.videoOnlyStreams.filter { it.isUrl && it.height <= 1080 }.maxByOrNull { it.height }
+                if (video != null && audio != null) {
+                    YouTubePlayback(selected, video.content, audio.content, false)
+                } else {
+                    val hls = info.hlsUrl.takeIf { !it.isNullOrBlank() } ?: throw IllegalStateException("No playable video stream")
+                    YouTubePlayback(selected, hls, audioOnly = false)
+                }
+            }
         }
-        val combined = info.videoStreams.filter { it.isUrl }.maxByOrNull { it.height }
-        if (combined != null) return@withContext YouTubePlayback(selected, combined.content, audioOnly = false)
-        val video = info.videoOnlyStreams.filter { it.isUrl && it.height <= 1080 }.maxByOrNull { it.height }
-        if (video != null && audio != null) return@withContext YouTubePlayback(selected, video.content, audio.content, false)
-        val hls = info.hlsUrl.takeIf { !it.isNullOrBlank() } ?: throw IllegalStateException("No playable video stream")
-        YouTubePlayback(selected, hls, audioOnly = false)
+        playbackCache[cacheKey] = CachedPlayback(resolved, now)
+        resolved
     }
 
     private fun entry(info: StreamInfo) = YouTubeEntry(
@@ -445,8 +461,12 @@ class YouTubeRepository(private val context: Context) {
         info.duration
     )
 
+    private data class CachedPlayback(val playback: YouTubePlayback, val cachedAtMs: Long)
+
     private companion object {
         val INIT_LOCK = Any()
         var initialized = false
+        private const val PLAYBACK_CACHE_TTL_MS = 15L * 60L * 1000L
+        private val playbackCache = java.util.concurrent.ConcurrentHashMap<String, CachedPlayback>()
     }
 }

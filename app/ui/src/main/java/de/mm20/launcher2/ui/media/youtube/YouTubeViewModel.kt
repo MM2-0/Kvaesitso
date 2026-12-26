@@ -195,9 +195,19 @@ class YouTubeViewModel : ViewModel(), KoinComponent {
             if (results.value[music].isNullOrEmpty()) searching.value = true
             message.value = null; failedSearch.value = null
             try {
-                val fresh = if (music) repository.fetchMusicHome() else repository.fetchHomeFeed()
+                val primary = runCatching {
+                    if (music) repository.fetchMusicHome() else repository.fetchHomeFeed()
+                }.getOrDefault(emptyList())
+                val fresh = if (primary.isNotEmpty()) {
+                    primary
+                } else {
+                    val defaultQuery = if (music) "top hits music" else "trending"
+                    repository.search(defaultQuery, music = music)
+                }
                 results.value = results.value + (music to fresh)
-                if (music) library.cacheMusicHome(fresh) else library.cacheVideoHome(fresh)
+                if (fresh.isNotEmpty()) {
+                    if (music) library.cacheMusicHome(fresh) else library.cacheVideoHome(fresh)
+                }
             }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) {

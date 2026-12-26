@@ -42,7 +42,7 @@ class StremioClient {
         runCatching { StremioProtocol.parseMeta(get(StremioProtocol.resourceUrl(addon.baseUrl, "meta", type, id))) }.getOrNull()
 
     private suspend fun streams(addon: Addon, type: String, id: String): List<StreamItem> = try {
-        withTimeoutOrNull(12_000) {
+        withTimeoutOrNull(6_000) {
             StremioProtocol.parseStreams(get(StremioProtocol.resourceUrl(addon.baseUrl, "stream", type, id)), addon.name)
         }.orEmpty()
     } catch (cancelled: CancellationException) {

@@ -179,6 +179,7 @@ object StremioProtocol {
             logo = m.str("logo"),
             description = m.str("description"),
             releaseInfo = m.str("releaseInfo") ?: m.str("year"),
+            trailerYoutubeId = m.optJSONArray("trailers")?.optJSONObject(0)?.str("source"),
             imdbRating = m.str("imdbRating"),
             runtime = m.str("runtime"),
             genres = m.optJSONArray("genres").strings(),

@@ -117,10 +117,15 @@ internal fun DetailPage(vm: StremioViewModel, d: DetailState) {
                             Text(stringResource(if (isSaved) I18nR.string.au22_stremio_saved else I18nR.string.au22_stremio_save))
                         }
                         FilledTonalButton(onClick = {
-                            val query = android.net.Uri.encode("${meta.name} ${meta.releaseInfo.orEmpty()} official trailer".trim())
+                            val trailerUrl = meta.trailerYoutubeId?.takeIf { it.isNotBlank() }?.let { ytId ->
+                                "https://www.youtube.com/watch?v=$ytId"
+                            } ?: run {
+                                val query = android.net.Uri.encode("${meta.name} ${meta.releaseInfo.orEmpty()} official trailer".trim())
+                                "https://www.youtube.com/results?search_query=$query"
+                            }
                             val intent = android.content.Intent(
                                 android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse("https://www.youtube.com/results?search_query=$query"),
+                                android.net.Uri.parse(trailerUrl),
                             ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                             runCatching { context.startActivity(intent) }
                         }) {

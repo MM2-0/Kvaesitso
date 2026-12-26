@@ -114,6 +114,7 @@ data class Meta(
     val logo: String? = null,
     val description: String? = null,
     val releaseInfo: String? = null,
+    val trailerYoutubeId: String? = null,
     val imdbRating: String? = null,
     val runtime: String? = null,
     val genres: List<String> = emptyList(),
