@@ -70,6 +70,7 @@ enum class PermissionGroup {
     Call,
     LocalNetwork,
     LockApps,
+    Overlay,
 }
 
 internal class PermissionsManagerImpl(
@@ -109,6 +110,9 @@ internal class PermissionsManagerImpl(
     )
     private val localNetworkPermissionState = MutableStateFlow(
         checkPermissionOnce(PermissionGroup.LocalNetwork)
+    )
+    private val overlayPermissionState = MutableStateFlow(
+        checkPermissionOnce(PermissionGroup.Overlay)
     )
 
     override fun requestPermission(context: AppCompatActivity, permissionGroup: PermissionGroup) {
@@ -209,6 +213,15 @@ internal class PermissionsManagerImpl(
                     permissionGroup.ordinal
                 )
             }
+
+            PermissionGroup.Overlay -> {
+                context.tryStartActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        "package:${context.packageName}".toUri()
+                    )
+                )
+            }
         }
     }
 
@@ -268,6 +281,7 @@ internal class PermissionsManagerImpl(
             PermissionGroup.LocalNetwork -> {
                 !isAtLeastApiLevel(37) || localNetworkPermissions.all { context.checkPermission(it) }
             }
+            PermissionGroup.Overlay -> Settings.canDrawOverlays(context)
         }
     }
 
@@ -285,6 +299,7 @@ internal class PermissionsManagerImpl(
             PermissionGroup.Call -> callPermissionState
             PermissionGroup.LockApps -> lockAppsPermissionState
             PermissionGroup.LocalNetwork -> localNetworkPermissionState
+            PermissionGroup.Overlay -> overlayPermissionState
         }
     }
 
@@ -308,6 +323,7 @@ internal class PermissionsManagerImpl(
             PermissionGroup.Call -> callPermissionState.value = granted
             PermissionGroup.LocalNetwork -> localNetworkPermissionState.value = granted
             PermissionGroup.LockApps -> lockAppsPermissionState.value = granted
+            PermissionGroup.Overlay -> overlayPermissionState.value = granted
         }
     }
 
@@ -315,6 +331,7 @@ internal class PermissionsManagerImpl(
         externalStoragePermissionState.value = checkPermissionOnce(PermissionGroup.ExternalStorage)
         appShortcutsPermissionState.value = checkPermissionOnce(PermissionGroup.AppShortcuts)
         manageProfilesPermissionState.value = checkPermissionOnce(PermissionGroup.ManageProfiles)
+        overlayPermissionState.value = checkPermissionOnce(PermissionGroup.Overlay)
     }
 
     override fun reportNotificationListenerState(running: Boolean) {

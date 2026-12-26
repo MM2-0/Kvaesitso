@@ -158,6 +158,7 @@ data class LauncherSettingsData internal constructor(
     val gesturesDoubleTap: GestureAction = GestureAction.ScreenLock,
     val gesturesLongPress: GestureAction = GestureAction.NoAction,
     val gesturesHomeButton: GestureAction = GestureAction.NoAction,
+    val gesturesEarlyTouch: Boolean = false,
 
     val animationsCharging: Boolean = true,
 

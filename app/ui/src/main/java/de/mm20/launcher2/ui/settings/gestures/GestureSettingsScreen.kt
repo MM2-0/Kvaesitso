@@ -42,6 +42,7 @@ import de.mm20.launcher2.ui.component.preferences.GuardedPreference
 import de.mm20.launcher2.ui.component.preferences.ListPreference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.component.preferences.SwitchPreference
 import de.mm20.launcher2.ui.ktx.toPixels
 import kotlinx.serialization.Serializable
 
@@ -195,6 +196,30 @@ fun GestureSettingsScreen() {
                         shortcutOptions = shortcutOptions,
                         widgetOptions = widgetOptions,
                     )
+                }
+            }
+        }
+        if (isAtLeastApiLevel(29)) {
+            item {
+                PreferenceCategory {
+                    val earlyTouch by viewModel.earlyTouch.collectAsStateWithLifecycle(null)
+                    val hasOverlayPermission by viewModel.hasOverlayPermission
+                        .collectAsStateWithLifecycle(null)
+                    GuardedPreference(
+                        locked = hasOverlayPermission == false && earlyTouch == true,
+                        description = stringResource(R.string.missing_permission_overlay_early_touch),
+                        onUnlock = {
+                            viewModel.requestOverlayPermission(context as AppCompatActivity)
+                        },
+                    ) {
+                        SwitchPreference(
+                            title = stringResource(R.string.preference_gesture_early_touch),
+                            summary = stringResource(R.string.preference_gesture_early_touch_summary),
+                            icon = R.drawable.bolt_24px,
+                            value = earlyTouch == true,
+                            onValueChanged = viewModel::setEarlyTouch,
+                        )
+                    }
                 }
             }
         }

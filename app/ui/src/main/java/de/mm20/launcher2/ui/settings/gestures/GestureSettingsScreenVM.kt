@@ -52,6 +52,19 @@ internal class GestureSettingsScreenVM : ViewModel(), KoinComponent {
     val homeButton = gestureSettings.homeButton
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
+    val earlyTouch = gestureSettings.earlyTouch
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+    val hasOverlayPermission = permissionsManager.hasPermission(PermissionGroup.Overlay)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    fun setEarlyTouch(enabled: Boolean) {
+        gestureSettings.setEarlyTouch(enabled)
+    }
+
+    fun requestOverlayPermission(context: AppCompatActivity) {
+        permissionsManager.requestPermission(context, PermissionGroup.Overlay)
+    }
+
     fun setSwipeDown(action: GestureAction, searchable: SavableSearchable?) {
         saveShortcut(searchable)
         gestureSettings.setSwipeDown(action)

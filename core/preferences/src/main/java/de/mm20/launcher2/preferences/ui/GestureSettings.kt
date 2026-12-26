@@ -94,5 +94,13 @@ class GestureSettings internal constructor(
         }
     }
 
+    val earlyTouch: Flow<Boolean> = dataStore.data.map { it.gesturesEarlyTouch }
+        .distinctUntilChanged()
+
+    fun setEarlyTouch(enabled: Boolean) {
+        dataStore.update {
+            it.copy(gesturesEarlyTouch = enabled)
+        }
+    }
 
 }

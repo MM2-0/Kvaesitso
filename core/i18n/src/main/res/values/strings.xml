@@ -820,6 +820,9 @@
     <string name="preference_gesture_double_tap">Double tap</string>
     <string name="preference_gesture_long_press">Long press</string>
     <string name="preference_gesture_home_button">Home button/gesture</string>
+    <string name="preference_gesture_early_touch">Respond to touch immediately</string>
+    <string name="preference_gesture_early_touch_summary">Experimental: accept touch input while the system\'s return to home animation is still running</string>
+    <string name="missing_permission_overlay_early_touch">This feature needs permission to display over other apps.</string>
     <string name="gesture_action_none">Do nothing</string>
     <string name="gesture_action_category_launcher">Launcher pages</string>
     <string name="gesture_action_category_system">System actions</string>
