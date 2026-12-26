@@ -1,0 +1,1 @@
+- feat(updater): smart self-update lifecycle guard and post-update service resume (#225)
