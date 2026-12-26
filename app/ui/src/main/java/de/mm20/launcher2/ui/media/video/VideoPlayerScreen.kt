@@ -233,7 +233,18 @@ private fun PlayerContent(
         val companionAudio = de.mm20.launcher2.comms.stremio.StremioStreamTargets.playerUrl(
             stremioIntent?.getStringExtra("stremio_companion_audio"),
         )
-        ExoPlayer.Builder(context, renderers).setWakeMode(androidx.media3.common.C.WAKE_MODE_NETWORK)
+        val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
+            .setBufferDurationsMs(
+                15_000, // minBufferMs
+                60_000, // maxBufferMs: continue downloading ahead in background
+                500,    // bufferForPlaybackMs: start immediately once 0.5s of video is cached/ready
+                1_200,  // bufferForPlaybackAfterRebufferMs: fast resume after seek/rebuffer
+            )
+            .setPrioritizeTimeOverSizeThresholds(true)
+            .build()
+        ExoPlayer.Builder(context, renderers)
+            .setLoadControl(loadControl)
+            .setWakeMode(androidx.media3.common.C.WAKE_MODE_NETWORK)
             .setMediaSourceFactory(
                 if (stremio && companionAudio != null) sourceFactory.withCompanionAudio(uris[startIndex], companionAudio)
                 else sourceFactory
