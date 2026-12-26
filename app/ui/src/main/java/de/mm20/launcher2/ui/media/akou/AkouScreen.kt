@@ -569,7 +569,11 @@ private fun ShazamListeningOrb(
     val shazamBlue = Color(0xFF0088FF)
     val shazamDeep = Color(0xFF0048BA)
     val shazamGlow = Color(0xFF33C3FF)
-    val activeScale = if (listening && !reduceAnimations) breathe else 1f
+    val activeScale = when {
+        reduceAnimations -> 1f
+        listening -> breathe
+        else -> 0.985f + (breathe - 0.96f) * 0.35f
+    }
 
     Column(
         modifier = modifier.fillMaxWidth().padding(vertical = if (compactLandscape) 2.dp else 8.dp),
@@ -588,7 +592,7 @@ private fun ShazamListeningOrb(
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            (if (listening) shazamGlow else shazamBlue).copy(alpha = if (listening) 0.34f else 0.18f),
+                            (if (listening) shazamGlow else shazamBlue).copy(alpha = if (listening) 0.34f else 0.22f),
                             Color.Transparent,
                         ),
                         center = center,
@@ -597,6 +601,21 @@ private fun ShazamListeningOrb(
                     radius = baseRadius * 1.9f,
                     center = center,
                 )
+
+                if (!listening && !reduceAnimations) {
+                    // 2 gentle ambient idle sonar rings so Akou feels alive immediately on open
+                    for (i in 0..1) {
+                        val p = (wavePhase * 0.5f + i * 0.5f) % 1f
+                        val r = baseRadius + (maxRippleRadius - baseRadius) * 0.65f * p
+                        val alpha = (1f - p) * (1f - p) * 0.28f
+                        drawCircle(
+                            color = shazamBlue.copy(alpha = alpha),
+                            radius = r,
+                            center = center,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = (2.2f - p * 1.2f).dp.toPx()),
+                        )
+                    }
+                }
 
                 if (listening && !reduceAnimations) {
                     // 4 staggered expanding sonar ripple rings (Shazam signature)
