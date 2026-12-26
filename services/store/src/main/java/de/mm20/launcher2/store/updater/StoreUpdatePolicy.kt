@@ -19,12 +19,10 @@ object StoreUpdatePolicy {
     }
 
     fun automatic(options: ItemOptions, globalEnabled: Boolean, context: Context? = null): Boolean {
-        if (context != null) {
-            val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
-            if (am?.nextAlarmClock != null) {
-                // Active alarm is set on system/Telos! Disable background auto-update to ensure alarm is not missed
-                return false
-            }
+        if (context != null && !de.mm20.launcher2.base.TelosUpdateLifecycleGuard.canAutoUpdateNow(context)) {
+            // Defer background auto-update while downloads, sync, media playback, scheduled tasks, or alarms are active
+            de.mm20.launcher2.base.TelosUpdateLifecycleGuard.setDeferredSelfUpdate(context, true)
+            return false
         }
         return !options.trackOnly && !options.pinned && !options.excludeFromBackground && globalEnabled && options.autoUpdate != false
     }

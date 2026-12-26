@@ -39,6 +39,9 @@ class DownloadService : Service(), KoinComponent {
     override fun onCreate() {
         super.onCreate()
         running = true
+        de.mm20.launcher2.base.TelosUpdateLifecycleGuard.markTaskActive(
+            de.mm20.launcher2.base.TelosActiveTask.DOWNLOAD
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -113,6 +116,9 @@ class DownloadService : Service(), KoinComponent {
 
     override fun onDestroy() {
         running = false
+        de.mm20.launcher2.base.TelosUpdateLifecycleGuard.markTaskFinished(
+            de.mm20.launcher2.base.TelosActiveTask.DOWNLOAD
+        )
         observer?.cancel()
         scope.cancel()
         runCatching { wakeLock?.takeIf { it.isHeld }?.release() }

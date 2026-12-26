@@ -26,6 +26,19 @@ class PackageReplacedReceiver : BroadcastReceiver() {
                     de.mm20.launcher2.ui.performance.TelosSelfOptimizer.runBackgroundOptimizations(context)
                     kotlinx.coroutines.delay(2_000)
                     de.mm20.launcher2.wallpapers.WallpaperRestorer.restoreAfterUpgrade(context)
+                    val resumePlan = de.mm20.launcher2.base.TelosUpdateLifecycleGuard.consumePostUpdateResumePlan(context)
+                    if (resumePlan != null) {
+                        Log.i("PackageReplacedReceiver", "Resuming pre-update services: $resumePlan")
+                        if (resumePlan.resumeDownloads) {
+                            runCatching {
+                                val svcIntent = Intent().setClassName(
+                                    context.packageName,
+                                    "de.mm20.launcher2.downloads.DownloadService",
+                                )
+                                androidx.core.content.ContextCompat.startForegroundService(context, svcIntent)
+                            }
+                        }
+                    }
                 } finally {
                     pending.finish()
                 }
