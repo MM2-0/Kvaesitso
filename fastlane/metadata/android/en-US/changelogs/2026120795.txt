@@ -1,0 +1,1 @@
+- feat(icons): fast on-the-fly Rondo/Numix icon synthesizer with automatic new-app detection (#224)
