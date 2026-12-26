@@ -99,7 +99,7 @@ object TelosBuiltInIconPack {
             isSystemDark = TelosIconThemeEngine.isSystemDarkMode(context),
         )
         return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(TelosIconThemeEngine.tintForegroundDrawable(monochrome, colors), 1.0f),
+            foregroundLayer = StaticIconLayer(TelosIconThemeEngine.tintForegroundDrawable(monochrome, colors), 1.14f),
             backgroundLayer = StaticIconLayer(TelosIconThemeEngine.createBackgroundDrawable(colors), 1.0f),
         )
     }

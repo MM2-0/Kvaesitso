@@ -16,7 +16,7 @@ object VirtualAppIcon {
         context: Context,
         @DrawableRes foreground: Int,
         backgroundColor: Int,
-        foregroundScale: Float = 1f,
+        foregroundScale: Float = 1.14f,
         domain: String? = null,
     ): LauncherIcon? {
         val rawDrawable = ContextCompat.getDrawable(context, foreground) ?: return null
