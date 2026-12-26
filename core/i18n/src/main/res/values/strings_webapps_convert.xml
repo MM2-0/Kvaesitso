@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_app_convert_native_title">Convert Native Apps to WebApps</string>
+    <string name="web_app_convert_native_summary">Detect installed AI, Social, Banking &amp; Media apps and add them as WebApps</string>
+    <string name="web_app_convert_native_empty">All supported installed apps are already added as WebApps.</string>
+    <string name="web_app_convert_native_action">Convert (%1$d)</string>
+    <string name="web_app_convert_native_done">Added %1$d WebApps</string>
+</resources>

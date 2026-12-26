@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="web_app_convert_native_title">Μετατροπή Εφαρμογών σε WebApps</string>
+    <string name="web_app_convert_native_summary">Εντοπισμός εγκατεστημένων AI, Social, Banking &amp; Media apps και προσθήκη ως WebApps</string>
+    <string name="web_app_convert_native_empty">Όλες οι υποστηριζόμενες εγκατεστημένες εφαρμογές υπάρχουν ήδη ως WebApps.</string>
+    <string name="web_app_convert_native_action">Μετατροπή (%1$d)</string>
+    <string name="web_app_convert_native_done">Προστέθηκαν %1$d WebApps</string>
+</resources>

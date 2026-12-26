@@ -186,6 +186,37 @@ class WebAppsSettingsScreenVM : ViewModel(), KoinComponent {
         }
     }
 
+    /**
+     * Converts the [selected] installed native apps into Telos WebApp shortcuts, skipping any URL
+     * that already exists. [onDone] is invoked on completion with the count of newly created apps.
+     */
+    fun convertNativeApps(
+        selected: List<NativeToWebAppMapping>,
+        onDone: (created: Int) -> Unit = {},
+    ) {
+        viewModelScope.launch {
+            val existing = webAppShortcutRepository.search("", false).first()
+            val existingUrls = existing.mapTo(HashSet()) { WebAppPresets.comparableUrl(it.url) }
+            var created = 0
+            for (mapping in selected) {
+                val comparable = WebAppPresets.comparableUrl(mapping.url)
+                if (comparable in existingUrls) continue
+                val favicon = withContext(Dispatchers.IO) {
+                    webAppShortcutRepository.findFavicon(mapping.url)
+                }
+                webAppShortcutRepository.create(
+                    label = mapping.name,
+                    url = mapping.url,
+                    iconUri = null,
+                    faviconUrl = favicon,
+                )
+                existingUrls.add(comparable)
+                created++
+            }
+            onDone(created)
+        }
+    }
+
     fun assignToGroup(shortcutKey: String, groupId: String?) {
         viewModelScope.launch {
             val currentGroups = groups.value.map { g ->

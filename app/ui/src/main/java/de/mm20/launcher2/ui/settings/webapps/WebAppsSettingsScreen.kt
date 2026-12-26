@@ -83,12 +83,19 @@ fun WebAppsSettingsScreen() {
     var groupToDelete by remember { mutableStateOf<de.mm20.launcher2.preferences.WebAppGroup?>(null) }
     var shortcutToDelete by remember { mutableStateOf<de.mm20.launcher2.search.WebAppShortcut?>(null) }
     var presetToAdd by remember { mutableStateOf<WebAppPresetCategory?>(null) }
+    var showConvertNativeDialog by remember { mutableStateOf(false) }
 
     PreferenceScreen(
         title = stringResource(I18nR.string.preference_screen_web_app_shortcuts),
     ) {
         item {
             PreferenceCategory(title = stringResource(I18nR.string.preference_screen_web_apps_panel)) {
+                Preference(
+                    icon = BaseR.drawable.apps_24px,
+                    title = stringResource(I18nR.string.web_app_convert_native_title),
+                    summary = stringResource(I18nR.string.web_app_convert_native_summary),
+                    onClick = { showConvertNativeDialog = true },
+                )
                 SwitchPreference(
                     title = stringResource(I18nR.string.preference_web_apps_panel),
                     summary = stringResource(I18nR.string.preference_web_apps_panel_summary),
@@ -622,6 +629,86 @@ fun WebAppsSettingsScreen() {
             },
             dismissButton = {
                 TextButton(onClick = { presetToAdd = null }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            }
+        )
+    }
+
+    if (showConvertNativeDialog) {
+        val existingUrls = remember(shortcuts) { shortcuts.map { it.url }.toSet() }
+        val convertible = remember(existingUrls) {
+            NativeToWebAppConverter.findConvertibleInstalledApps(context, existingUrls)
+        }
+        val selected = remember(convertible) {
+            mutableStateListOf<NativeToWebAppMapping>().apply { addAll(convertible) }
+        }
+        AlertDialog(
+            containerColor = de.mm20.launcher2.ui.component.virtualAppPopup(),
+            onDismissRequest = { showConvertNativeDialog = false },
+            icon = { Icon(painterResource(BaseR.drawable.apps_24px), null) },
+            title = { TelosCyberHeading { Text(stringResource(I18nR.string.web_app_convert_native_title)) } },
+            text = {
+                if (convertible.isEmpty()) {
+                    Text(
+                        stringResource(I18nR.string.web_app_convert_native_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                } else {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        Text(
+                            stringResource(I18nR.string.web_app_convert_native_summary),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                        for (mapping in convertible) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        if (selected.contains(mapping)) selected.remove(mapping) else selected.add(mapping)
+                                    },
+                            ) {
+                                Checkbox(
+                                    checked = selected.contains(mapping),
+                                    onCheckedChange = {
+                                        if (it) selected.add(mapping) else selected.remove(mapping)
+                                    },
+                                )
+                                Column {
+                                    Text(mapping.name, style = MaterialTheme.typography.bodyMedium)
+                                    Text(
+                                        "${mapping.category} • ${mapping.url}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                if (convertible.isNotEmpty()) {
+                    TextButton(
+                        enabled = selected.isNotEmpty(),
+                        onClick = {
+                            viewModel.convertNativeApps(selected.toList()) { created ->
+                                android.widget.Toast.makeText(
+                                    context,
+                                    context.getString(I18nR.string.web_app_convert_native_done, created),
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                            showConvertNativeDialog = false
+                        }
+                    ) { Text(stringResource(I18nR.string.web_app_convert_native_action, selected.size)) }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConvertNativeDialog = false }) {
                     Text(stringResource(android.R.string.cancel))
                 }
             }
