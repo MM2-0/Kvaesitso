@@ -1,0 +1,1 @@
+- feat(sync): add Autosync 7 modes, shared Sync/Downloader transfer conditions, Resilio IgnoreList interop & Syncthing latest auto-updater (#222)
