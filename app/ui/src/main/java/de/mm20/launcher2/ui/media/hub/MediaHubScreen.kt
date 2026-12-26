@@ -410,10 +410,11 @@ fun MediaHubScreen(
                 }
             }
 
-            if (current == MediaSpace.YouTube || current == MediaSpace.YouTubeMusic) de.mm20.launcher2.ui.media.youtube.YouTubeMiniPlayer(youtubeVm, current == MediaSpace.YouTubeMusic) { music ->
+            if (current == MediaSpace.YouTubeMusic) de.mm20.launcher2.ui.media.youtube.YouTubeMiniPlayer(youtubeVm, true) { music ->
                 tabHistory.select(if (music) MediaSpace.YouTubeMusic.id else MediaSpace.YouTube.id)
             }
-            if (current != null && !(current == MediaSpace.Music && musicNowPlayingOpen)) {
+            val isAudioTab = current == MediaSpace.Music || current == MediaSpace.Radio
+            if (isAudioTab && !(current == MediaSpace.Music && musicNowPlayingOpen)) {
                 HubMiniPlayer(
                     space = current,
                     musicVm = musicVm,

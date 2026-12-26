@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -231,30 +232,32 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
             if (!music && now?.mediaMetadata?.extras?.getBoolean("audioOnly") == false && ctrl != null) {
                 item(key = "youtube-player", span = { GridItemSpan(maxLineSpan) }) {
                     val inPip by de.mm20.launcher2.ui.media.MediaPip.inPip.collectAsStateWithLifecycle()
-                    Box(modifier = Modifier
-                                .fillMaxWidth()
-                                .then(if (inPip) Modifier.fillMaxHeight() else Modifier.aspectRatio(16f / 9))
-                                .clip(RoundedCornerShape(if (inPip) 0.dp else 24.dp))) {
-                        AndroidView(
-                            factory = { PlayerView(it).apply { player = ctrl; useController = false } },
-                            update = { it.player = ctrl; it.useController = false },
-                            onRelease = { it.player = null },
-                            modifier = Modifier.fillMaxSize()
-                        )
-                        var controlsVisible by remember { mutableStateOf(false) }
+                    var isFullscreen by remember { mutableStateOf(false) }
+
+                    @Composable
+                    fun YouTubePlayerSurface(fullscreenMode: Boolean, onToggleFullscreen: () -> Unit, surfaceModifier: Modifier) {
+                        var controlsVisible by remember { mutableStateOf(true) }
                         var isPlaying by remember { mutableStateOf(ctrl.isPlaying) }
-                        var currentPositionMs by remember { mutableLongStateOf(ctrl.currentPosition) }
-                        var durationMs by remember { mutableLongStateOf(ctrl.duration) }
-                        
-                        LaunchedEffect(ctrl) {
-                            while(true) {
+                        var currentPositionMs by remember { mutableLongStateOf(ctrl.currentPosition.coerceAtLeast(0)) }
+                        var durationMs by remember { mutableLongStateOf(ctrl.duration.coerceAtLeast(0)) }
+
+                        LaunchedEffect(ctrl, controlsVisible) {
+                            while (true) {
                                 isPlaying = ctrl.isPlaying
-                                currentPositionMs = ctrl.currentPosition.coerceAtLeast(0)
-                                durationMs = ctrl.duration.coerceAtLeast(0)
-                                kotlinx.coroutines.delay(200)
+                                if (controlsVisible || isPlaying) {
+                                    currentPositionMs = ctrl.currentPosition.coerceAtLeast(0)
+                                    durationMs = ctrl.duration.coerceAtLeast(0)
+                                }
+                                kotlinx.coroutines.delay(500)
                             }
                         }
-                        
+                        LaunchedEffect(controlsVisible, isPlaying) {
+                            if (controlsVisible && isPlaying) {
+                                kotlinx.coroutines.delay(3_500)
+                                controlsVisible = false
+                            }
+                        }
+
                         fun formatTime(ms: Long): String {
                             val totalSecs = ms / 1000
                             val h = totalSecs / 3600
@@ -262,52 +265,139 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                             val s = totalSecs % 60
                             return if (h > 0) String.format("%d:%02d:%02d", h, m, s) else String.format("%02d:%02d", m, s)
                         }
-                        
-                        Box(Modifier.fillMaxSize().clickable { controlsVisible = !controlsVisible })
-                        
-                        if (controlsVisible && !inPip) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .align(Alignment.BottomCenter)
-                                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha=0.8f))))
-                                    .padding(horizontal = 16.dp, vertical = 16.dp)
-                            ) {
+
+                        Box(surfaceModifier.background(Color.Black)) {
+                            AndroidView(
+                                factory = {
+                                    PlayerView(it).apply {
+                                        useController = false
+                                        setShutterBackgroundColor(android.graphics.Color.BLACK)
+                                        setKeepContentOnPlayerReset(true)
+                                        player = ctrl
+                                    }
+                                },
+                                update = { view ->
+                                    if (view.player !== ctrl) view.player = ctrl
+                                    if (view.useController) view.useController = false
+                                },
+                                onRelease = { it.player = null },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+
+                            Box(Modifier.fillMaxSize().clickable { controlsVisible = !controlsVisible })
+
+                            if (controlsVisible && !inPip) {
+                                // Centered transport controls
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.align(Alignment.Center),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                    horizontalArrangement = Arrangement.spacedBy(20.dp),
                                 ) {
-                                    Text(text = formatTime(currentPositionMs), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                                    Surface(
+                                        onClick = { ctrl.seekTo((ctrl.currentPosition - 10_000).coerceAtLeast(0)) },
+                                        shape = CircleShape,
+                                        color = Color.Black.copy(alpha = 0.45f),
+                                    ) {
+                                        Icon(
+                                            painterResource(de.mm20.launcher2.base.R.drawable.settings_backup_restore_24px),
+                                            contentDescription = "Rewind 10s",
+                                            tint = Color.White,
+                                            modifier = Modifier.padding(10.dp).size(22.dp),
+                                        )
+                                    }
+                                    Surface(
+                                        onClick = { if (ctrl.isPlaying) ctrl.pause() else ctrl.play() },
+                                        shape = CircleShape,
+                                        color = Color.Black.copy(alpha = 0.55f),
+                                        border = androidx.compose.foundation.BorderStroke(0.75.dp, Color.White.copy(alpha = 0.5f)),
+                                    ) {
+                                        Icon(
+                                            painterResource(if (isPlaying) de.mm20.launcher2.base.R.drawable.pause_24px else de.mm20.launcher2.base.R.drawable.play_arrow_24px),
+                                            contentDescription = "Play/Pause",
+                                            tint = Color.White,
+                                            modifier = Modifier.padding(14.dp).size(28.dp),
+                                        )
+                                    }
+                                    Surface(
+                                        onClick = { ctrl.seekTo((ctrl.currentPosition + 10_000).coerceAtMost(ctrl.duration.coerceAtLeast(0))) },
+                                        shape = CircleShape,
+                                        color = Color.Black.copy(alpha = 0.45f),
+                                    ) {
+                                        Icon(
+                                            painterResource(de.mm20.launcher2.base.R.drawable.settings_backup_restore_24px),
+                                            contentDescription = "Forward 10s",
+                                            tint = Color.White,
+                                            modifier = Modifier.padding(10.dp).size(22.dp).graphicsLayer(scaleX = -1f),
+                                        )
+                                    }
+                                }
+
+                                // Sleek bottom scrub bar + fullscreen toggle
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .align(Alignment.BottomCenter)
+                                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.82f))))
+                                        .then(if (fullscreenMode) Modifier.navigationBarsPadding() else Modifier)
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Text(text = formatTime(currentPositionMs), color = Color.White, style = MaterialTheme.typography.labelSmall)
                                     Slider(
                                         value = if (durationMs > 0) (currentPositionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f,
                                         onValueChange = { fraction -> ctrl.seekTo((durationMs * fraction).toLong()) },
-                                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                                        colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan)
+                                        modifier = Modifier.weight(1f),
+                                        colors = SliderDefaults.colors(
+                                            thumbColor = Color.White,
+                                            activeTrackColor = de.mm20.launcher2.ui.component.TelosCyber.NeonCyan,
+                                            inactiveTrackColor = Color.White.copy(alpha = 0.28f),
+                                        ),
                                     )
-                                    Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs), color = Color.White, style = MaterialTheme.typography.bodyMedium)
-                                }
-                                
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceEvenly
-                                ) {
-                                    IconButton(onClick = { ctrl.seekTo((ctrl.currentPosition - 10000).coerceAtLeast(0)) }) {
-                                        Icon(painterResource(de.mm20.launcher2.base.R.drawable.settings_backup_restore_24px), contentDescription = "Rewind", tint = Color.White)
-                                    }
-                                    IconButton(onClick = { if (ctrl.isPlaying) ctrl.pause() else ctrl.play() }) {
-                                        Icon(painterResource(if (isPlaying) de.mm20.launcher2.base.R.drawable.pause_24px else de.mm20.launcher2.base.R.drawable.play_arrow_24px), contentDescription = "Play/Pause", tint = Color.White, modifier = Modifier.size(48.dp))
-                                    }
-                                    IconButton(onClick = { ctrl.seekTo((ctrl.currentPosition + 10000).coerceAtMost(ctrl.duration)) }) {
-                                        Icon(painterResource(de.mm20.launcher2.base.R.drawable.settings_backup_restore_24px), contentDescription = "Forward", tint = Color.White)
+                                    Text(text = formatTime(if (durationMs > 0) durationMs else currentPositionMs), color = Color.White.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall)
+                                    Surface(
+                                        onClick = onToggleFullscreen,
+                                        shape = CircleShape,
+                                        color = Color.White.copy(alpha = 0.14f),
+                                    ) {
+                                        Icon(
+                                            painterResource(de.mm20.launcher2.base.R.drawable.aspect_ratio_24px),
+                                            contentDescription = "Fullscreen",
+                                            tint = Color.White,
+                                            modifier = Modifier.padding(7.dp).size(18.dp),
+                                        )
                                     }
                                 }
                             }
                         }
                     }
-                }
+
+                    if (!isFullscreen) {
+                        YouTubePlayerSurface(
+                            fullscreenMode = false,
+                            onToggleFullscreen = { isFullscreen = true },
+                            surfaceModifier = Modifier
+                                .fillMaxWidth()
+                                .then(if (inPip) Modifier.fillMaxHeight() else Modifier.aspectRatio(16f / 9f))
+                                .clip(RoundedCornerShape(if (inPip) 0.dp else 18.dp)),
+                        )
+                    } else {
+                        androidx.compose.ui.window.Dialog(
+                            onDismissRequest = { isFullscreen = false },
+                            properties = androidx.compose.ui.window.DialogProperties(
+                                usePlatformDefaultWidth = false,
+                                decorFitsSystemWindows = false,
+                            ),
+                        ) {
+                            YouTubePlayerSurface(
+                                fullscreenMode = true,
+                                onToggleFullscreen = { isFullscreen = false },
+                                surfaceModifier = Modifier.fillMaxSize(),
+                            )
+                        }
                     }
+                }
+            }
 
             if (sessionExpired) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
