@@ -1,0 +1,1 @@
+- feat(icons): add 1-tap Generate Rondo/Numix Icons for All Apps button in Icon Settings (#228)
