@@ -458,9 +458,19 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                     if (!isSearchResultsMode) {
                         // YouTube Online Library Glass Cards
                         if (userPlaylists.isNotEmpty()) {
+                            val ytMusicThumbs = remember(favorites, allEntries) {
+                                (favorites.mapNotNull { it.thumbnail } + allEntries[true].orEmpty().mapNotNull { it.thumbnail })
+                                    .filter { it.isNotBlank() }.distinct().take(4)
+                            }
+                            val ytVideoThumbs = remember(favorites, allEntries) {
+                                (favorites.mapNotNull { it.thumbnail } + allEntries[false].orEmpty().mapNotNull { it.thumbnail })
+                                    .filter { it.isNotBlank() }.distinct().take(4)
+                            }
                             YouTubePlaylistChipsRow(
                                 userPlaylists = userPlaylists,
                                 selectedUrl = if (shelf.startsWith("online:")) shelf.removePrefix("online:") else null,
+                                musicThumbnails = ytMusicThumbs,
+                                videoThumbnails = ytVideoThumbs,
                                 onSelectPlaylist = { pl ->
                                     shelf = "online:${pl.url}"
                                     vm.selectPlaylist(context, pl.url, music)
@@ -469,20 +479,23 @@ fun YouTubeScreen(music: Boolean, vm: YouTubeViewModel, initialLink: String? = n
                         }
 
                         run {
-                            de.mm20.launcher2.ui.component.TelosCommandHud(
-                                actions = listOf(
-                                    de.mm20.launcher2.ui.component.TelosHudAction(
-                                        "home", BaseR.drawable.apps_24px, stringResource(I18nR.string.au10_music_tab_home),
-                                        selected = shelf == "search" && query.isBlank(),
-                                    ) { shelf = "search"; query = ""; vm.loadHome(context, music, refresh = true) },
-                                    de.mm20.launcher2.ui.component.TelosHudAction(
-                                        "favorites", BaseR.drawable.star_24px, stringResource(I18nR.string.hc_favorites),
-                                        selected = shelf == "favorites",
-                                    ) { shelf = "favorites" },
-                                ),
-                                pinnedActionsKey = if (music) "yt-music-shelf" else "yt-shelf",
-                            )
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                item(key = "chip-home") {
+                                    FilterChip(
+                                        selected = shelf == "search" && query.isBlank(),
+                                        onClick = { shelf = "search"; query = ""; vm.loadHome(context, music, refresh = true) },
+                                        label = { Text(stringResource(I18nR.string.au10_music_tab_home)) },
+                                        leadingIcon = { Icon(painterResource(BaseR.drawable.apps_24px), null, Modifier.size(16.dp)) },
+                                    )
+                                }
+                                item(key = "chip-favorites") {
+                                    FilterChip(
+                                        selected = shelf == "favorites",
+                                        onClick = { shelf = "favorites" },
+                                        label = { Text(stringResource(I18nR.string.hc_favorites)) },
+                                        leadingIcon = { Icon(painterResource(BaseR.drawable.star_24px), null, Modifier.size(16.dp)) },
+                                    )
+                                }
                                 items(playlists.keys.toList(), key = { it }) { name ->
                                     InputChip(
                                         modifier = Modifier.heightIn(min = 36.dp),
@@ -906,10 +919,12 @@ fun YouTubePlaylistChipsRow(
     selectedUrl: String?,
     onSelectPlaylist: (YouTubePlaylistSummary) -> Unit,
     modifier: Modifier = Modifier,
+    musicThumbnails: List<String> = emptyList(),
+    videoThumbnails: List<String> = emptyList(),
 ) {
     if (userPlaylists.isEmpty()) return
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(I18nR.string.telos_youtube_tab_playlists), style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
@@ -929,9 +944,13 @@ fun YouTubePlaylistChipsRow(
                     when {
                         thumb.startsWith("//") -> "https:$thumb"
                         thumb.startsWith("http://") || thumb.startsWith("https://") -> thumb
-                        pl.id == "LM" || pl.id == "LL" -> "https://www.gstatic.com/youtube/media/ytm/images/pico_liked_music.png"
                         else -> null
                     }
+                }
+                val fallbackCollage = when (pl.id) {
+                    "LM" -> musicThumbnails
+                    "LL" -> videoThumbnails
+                    else -> emptyList()
                 }
                 Surface(
                     onClick = { onSelectPlaylist(pl) },
@@ -949,15 +968,33 @@ fun YouTubePlaylistChipsRow(
                                 .background(MaterialTheme.colorScheme.secondaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (formattedPlThumb != null) {
-                                AsyncImage(formattedPlThumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                            } else {
-                                Icon(
-                                    painterResource(if (pl.id == "LL") BaseR.drawable.video_library_24px else BaseR.drawable.music_note_24px),
-                                    null,
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.size(32.dp)
-                                )
+                            when {
+                                formattedPlThumb != null -> {
+                                    AsyncImage(formattedPlThumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                }
+                                fallbackCollage.size >= 4 -> {
+                                    Column(Modifier.fillMaxSize()) {
+                                        Row(Modifier.weight(1f).fillMaxWidth()) {
+                                            AsyncImage(fallbackCollage[0], null, contentScale = ContentScale.Crop, modifier = Modifier.weight(1f).fillMaxHeight())
+                                            AsyncImage(fallbackCollage[1], null, contentScale = ContentScale.Crop, modifier = Modifier.weight(1f).fillMaxHeight())
+                                        }
+                                        Row(Modifier.weight(1f).fillMaxWidth()) {
+                                            AsyncImage(fallbackCollage[2], null, contentScale = ContentScale.Crop, modifier = Modifier.weight(1f).fillMaxHeight())
+                                            AsyncImage(fallbackCollage[3], null, contentScale = ContentScale.Crop, modifier = Modifier.weight(1f).fillMaxHeight())
+                                        }
+                                    }
+                                }
+                                fallbackCollage.isNotEmpty() -> {
+                                    AsyncImage(fallbackCollage.first(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                }
+                                else -> {
+                                    Icon(
+                                        painterResource(if (pl.id == "LL") BaseR.drawable.video_library_24px else BaseR.drawable.music_note_24px),
+                                        null,
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.size(32.dp)
+                                    )
+                                }
                             }
                         }
                         Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
