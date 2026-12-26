@@ -1,0 +1,1 @@
+- fix(youtube): remove floating middle 3-icon bar and add 2x2 thumbnails to Favorites cards (#236)
