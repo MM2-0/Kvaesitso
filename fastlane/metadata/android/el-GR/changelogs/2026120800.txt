@@ -1,0 +1,1 @@
+- feat(stremio): fix Greek subtitle discovery, add Trailer button, upgrade player HUD icons (#229)
