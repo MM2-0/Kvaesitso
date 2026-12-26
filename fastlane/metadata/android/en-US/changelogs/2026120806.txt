@@ -1,0 +1,1 @@
+- fix(youtube): compact top 3-icon action bar to 36dp and tighten grid spacing (#235)
