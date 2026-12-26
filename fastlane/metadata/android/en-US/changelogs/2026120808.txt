@@ -1,0 +1,1 @@
+- feat(stremio): resume exact last-used stream and add in-player Switch Source & Next Episode buttons (#237)
