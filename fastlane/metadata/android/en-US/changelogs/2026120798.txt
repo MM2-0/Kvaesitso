@@ -1,0 +1,1 @@
+- feat(ui): animate WeatherArtwork icons and Akou idle listening orb (#227)
