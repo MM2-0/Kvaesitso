@@ -74,33 +74,153 @@ object TelosBuiltInIconPack {
     fun supportedPackageCount(): Int = APP_SPECS.size
 
     /**
-     * Wraps an Android app's monochrome (API 33+) or adaptive foreground drawable onto a matching
-     * Telos 2026 Light Gradient / Dark Obsidian plate. Returns null if Universal Auto-Theming is off
-     * or the drawable has no monochrome/adaptive foreground.
+     * Fast O(N) dominant brand color extraction over a small downsampled pixel buffer (e.g. 24x24).
+     * Ignores transparent, near-white, near-black, and low-saturation pixels so the resulting
+     * Rondo/Numix plate matches the app's true brand hue. Pure Kotlin for JVM unit testability.
      */
-    fun themeAppDrawable(
+    fun extractDominantBrandColor(
+        pixels: IntArray,
+        fallbackArgb: Int = 0xFF38BDF8.toInt(),
+    ): Int {
+        if (pixels.isEmpty()) return fallbackArgb
+        // Quantize hue into 24 buckets (15 degrees each) and accumulate saturation-weighted RGB.
+        val bucketWeight = FloatArray(24)
+        val bucketR = FloatArray(24)
+        val bucketG = FloatArray(24)
+        val bucketB = FloatArray(24)
+
+        for (px in pixels) {
+            val a = (px ushr 24) and 0xFF
+            if (a < 160) continue
+            val r = (px ushr 16) and 0xFF
+            val g = (px ushr 8) and 0xFF
+            val b = px and 0xFF
+
+            val maxC = maxOf(r, g, b)
+            val minC = minOf(r, g, b)
+            val delta = maxC - minC
+            if (maxC < 36 || minC > 225) continue // skip near-black / near-white
+            val sat = if (maxC == 0) 0f else delta.toFloat() / maxC.toFloat()
+            if (sat < 0.22f) continue // skip neutral grays
+
+            val hue = when {
+                delta == 0 -> 0f
+                maxC == r -> 60f * (((g - b).toFloat() / delta) % 6f)
+                maxC == g -> 60f * (((b - r).toFloat() / delta) + 2f)
+                else -> 60f * (((r - g).toFloat() / delta) + 4f)
+            }.let { if (it < 0f) it + 360f else it }
+
+            val bucket = ((hue / 15f).toInt()).coerceIn(0, 23)
+            val weight = sat * sat * (a / 255f)
+            bucketWeight[bucket] += weight
+            bucketR[bucket] += r * weight
+            bucketG[bucket] += g * weight
+            bucketB[bucket] += b * weight
+        }
+
+        var bestBucket = -1
+        var bestWeight = 0f
+        for (i in 0 until 24) {
+            if (bucketWeight[i] > bestWeight) {
+                bestWeight = bucketWeight[i]
+                bestBucket = i
+            }
+        }
+        if (bestBucket < 0 || bestWeight <= 0f) return fallbackArgb
+
+        val r = kotlin.math.round(bucketR[bestBucket] / bestWeight).toInt().coerceIn(0, 255)
+        val g = kotlin.math.round(bucketG[bestBucket] / bestWeight).toInt().coerceIn(0, 255)
+        val b = kotlin.math.round(bucketB[bestBucket] / bestWeight).toInt().coerceIn(0, 255)
+        return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+    }
+
+    /**
+     * Renders a tiny 24x24 sample of [drawable] (~0.3ms) and extracts its dominant brand color.
+     */
+    fun extractBrandColorFromDrawable(
+        drawable: Drawable,
+        fallbackArgb: Int = 0xFF38BDF8.toInt(),
+    ): Int {
+        return runCatching {
+            val sampleSize = 24
+            val bmp = android.graphics.Bitmap.createBitmap(
+                sampleSize,
+                sampleSize,
+                android.graphics.Bitmap.Config.ARGB_8888,
+            )
+            val canvas = android.graphics.Canvas(bmp)
+            val prevBounds = android.graphics.Rect(drawable.bounds)
+            drawable.setBounds(0, 0, sampleSize, sampleSize)
+            drawable.draw(canvas)
+            drawable.bounds = prevBounds
+            val pixels = IntArray(sampleSize * sampleSize)
+            bmp.getPixels(pixels, 0, sampleSize, 0, 0, sampleSize, sampleSize)
+            bmp.recycle()
+            extractDominantBrandColor(pixels, fallbackArgb)
+        }.getOrDefault(fallbackArgb)
+    }
+
+    /**
+     * Synthesizes a Rondo/Numix 2026 [StaticLauncherIcon] on the fly for ANY Android app:
+     * - Tier 1: Uses curated palette if [packageName] is in [APP_SPECS]
+     * - Tier 2: Uses API 33+ monochrome layer (tinted, 1.14x) or AdaptiveIconDrawable foreground (1.14x)
+     * - Tier 3: Wraps legacy non-adaptive drawable (0.86x) onto a brand-color Rondo/Numix gradient plate
+     */
+    fun synthesizeAppIcon(
         context: Context,
         packageName: String,
         sourceIcon: Drawable,
         fallbackSeedArgb: Int = 0xFF38BDF8.toInt(),
     ): StaticLauncherIcon? {
         if (!TelosIconThemeEngine.isUniversalAutoThemeEnabled(context)) return null
-        val monochrome = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && sourceIcon is AdaptiveIconDrawable) {
-            sourceIcon.monochrome
-        } else {
-            null
-        } ?: return null
 
         val palette = specForPackage(packageName)?.palette
-            ?: TelosIconThemeEngine.paletteFromSeed(fallbackSeedArgb)
+            ?: TelosIconThemeEngine.paletteFromSeed(
+                extractBrandColorFromDrawable(sourceIcon, fallbackSeedArgb)
+            )
         val colors = TelosIconThemeEngine.resolveColors(
             palette = palette,
             style = TelosIconThemeEngine.getStyle(context),
             isSystemDark = TelosIconThemeEngine.isSystemDarkMode(context),
         )
+        val background = StaticIconLayer(TelosIconThemeEngine.createBackgroundDrawable(colors), 1.0f)
+
+        // Tier 2a: Adaptive monochrome layer (API 33+)
+        val monochrome = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && sourceIcon is AdaptiveIconDrawable) {
+            sourceIcon.monochrome
+        } else {
+            null
+        }
+        if (monochrome != null) {
+            return StaticLauncherIcon(
+                foregroundLayer = StaticIconLayer(TelosIconThemeEngine.tintForegroundDrawable(monochrome, colors), 1.14f),
+                backgroundLayer = background,
+            )
+        }
+
+        // Tier 2b: Adaptive foreground layer (API 26+)
+        if (sourceIcon is AdaptiveIconDrawable) {
+            val fg = sourceIcon.foreground
+            if (fg != null) {
+                return StaticLauncherIcon(
+                    foregroundLayer = StaticIconLayer(fg, 1.14f),
+                    backgroundLayer = background,
+                )
+            }
+        }
+
+        // Tier 3: Legacy / non-adaptive icon framed cleanly on the Rondo/Numix plate
         return StaticLauncherIcon(
-            foregroundLayer = StaticIconLayer(TelosIconThemeEngine.tintForegroundDrawable(monochrome, colors), 1.14f),
-            backgroundLayer = StaticIconLayer(TelosIconThemeEngine.createBackgroundDrawable(colors), 1.0f),
+            foregroundLayer = StaticIconLayer(sourceIcon, 0.86f),
+            backgroundLayer = background,
         )
     }
+
+    /** Backwards-compatible alias for [synthesizeAppIcon]. */
+    fun themeAppDrawable(
+        context: Context,
+        packageName: String,
+        sourceIcon: Drawable,
+        fallbackSeedArgb: Int = 0xFF38BDF8.toInt(),
+    ): StaticLauncherIcon? = synthesizeAppIcon(context, packageName, sourceIcon, fallbackSeedArgb)
 }

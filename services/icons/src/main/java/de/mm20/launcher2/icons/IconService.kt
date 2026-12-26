@@ -67,8 +67,14 @@ class IconService(
     private val uiSettings: UiSettings,
 ) {
 
+    private val telosAutoIconProvider = de.mm20.launcher2.icons.providers.TelosAutoIconProvider(context)
+
     private val appReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
+            val pkg = intent?.data?.schemeSpecificPart
+            if (!pkg.isNullOrBlank()) {
+                telosAutoIconProvider.invalidatePackage(pkg)
+            }
             requestIconPackListUpdate()
         }
     }
@@ -161,6 +167,7 @@ class IconService(
                     if (!isAtLeastApiLevel(33)) {
                         providers.add(CompatIconProvider(context, settings.themedIcons))
                     }
+                    providers.add(telosAutoIconProvider)
                     providers.add(SystemIconProvider(context, settings.themedIcons))
                     providers.add(fallbackProvider)
                     cache.clear()
@@ -176,6 +183,18 @@ class IconService(
                     this@IconService.transformations.value = transformations
                 }
             }
+        }
+        scope.launch {
+            combine(
+                de.mm20.launcher2.search.TelosIconThemeEngine.style,
+                de.mm20.launcher2.search.TelosIconThemeEngine.universalAutoTheme,
+            ) { style, enabled -> style to enabled }
+                .distinctUntilChanged()
+                .collectLatest {
+                    telosAutoIconProvider.clearCache()
+                    cache.clear()
+                    iconPacksUpdated.tryEmit(Unit)
+                }
         }
         scope.launch {
             val constrained = de.mm20.launcher2.base.DevicePerformanceProfile.limitIconPreloading(context)
