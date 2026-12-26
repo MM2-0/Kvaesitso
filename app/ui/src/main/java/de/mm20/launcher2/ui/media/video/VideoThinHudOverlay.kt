@@ -119,6 +119,8 @@ internal fun VideoThinHudOverlay(
     onSeekTo: (Long) -> Unit,
     formatTime: (Long) -> String,
     modifier: Modifier = Modifier,
+    releaseYear: String? = null,
+    streamStatusText: String? = null,
 ) {
     val accent = de.mm20.launcher2.ui.media.stremio.StremioPlusPreferences.state.value.themeAccent.color
     Box(modifier.fillMaxSize()) {
@@ -135,14 +137,42 @@ internal fun VideoThinHudOverlay(
             IconButton(onClick = onClose) {
                 Icon(painterResource(BaseR.drawable.arrow_back_24px), contentDescription = stringResource(I18nR.string.hc_back), tint = Color.White)
             }
-            Text(
-                text = title,
-                color = Color.White,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Column(
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-            )
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = title,
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    val year = releaseYear?.takeIf { it.isNotBlank() && !title.contains(it) }
+                    if (year != null) {
+                        Text(
+                            text = "($year)",
+                            color = Color.White.copy(alpha = 0.72f),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                if (!streamStatusText.isNullOrBlank()) {
+                    Text(
+                        text = streamStatusText,
+                        color = Color.White.copy(alpha = 0.72f),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
 
             IconButton(onClick = onToggleCodecStats) {
                 Icon(

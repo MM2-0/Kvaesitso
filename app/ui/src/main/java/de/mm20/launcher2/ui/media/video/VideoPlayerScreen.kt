@@ -958,8 +958,21 @@ private fun PlayerContent(
         }
 
         if (controlsVisible && !inPictureInPicture && !isLocked) {
+            val torrentHudText = if (isTorrent) {
+                stringResource(
+                    I18nR.string.au_video_torrent_stats,
+                    torrent.peers,
+                    torrent.downloadBytesPerSecond / 1024,
+                    (torrent.progress * 100).toInt(),
+                )
+            } else null
+            val extractedYear = remember(title, currentFileName) {
+                Regex("""\b(19|20)\d{2}\b""").find(currentFileName)?.value
+            }
             VideoThinHudOverlay(
                 title = title.ifBlank { currentFileName },
+                releaseYear = extractedYear,
+                streamStatusText = torrentHudText,
                 player = player,
                 currentPositionMs = currentPositionMs,
                 durationMs = durationMs,
@@ -1145,17 +1158,6 @@ private fun PlayerContent(
                 Text(stringResource(I18nR.string.stremio_plus_skip_intro), color = Color.White)
             }
         }
-        if (isTorrent && !inPictureInPicture && controlsVisible && playbackStage != Player.STATE_BUFFERING) {
-            Text(
-                text = stringResource(
-                    I18nR.string.au_video_torrent_stats, torrent.peers, torrent.downloadBytesPerSecond / 1024, (torrent.progress * 100).toInt()
-                ),
-                color = Color(0xCCFFFFFF),
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 52.dp, end = 12.dp),
-            )
-        }
-
     }
 }
 
