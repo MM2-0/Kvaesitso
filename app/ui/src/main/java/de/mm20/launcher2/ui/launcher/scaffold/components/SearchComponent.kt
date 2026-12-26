@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -72,8 +74,31 @@ internal class SearchComponent(
         }
 
 
+        // Results arrive after the query changes. LazyColumn anchors to the first visible
+        // item, so rows added above it end up hidden. Stay at the top until the user scrolls.
+        var userScrolled by remember { mutableStateOf(false) }
+
+        LaunchedEffect(searchVM.searchQuery.value, searchVM.filters.value, isActive) {
+            userScrolled = false
+            snapshotFlow {
+                lazyListState.firstVisibleItemIndex to lazyListState.firstVisibleItemScrollOffset
+            }.collect { (index, offset) ->
+                if (!userScrolled && (index != 0 || offset != 0)) {
+                    lazyListState.requestScrollToItem(0, 0)
+                }
+            }
+        }
+
         val scrollConnection = remember(state) {
             object : NestedScrollConnection {
+                override fun onPreScroll(
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset {
+                    if (source == NestedScrollSource.UserInput) userScrolled = true
+                    return Offset.Zero
+                }
+
                 override fun onPostScroll(
                     consumed: Offset,
                     available: Offset,
@@ -123,6 +148,6 @@ internal class SearchComponent(
 
     override fun onPreDismiss(state: LauncherScaffoldState) {
         super.onPreDismiss(state)
-        state.isSearchBarFocused = false
+        state.isSearchBarF ocused = false
     }
 }
