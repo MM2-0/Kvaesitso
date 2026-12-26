@@ -1,0 +1,1 @@
+- feat(sync): SD card permission guard and 1-tap Quick Phone-to-Laptop Sync presets (#226)
