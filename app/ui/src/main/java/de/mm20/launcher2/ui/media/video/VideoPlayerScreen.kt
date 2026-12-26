@@ -994,10 +994,36 @@ private fun PlayerContent(
                 context.findActivity()?.intent?.getStringExtra("stremio_release_year")?.takeIf { it.isNotBlank() }
                     ?: Regex("""\b(19|20)\d{2}\b""").find(currentFileName)?.value
             }
+            val hasNextStremioEpisode = remember(stremioIntent) {
+                stremio && !stremioIntent?.getStringArrayListExtra("stremio_next_ids").isNullOrEmpty()
+            }
             VideoThinHudOverlay(
                 title = title.ifBlank { currentFileName },
                 releaseYear = extractedYear,
                 streamStatusText = torrentHudText,
+                onSwitchSource = if (stremio) {
+                    { player.pause(); onClose() }
+                } else null,
+                onNextEpisode = if (hasNextStremioEpisode) {
+                    {
+                        val activity = context.findActivity()
+                        if (activity != null) {
+                            player.pause()
+                            playbackIoScope.launch {
+                                val nextIntent = de.mm20.launcher2.ui.media.stremio.StremioEpisodeContinuation.next(
+                                    context.applicationContext,
+                                    android.content.Intent(activity.intent),
+                                )
+                                if (nextIntent != null) {
+                                    withContext(Dispatchers.Main) {
+                                        activity.startActivity(nextIntent)
+                                        activity.finish()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else null,
                 player = player,
                 currentPositionMs = currentPositionMs,
                 durationMs = durationMs,

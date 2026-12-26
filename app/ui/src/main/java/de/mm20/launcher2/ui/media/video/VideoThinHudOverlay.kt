@@ -121,6 +121,8 @@ internal fun VideoThinHudOverlay(
     modifier: Modifier = Modifier,
     releaseYear: String? = null,
     streamStatusText: String? = null,
+    onSwitchSource: (() -> Unit)? = null,
+    onNextEpisode: (() -> Unit)? = null,
 ) {
     val accent = de.mm20.launcher2.ui.media.stremio.StremioPlusPreferences.state.value.themeAccent.color
     Box(modifier.fillMaxSize()) {
@@ -380,6 +382,38 @@ internal fun VideoThinHudOverlay(
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                     )
+                }
+
+                if (onSwitchSource != null) {
+                    Surface(
+                        onClick = onSwitchSource,
+                        shape = CircleShape,
+                        color = Color.White.copy(alpha = 0.08f),
+                        border = androidx.compose.foundation.BorderStroke(0.5.dp, Color.White.copy(alpha = 0.18f)),
+                    ) {
+                        Icon(
+                            painterResource(BaseR.drawable.video_library_24px),
+                            contentDescription = stringResource(I18nR.string.au22_stremio_streams),
+                            tint = Color.White.copy(alpha = 0.92f),
+                            modifier = Modifier.padding(9.dp).size(19.dp),
+                        )
+                    }
+                }
+
+                if (onNextEpisode != null) {
+                    Surface(
+                        onClick = onNextEpisode,
+                        shape = CircleShape,
+                        color = accent.copy(alpha = 0.16f),
+                        border = androidx.compose.foundation.BorderStroke(0.75.dp, accent.copy(alpha = 0.45f)),
+                    ) {
+                        Icon(
+                            painterResource(BaseR.drawable.skip_next_24px),
+                            contentDescription = stringResource(I18nR.string.hc_next),
+                            tint = Color.White,
+                            modifier = Modifier.padding(9.dp).size(19.dp),
+                        )
+                    }
                 }
 
                 Surface(

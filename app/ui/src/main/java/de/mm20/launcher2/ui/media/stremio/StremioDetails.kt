@@ -98,9 +98,13 @@ internal fun DetailPage(vm: StremioViewModel, d: DetailState) {
                                     playbackPrefs?.let { de.mm20.launcher2.comms.stremio.StremioStreamFilter.apply(raw, it) }
                                         ?: de.mm20.launcher2.comms.stremio.StremioStreamFilter.sortStreams(raw, state.lastUsed)
                                 }.orEmpty()
-                                val playable = ranked.firstOrNull {
-                                    it.kind != StreamItem.Kind.Unsupported && it.kind != StreamItem.Kind.External
-                                } ?: ranked.firstOrNull { it.kind != StreamItem.Kind.Unsupported }
+                                val exactLastUsed = state?.lastUsed?.let { lastKey ->
+                                    state.items.firstOrNull { it.streamKey() == lastKey && it.kind != StreamItem.Kind.Unsupported }
+                                }
+                                val playable = exactLastUsed
+                                    ?: ranked.firstOrNull {
+                                        it.kind != StreamItem.Kind.Unsupported && it.kind != StreamItem.Kind.External
+                                    } ?: ranked.firstOrNull { it.kind != StreamItem.Kind.Unsupported }
                                 if (state != null && playable != null) vm.play(context, playable, state) { opened ->
                                     if (!opened) Toast.makeText(context, I18nR.string.au22_stremio_unsupported, Toast.LENGTH_SHORT).show()
                                 } else vm.showStreams(meta, null, sheet = false)
