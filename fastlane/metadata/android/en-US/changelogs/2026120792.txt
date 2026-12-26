@@ -1,0 +1,1 @@
+- fix(sync): add 3-step Syncthing setup guide (EN/EL), fix acceptPending folder ID & REST startup readiness (#221)
