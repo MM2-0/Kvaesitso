@@ -54,8 +54,8 @@ jobs:
         env:
           GRADLE_OPTS: "-Xmx6144m -XX:MaxMetaspaceSize=1536m -XX:+UseG1GC"
         run: >-
-          ./gradlew :app:app:bundleDefaultRelease --no-configuration-cache --no-daemon
-          --max-workers=1 --stacktrace -Dorg.gradle.parallel=false
+          ./gradlew :app:app:bundleDefaultRelease --no-daemon
+          --max-workers=2 --stacktrace -Dorg.gradle.parallel=true
           -Pkotlin.compiler.execution.strategy=in-process
           '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8'
 

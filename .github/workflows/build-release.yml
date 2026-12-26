@@ -148,8 +148,8 @@ jobs:
           GRADLE_OPTS: "-Xmx5g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC"
         run: >-
           ./gradlew :app:app:assembleDefaultRelease -Ptelos.abi=${{ matrix.abi }}
-          --no-configuration-cache --no-daemon --max-workers=1 --stacktrace --console=plain
-          -Dorg.gradle.parallel=false -Pkotlin.compiler.execution.strategy=in-process
+          --no-daemon --max-workers=2 --stacktrace --console=plain
+          -Dorg.gradle.parallel=true -Pkotlin.compiler.execution.strategy=in-process
           '-Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8'
 
       - name: Verify packaged native ABIs

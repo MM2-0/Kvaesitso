@@ -41,8 +41,8 @@ jobs:
 
       - name: Build F-Droid Release APK
         run: >-
-          ./gradlew :app:app:assembleFdroidRelease --no-configuration-cache --no-daemon
-          --max-workers=1 --stacktrace -Dorg.gradle.parallel=false
+          ./gradlew :app:app:assembleFdroidRelease --no-daemon
+          --max-workers=2 --stacktrace -Dorg.gradle.parallel=true
           -Pkotlin.compiler.execution.strategy=in-process
           '-Dorg.gradle.jvmargs=-Xmx7g -Dfile.encoding=UTF-8'
 
