@@ -116,6 +116,18 @@ internal fun DetailPage(vm: StremioViewModel, d: DetailState) {
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(if (isSaved) I18nR.string.au22_stremio_saved else I18nR.string.au22_stremio_save))
                         }
+                        FilledTonalButton(onClick = {
+                            val query = android.net.Uri.encode("${meta.name} ${meta.releaseInfo.orEmpty()} official trailer".trim())
+                            val intent = android.content.Intent(
+                                android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse("https://www.youtube.com/results?search_query=$query"),
+                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                            runCatching { context.startActivity(intent) }
+                        }) {
+                            Icon(painterResource(BaseR.drawable.movie_24px), contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Trailer")
+                        }
                     }
                     meta.description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                     if (meta.cast.isNotEmpty()) Text(meta.cast.take(8).joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

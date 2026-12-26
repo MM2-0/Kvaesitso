@@ -260,7 +260,7 @@ private fun PlayerContent(
                 if (lang.length == 0 || lang == VideoPrefs.LANG_OFF) return emptyArray()
                 val base = lang.split("-")[0].lowercase()
                 return when (base) {
-                    "el" -> arrayOf("el", "ell", "gre")
+                    "el" -> arrayOf("el", "ell", "gre", "greek")
                     "en" -> arrayOf("en", "eng")
                     "de" -> arrayOf("de", "deu", "ger")
                     "es" -> arrayOf("es", "spa")
@@ -280,8 +280,12 @@ private fun PlayerContent(
                 }
             }
 
-            val audioLangs = playbackRuntime?.first?.audioLanguages?.toTypedArray() ?: expandLangs(resolvedAudioLang)
-            val subLangs = playbackRuntime?.first?.subtitleLanguages?.toTypedArray() ?: expandLangs(resolvedSubLang)
+            val audioLangs = playbackRuntime?.first?.audioLanguages
+                ?.flatMap { expandLangs(it).toList() }?.distinct()?.toTypedArray()
+                ?: expandLangs(resolvedAudioLang)
+            val subLangs = playbackRuntime?.first?.subtitleLanguages
+                ?.flatMap { expandLangs(it).toList() }?.distinct()?.toTypedArray()
+                ?: expandLangs(resolvedSubLang)
 
             trackSelectionParameters = videoTrackLanguages(
                 trackSelectionParameters, audioLangs, subLangs,
@@ -719,8 +723,10 @@ private fun PlayerContent(
         if (privateMode) return@LaunchedEffect
         val item = player.currentMediaItem ?: return@LaunchedEffect
         val config = VideoServices.config()
-        val query = SubtitleService.queryFor(context, item.localConfiguration?.uri, currentFileName,
-            playbackRuntime?.first?.subtitleLanguages?.joinToString(",") ?: config.languages)
+        val subLangQuery = playbackRuntime?.first?.subtitleLanguages
+            ?.flatMap { lang -> if (lang.lowercase().startsWith("el")) listOf("el", "ell", "gre") else listOf(lang) }
+            ?.distinct()?.joinToString(",") ?: config.languages
+        val query = SubtitleService.queryFor(context, item.localConfiguration?.uri, currentFileName, subLangQuery)
         val key = SubtitleFiles.videoKey(currentFileName, query.byteSize)
         currentVideoKey = key
         if (item.localConfiguration?.subtitleConfigurations?.isNotEmpty() == true) return@LaunchedEffect

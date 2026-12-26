@@ -292,20 +292,50 @@ internal fun VideoThinHudOverlay(
             )
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                IconButton(onClick = onLockScreen) {
-                    Icon(painterResource(BaseR.drawable.lock_24px), contentDescription = "Lock Controls", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(20.dp))
+                Surface(
+                    onClick = onLockScreen,
+                    shape = CircleShape,
+                    color = Color.White.copy(alpha = 0.08f),
+                    border = androidx.compose.foundation.BorderStroke(0.5.dp, Color.White.copy(alpha = 0.18f)),
+                ) {
+                    Icon(
+                        painterResource(BaseR.drawable.lock_24px),
+                        contentDescription = "Lock Controls",
+                        tint = Color.White.copy(alpha = 0.92f),
+                        modifier = Modifier.padding(9.dp).size(19.dp),
+                    )
                 }
 
-                IconButton(onClick = onCycleAspect) {
-                    Icon(painterResource(BaseR.drawable.fit_page_height_24px), contentDescription = "Aspect Ratio", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(20.dp))
+                Surface(
+                    onClick = onCycleAspect,
+                    shape = CircleShape,
+                    color = Color.White.copy(alpha = 0.08f),
+                    border = androidx.compose.foundation.BorderStroke(0.5.dp, Color.White.copy(alpha = 0.18f)),
+                ) {
+                    Icon(
+                        painterResource(BaseR.drawable.aspect_ratio_24px),
+                        contentDescription = "Aspect Ratio",
+                        tint = Color.White.copy(alpha = 0.92f),
+                        modifier = Modifier.padding(9.dp).size(19.dp),
+                    )
                 }
 
-                IconButton(onClick = onToggleSubtitles) {
-                    Icon(painterResource(BaseR.drawable.description_24px), contentDescription = stringResource(I18nR.string.hc_subtitles_2), tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(20.dp))
+                Surface(
+                    onClick = onToggleSubtitles,
+                    shape = CircleShape,
+                    color = accent.copy(alpha = 0.16f),
+                    border = androidx.compose.foundation.BorderStroke(0.75.dp, accent.copy(alpha = 0.45f)),
+                ) {
+                    Icon(
+                        painterResource(BaseR.drawable.closed_caption_24px),
+                        contentDescription = stringResource(I18nR.string.hc_subtitles_2),
+                        tint = Color.White,
+                        modifier = Modifier.padding(9.dp).size(20.dp),
+                    )
                 }
 
                 Surface(
@@ -318,12 +348,22 @@ internal fun VideoThinHudOverlay(
                         text = playbackSpeedLabel(speed),
                         color = Color.White,
                         style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                     )
                 }
 
-                IconButton(onClick = onPictureInPicture) {
-                    Icon(painterResource(BaseR.drawable.crop_square_24px), contentDescription = "Picture in Picture", tint = Color.White.copy(alpha = 0.88f), modifier = Modifier.size(20.dp))
+                Surface(
+                    onClick = onPictureInPicture,
+                    shape = CircleShape,
+                    color = Color.White.copy(alpha = 0.08f),
+                    border = androidx.compose.foundation.BorderStroke(0.5.dp, Color.White.copy(alpha = 0.18f)),
+                ) {
+                    Icon(
+                        painterResource(BaseR.drawable.picture_in_picture_alt_24px),
+                        contentDescription = "Picture in Picture",
+                        tint = Color.White.copy(alpha = 0.92f),
+                        modifier = Modifier.padding(9.dp).size(19.dp),
+                    )
                 }
             }
         }
