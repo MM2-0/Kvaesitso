@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telos_sync_guide_title">How Syncthing P2P Sync Works</string>
+    <string name="telos_sync_guide_subtitle">Direct device-to-device sync with no cloud server required</string>
+    <string name="telos_sync_guide_step1_title">1. Share your Device ID</string>
+    <string name="telos_sync_guide_step1_desc">Copy this phone\'s Device ID below and add it in Syncthing on your PC or other phone.</string>
+    <string name="telos_sync_guide_step2_title">2. Add the other device</string>
+    <string name="telos_sync_guide_step2_desc">Paste the other device\'s ID in the Devices section below and tap Add Device.</string>
+    <string name="telos_sync_guide_step3_title">3. Share or accept a folder</string>
+    <string name="telos_sync_guide_step3_desc">Tap Share Local Folder to sync from this phone, or tap Refresh to accept an incoming folder.</string>
+    <string name="telos_sync_guide_toggle_show">Show setup guide</string>
+    <string name="telos_sync_guide_toggle_hide">Hide setup guide</string>
+    <string name="telos_sync_status_running">Running · %1$d devices · %2$d folders</string>
+    <string name="telos_sync_device_added">Device added</string>
+    <string name="telos_sync_folder_shared">Folder added to Syncthing</string>
+</resources>

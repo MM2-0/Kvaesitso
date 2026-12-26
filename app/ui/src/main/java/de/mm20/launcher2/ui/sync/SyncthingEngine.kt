@@ -71,13 +71,21 @@ internal class SyncthingEngine(private val context: Context) {
         json("POST", "/rest/config/devices", device)
     }
 
-    suspend fun shareFolder(label: String, path: String, type: String, deviceIds: List<String>) = withContext(Dispatchers.IO) {
+    suspend fun shareFolder(
+        label: String,
+        path: String,
+        type: String,
+        deviceIds: List<String>,
+        explicitFolderId: String? = null,
+    ) = withContext(Dispatchers.IO) {
         File(path).mkdirs()
         val devices = JSONArray()
         deviceIds.filter { it.isNotBlank() }.forEach { devices.put(JSONObject().put("deviceID", it)) }
+        val resolvedId = explicitFolderId?.takeIf { it.isNotBlank() }
+            ?: (SyncthingFolders.folderId(label) + "-" + UUID.randomUUID().toString().take(8))
         val body = JSONObject()
-            .put("id", SyncthingFolders.folderId(label) + "-" + UUID.randomUUID().toString().take(8))
-            .put("label", label)
+            .put("id", resolvedId)
+            .put("label", label.ifBlank { resolvedId })
             .put("path", path)
             .put("type", type)
             .put("devices", devices)
@@ -87,7 +95,13 @@ internal class SyncthingEngine(private val context: Context) {
     }
 
     suspend fun acceptPending(folder: SyncthingPending, path: String, type: String) = withContext(Dispatchers.IO) {
-        shareFolder(folder.label.ifBlank { folder.id }, path, type, listOf(folder.from).filter { it.isNotBlank() })
+        shareFolder(
+            label = folder.label.ifBlank { folder.id },
+            path = path,
+            type = type,
+            deviceIds = listOf(folder.from).filter { it.isNotBlank() },
+            explicitFolderId = folder.id,
+        )
     }
 
     private fun startLocked() {
@@ -106,7 +120,10 @@ internal class SyncthingEngine(private val context: Context) {
         repeat(40) {
             if (gui.isFile) {
                 apiKey = Regex("<apikey>([^<]+)</apikey>").find(gui.readText())?.groupValues?.get(1).orEmpty()
-                if (apiKey.isNotBlank()) return
+                if (apiKey.isNotBlank()) {
+                    // Wait until the local REST API actually accepts connections.
+                    if (runCatching { json("GET", "/rest/system/ping") }.isSuccess) return
+                }
             }
             Thread.sleep(250)
         }

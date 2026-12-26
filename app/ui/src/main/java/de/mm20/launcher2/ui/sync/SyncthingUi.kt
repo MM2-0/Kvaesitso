@@ -60,25 +60,79 @@ internal fun SyncthingHome() {
         }
     }
     LaunchedEffect(Unit) { reload() }
+    val remoteDevices = remember(devices, deviceId) { devices.filter { it.id != deviceId } }
+    var showGuide by remember { mutableStateOf(true) }
+    LaunchedEffect(remoteDevices.size, folders.size) {
+        if (remoteDevices.isNotEmpty() && folders.isNotEmpty()) showGuide = false
+    }
+
     if (loading && folders.isEmpty() && error == null) {
         Text(stringResource(I18nR.string.telos_sync_syncthing_starting))
         LinearProgressIndicator(Modifier.fillMaxWidth())
         return
     }
-    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    error?.let { err ->
+        Column(Modifier.fillMaxWidth().telosTechSurface().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            OutlinedButton({ reload() }) { Text(stringResource(I18nR.string.hc_refresh)) }
+        }
+    }
+
+    // Step-by-step interactive Syncthing setup guide (using native Telos surfaces)
+    Column(Modifier.fillMaxWidth().telosTechSurface().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(I18nR.string.telos_sync_guide_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(I18nR.string.telos_sync_guide_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            TextButton({ showGuide = !showGuide }) {
+                Text(stringResource(if (showGuide) I18nR.string.telos_sync_guide_toggle_hide else I18nR.string.telos_sync_guide_toggle_show))
+            }
+        }
+        if (showGuide) {
+            SyncthingGuideStep(
+                done = deviceId.isNotBlank(),
+                title = stringResource(I18nR.string.telos_sync_guide_step1_title),
+                description = stringResource(I18nR.string.telos_sync_guide_step1_desc),
+            )
+            SyncthingGuideStep(
+                done = remoteDevices.isNotEmpty(),
+                title = stringResource(I18nR.string.telos_sync_guide_step2_title),
+                description = stringResource(I18nR.string.telos_sync_guide_step2_desc),
+            )
+            SyncthingGuideStep(
+                done = folders.isNotEmpty(),
+                title = stringResource(I18nR.string.telos_sync_guide_step3_title),
+                description = stringResource(I18nR.string.telos_sync_guide_step3_desc),
+            )
+        }
+    }
+
     Column(Modifier.fillMaxWidth().telosTechSurface().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SyncIcon(BaseR.drawable.share_24px)
             Column(Modifier.weight(1f)) {
                 Text(stringResource(I18nR.string.telos_sync_this_device), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(I18nR.string.telos_sync_status_running, remoteDevices.size, folders.size),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
                 Text(deviceId.ifBlank { "…" }, style = MaterialTheme.typography.bodySmall)
             }
         }
-        OutlinedButton({
-            context.getSystemService(ClipboardManager::class.java)
-                ?.setPrimaryClip(ClipData.newPlainText("Syncthing", deviceId))
-            Toast.makeText(context, I18nR.string.telos_shizuku_copied, Toast.LENGTH_SHORT).show()
-        }, enabled = deviceId.isNotBlank()) { Text(stringResource(I18nR.string.telos_sync_copy_id)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton({
+                context.getSystemService(ClipboardManager::class.java)
+                    ?.setPrimaryClip(ClipData.newPlainText("Syncthing", deviceId))
+                Toast.makeText(context, I18nR.string.telos_shizuku_copied, Toast.LENGTH_SHORT).show()
+            }, enabled = deviceId.isNotBlank()) { Text(stringResource(I18nR.string.telos_sync_copy_id)) }
+            OutlinedButton({ reload() }, enabled = !loading) { Text(stringResource(I18nR.string.hc_refresh)) }
+        }
     }
     TelosCyberSectionLabel(stringResource(I18nR.string.telos_sync_folders, folders.size))
     folders.forEach { folder ->
@@ -87,23 +141,28 @@ internal fun SyncthingHome() {
                 SyncIcon(BaseR.drawable.folder_24px)
                 Column {
                     Text(folder.label.ifBlank { folder.id }, style = MaterialTheme.typography.titleMedium)
-                    Text(folder.path, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${folder.path} · ${folder.type}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
     }
     Button({ share = true }, Modifier.fillMaxWidth()) { Text(stringResource(I18nR.string.telos_sync_share_local)) }
-    TelosCyberSectionLabel(stringResource(I18nR.string.telos_sync_devices, devices.size))
+    TelosCyberSectionLabel(stringResource(I18nR.string.telos_sync_devices, remoteDevices.size))
     Text(stringResource(I18nR.string.telos_sync_add_device_hint), style = MaterialTheme.typography.bodySmall)
     Field(stringResource(I18nR.string.telos_sync_device_id), peer) { peer = it }
     OutlinedButton({
         scope.launch {
-            runCatching { withContext(Dispatchers.IO) { engine.addDevice(peer, "") } }
-            peer = ""
-            reload()
+            val ok = runCatching { withContext(Dispatchers.IO) { engine.addDevice(peer, "") } }.isSuccess
+            if (ok) {
+                Toast.makeText(context, I18nR.string.telos_sync_device_added, Toast.LENGTH_SHORT).show()
+                peer = ""
+                reload()
+            } else {
+                Toast.makeText(context, I18nR.string.telos_sync_syncthing_error, Toast.LENGTH_SHORT).show()
+            }
         }
     }, enabled = peer.length >= 16) { Text(stringResource(I18nR.string.telos_sync_add_device)) }
-    devices.forEach { Text("• ${it.name}", style = MaterialTheme.typography.bodyMedium) }
+    remoteDevices.forEach { Text("• ${it.name} (${it.id.take(7)}…)", style = MaterialTheme.typography.bodyMedium) }
     if (pending.isNotEmpty()) {
         TelosCyberSectionLabel(stringResource(I18nR.string.telos_sync_pending_folders))
         pending.forEach { item ->
@@ -112,7 +171,8 @@ internal fun SyncthingHome() {
     }
     if (share) FolderWizard(send = true, receive = true, onDismiss = { share = false }) { label, path, type ->
         scope.launch {
-            runCatching { withContext(Dispatchers.IO) { engine.shareFolder(label, path, type, devices.map { it.id }) } }
+            val ok = runCatching { withContext(Dispatchers.IO) { engine.shareFolder(label, path, type, remoteDevices.map { it.id }) } }.isSuccess
+            if (ok) Toast.makeText(context, I18nR.string.telos_sync_folder_shared, Toast.LENGTH_SHORT).show()
             share = false
             reload()
         }
@@ -120,10 +180,26 @@ internal fun SyncthingHome() {
     receive?.let { item ->
         FolderWizard(send = false, receive = true, onDismiss = { receive = null }) { _, path, type ->
             scope.launch {
-                runCatching { withContext(Dispatchers.IO) { engine.acceptPending(item, path, type) } }
+                val ok = runCatching { withContext(Dispatchers.IO) { engine.acceptPending(item, path, type) } }.isSuccess
+                if (ok) Toast.makeText(context, I18nR.string.telos_sync_folder_shared, Toast.LENGTH_SHORT).show()
                 receive = null
                 reload()
             }
+        }
+    }
+}
+
+@Composable
+private fun SyncthingGuideStep(done: Boolean, title: String, description: String) {
+    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = if (done) "✓" else "•",
+            style = MaterialTheme.typography.titleSmall,
+            color = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.labelLarge)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
