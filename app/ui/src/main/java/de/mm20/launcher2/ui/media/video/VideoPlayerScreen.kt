@@ -693,11 +693,19 @@ private fun PlayerContent(
 
     var subtitleMenu by remember { mutableStateOf(false) }
     var showOnlineSubtitles by remember { mutableStateOf(false) }
+    var subtitleSizeScale by remember { mutableFloatStateOf(1.0f) }
+    var subtitleDelayMs by remember { mutableLongStateOf(0L) }
     if (subtitleMenu) SubtitleSelectionSheet(
         player = player,
         onDismiss = { subtitleMenu = false },
         onFile = { subtitleMenu = false; subtitlePicker.launch("*/*") },
         onOnline = { subtitleMenu = false; showOnlineSubtitles = true },
+        subtitleSizeScale = subtitleSizeScale,
+        onSubtitleSizeChange = { scale -> subtitleSizeScale = scale },
+        subtitleDelayMs = subtitleDelayMs,
+        onSubtitleDelayChange = { delay ->
+            subtitleDelayMs = delay.coerceIn(-15_000L, 15_000L)
+        },
     )
     DisposableEffect(player) {
         var shownId = player.currentMediaItem?.mediaId
@@ -957,6 +965,11 @@ private fun PlayerContent(
             VideoCodecStatsOverlay(player, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 64.dp, end = 16.dp))
         }
 
+        LaunchedEffect(subtitleSizeScale, playerView) {
+            playerView?.subtitleView?.setFractionalTextSize(
+                androidx.media3.ui.SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * subtitleSizeScale
+            )
+        }
         if (controlsVisible && !inPictureInPicture && !isLocked) {
             val torrentHudText = if (isTorrent) {
                 stringResource(
@@ -967,7 +980,8 @@ private fun PlayerContent(
                 )
             } else null
             val extractedYear = remember(title, currentFileName) {
-                Regex("""\b(19|20)\d{2}\b""").find(currentFileName)?.value
+                context.findActivity()?.intent?.getStringExtra("stremio_release_year")?.takeIf { it.isNotBlank() }
+                    ?: Regex("""\b(19|20)\d{2}\b""").find(currentFileName)?.value
             }
             VideoThinHudOverlay(
                 title = title.ifBlank { currentFileName },
@@ -1103,8 +1117,31 @@ private fun PlayerContent(
                 modifier = Modifier.align(Alignment.Center).background(Color(0x99000000), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).padding(horizontal = 20.dp, vertical = 10.dp),
             )
         }
+        var stalledZeroPeers by remember { mutableStateOf(false) }
+        LaunchedEffect(isTorrent, playbackStage, torrent.peers) {
+            if (isTorrent && playbackStage == Player.STATE_BUFFERING && torrent.peers == 0) {
+                delay(12_000)
+                stalledZeroPeers = true
+            } else {
+                stalledZeroPeers = false
+            }
+        }
         if (isTorrent && !inPictureInPicture && !playbackError && playbackStage == Player.STATE_BUFFERING) {
-            TorrentConnectionCard(torrent, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 52.dp, end = 12.dp))
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 52.dp, end = 12.dp),
+            ) {
+                TorrentConnectionCard(torrent)
+                if (stalledZeroPeers) {
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = { player.pause(); onClose() },
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.7f)),
+                    ) {
+                        Text(stringResource(I18nR.string.au22_stremio_streams), color = Color.White)
+                    }
+                }
+            }
         } else if (!isTorrent && !inPictureInPicture && !playbackError && playbackStage == Player.STATE_BUFFERING) {
             val bufPct = player.bufferedPercentage.coerceIn(0, 100)
             val resLabel = player.videoSize.height.takeIf { it > 0 }?.let { h ->

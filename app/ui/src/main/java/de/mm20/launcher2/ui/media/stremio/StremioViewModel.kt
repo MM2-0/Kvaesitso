@@ -588,6 +588,7 @@ class StremioViewModel : ViewModel(), KoinComponent {
                 .putExtra("stremio_user_agent", stream.userAgent)
                 .putExtra("stremio_playback", true)
                 .putExtra("stremio_shared_server", sharedTorrent != null)
+                .putExtra("stremio_release_year", detail.value?.meta?.releaseInfo?.take(4).orEmpty())
                 .putStringArrayListExtra(VideoPlayerActivity.EXTRA_SUB_URLS, ArrayList(subtitles.map { it.url }))
                 .putStringArrayListExtra(VideoPlayerActivity.EXTRA_SUB_LANGS, ArrayList(subtitles.map { it.lang }))
                 .putStringArrayListExtra(VideoPlayerActivity.EXTRA_SUB_LABELS, ArrayList(subtitles.map { it.label.orEmpty() }))

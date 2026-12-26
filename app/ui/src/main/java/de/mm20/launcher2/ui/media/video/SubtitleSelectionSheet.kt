@@ -47,7 +47,16 @@ internal fun cycleSubtitle(player: Player, direction: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SubtitleSelectionSheet(player: Player, onDismiss: () -> Unit, onFile: () -> Unit, onOnline: () -> Unit) {
+internal fun SubtitleSelectionSheet(
+    player: Player,
+    onDismiss: () -> Unit,
+    onFile: () -> Unit,
+    onOnline: () -> Unit,
+    subtitleSizeScale: Float = 1.0f,
+    onSubtitleSizeChange: (Float) -> Unit = {},
+    subtitleDelayMs: Long = 0L,
+    onSubtitleDelayChange: (Long) -> Unit = {},
+) {
     var revision by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
     DisposableEffect(player) {
@@ -73,6 +82,35 @@ internal fun SubtitleSelectionSheet(player: Player, onDismiss: () -> Unit, onFil
     TelosBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.9f).navigationBarsPadding().padding(horizontal = 16.dp)) {
             Text(stringResource(I18nR.string.hc_subtitles), style = MaterialTheme.typography.titleLarge)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                listOf("S" to 0.85f, "M" to 1.0f, "L" to 1.25f).forEach { (label, scale) ->
+                    FilterChip(
+                        selected = kotlin.math.abs(subtitleSizeScale - scale) < 0.05f,
+                        onClick = { onSubtitleSizeChange(scale) },
+                        label = { Text(label) },
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                OutlinedButton(
+                    onClick = { onSubtitleDelayChange(subtitleDelayMs - 500L) },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                ) { Text("-0.5s") }
+                TextButton(
+                    onClick = { onSubtitleDelayChange(0L) },
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                ) {
+                    val sec = subtitleDelayMs / 1000.0
+                    Text(String.format(Locale.US, "%+.1fs", sec))
+                }
+                OutlinedButton(
+                    onClick = { onSubtitleDelayChange(subtitleDelayMs + 500L) },
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                ) { Text("+0.5s") }
+            }
             LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
                 item {
                     OutlinedTextField(query, { query = it }, label = { Text(stringResource(I18nR.string.hc_search)) },
