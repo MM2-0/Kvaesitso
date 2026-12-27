@@ -195,6 +195,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -207,6 +208,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">Το σύμβολο θέσης \'${1}\' λείπει σε αυτήν τη διεύθυνση URL</string>
     <string name="websearch_dialog_replace_icon">Αντικατάσταση εικονιδίου</string>
     <string name="websearch_dialog_delete_icon">Διαγραφή εικονιδίου</string>
@@ -283,9 +285,7 @@
     <string name="login_flow_login">Είσοδος</string>
     <string name="disclaimer">Αποποίηση ευθυνών</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Συναλλαγματικές ισοτιμίες όπως δημοσιεύονται μία φορά την ημέρα από την Ευρωπαϊκή Κεντρική Τράπεζα. Όλες οι πληροφορίες παρέχονται «ως έχουν» χωρίς κανενός είδους εγγύηση. Δεν αναλαμβάνεται καμία ευθύνη για αυτές τις πληροφορίες.
-\n
-\nΤελευταία ενημέρωση: %1$s</string>
+    <string name="disclaimer_currency_converter">Συναλλαγματικές ισοτιμίες όπως δημοσιεύονται μία φορά την ημέρα από την Ευρωπαϊκή Κεντρική Τράπεζα. Όλες οι πληροφορίες παρέχονται «ως έχουν» χωρίς κανενός είδους εγγύηση. Δεν αναλαμβάνεται καμία ευθύνη για αυτές τις πληροφορίες. \n \nΤελευταία ενημέρωση: %1$s</string>
     <string name="show_all">Εμφάνιση όλων</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Σήμερα</string>
