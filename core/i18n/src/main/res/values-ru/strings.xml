@@ -168,7 +168,7 @@
     <!-- Warning message that is shown when a user attempts to delete a directory -->
     <string name="alert_delete_directory">Каталог %1$s и всё его содержимое будут удалены навсегда. Продолжить?</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">Файл %1$s будет удалён навсегда. Продолжить\?</string>
+    <string name="alert_delete_file">Файл %1$s будет удалён навсегда. Продолжить?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
     <string name="alert_delete_shortcut">Ярлык %1$s будет удалён навсегда. Продолжить?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
@@ -197,6 +197,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -209,6 +210,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">В этом адресе отсутствует заполнитель \'${1}\'</string>
     <string name="websearch_dialog_replace_icon">Заменить иконку</string>
     <string name="websearch_dialog_delete_icon">Удалить иконку</string>
@@ -285,9 +287,7 @@
     <string name="login_flow_login">Войти</string>
     <string name="disclaimer">Отказ от ответственности</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Обменные курсы публикуются один раз в день Европейским центральным банком. Вся информация предоставляется «как есть», без каких-либо гарантий. Мы не несём никакой ответственности за эту информацию.
-\n
-\nПоследнее обновление: %1$s</string>
+    <string name="disclaimer_currency_converter">Обменные курсы публикуются один раз в день Европейским центральным банком. Вся информация предоставляется «как есть», без каких-либо гарантий. Мы не несём никакой ответственности за эту информацию. \n \nПоследнее обновление: %1$s</string>
     <string name="show_all">Показать все</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Сегодня</string>
