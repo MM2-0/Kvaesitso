@@ -232,4 +232,6 @@
     <plurals name="unit_tebibyte">
     </plurals>
     <string name="unit_cubic_inch_symbol"></string>
+    <plurals name="unit_megabyte">
+    </plurals>
 </resources>
