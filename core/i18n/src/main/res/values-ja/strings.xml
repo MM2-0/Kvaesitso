@@ -55,7 +55,7 @@
     <string name="battery_part_charging">充電中</string>
     <string name="search_action_email">メール</string>
     <string name="search_bar_placeholder">検索</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="default_websearch_3_name">Play ストア</string>
     <string name="login_flow_continue">続行</string>
     <string name="disclaimer_currency_converter">ヨーロッパ中央銀行が1日1回公表する為替レートです。すべての情報は、いかなる保証もなく「そのまま」提供されます。これらの情報に対する責任は負いません。 \n \n最終更新: %1$s</string>
@@ -66,7 +66,7 @@
     <string name="preference_backup">バックアップ</string>
     <string name="preference_clockwidget_battery_part">電池</string>
     <string name="help">ヘルプ</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="widget_name_calendar">カレンダー</string>
     <string name="widget_name_weather">天気</string>
     <string name="preference_icon_shape_rounded_square">角丸</string>
