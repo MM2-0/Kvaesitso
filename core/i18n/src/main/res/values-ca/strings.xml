@@ -55,10 +55,10 @@
     <string name="file_type_drawing">Dibuix</string>
     <string name="file_type_form">Formulari</string>
     <string name="file_type_generic">%1$s fitxer</string>
-    <string name="alert_delete_file">El fitxer %1$s serà eliminat permanentment, hi estàs d\'acord\?</string>
-    <string name="alert_delete_shortcut">La drecera %1$s serà eliminada permanentment, hi estàs d\'acord\?</string>
+    <string name="alert_delete_file">El fitxer %1$s serà eliminat permanentment, hi estàs d\'acord?</string>
+    <string name="alert_delete_shortcut">La drecera %1$s serà eliminada permanentment, hi estàs d\'acord?</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="default_websearch_3_name">Google Play</string>
     <string name="websearch_dialog_url_error">El text \'${1}\' no apareix a la URL</string>
     <string name="websearch_dialog_replace_icon">Canvia la icona</string>
@@ -164,7 +164,7 @@
     <string name="missing_permission_contact_search_settings">Cal permís d\'accés als contactes per cercar contactes</string>
     <string name="missing_permission_calendar_search_settings">Cal permís d\'accés al calendari per cercar</string>
     <string name="missing_permission_calendar_widget_settings">Aquest giny requereix permís d\'accés al calendari</string>
-    <string name="widget_config_calendar_missing_calendars_hint">No trobeu els vostres calendaris\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">No trobeu els vostres calendaris?</string>
     <string name="missing_permission_appshortcuts_search_settings">%1$s s\'ha de configurar com a aplicació d\'inici predeterminada per cercar dreceres d\'aplicacions</string>
     <string name="missing_permission_calendar_widget">Cal permís de calendari per mostrar els propers esdeveniments aquí</string>
     <string name="missing_permission_notification_badges">Cal tenir permís d\'accés a les notificacions per mostrar les insígnies de notificació</string>
@@ -345,7 +345,7 @@
     <string name="preference_media_integration">Controls multimèdia</string>
     <string name="no_account_nextcloud">Encara no has connectat cap compte de Nextcloud</string>
     <string name="backup_complete">La còpia de seguretat s\'ha completat.</string>
-    <string name="restore_invalid_file">El fitxer seleccionat no sembla ser una còpia de seguretat. Esteu segur que heu seleccionat el fitxer correcte\?</string>
+    <string name="restore_invalid_file">El fitxer seleccionat no sembla ser una còpia de seguretat. Esteu segur que heu seleccionat el fitxer correcte?</string>
     <string name="restore_incompatible_file">Aquesta còpia de seguretat s\'ha creat amb una versió diferent de %1$s i no es pot restaurar amb aquesta versió.</string>
     <string name="restore_meta">S\'ha creat %1$s el %2$s amb %3$s.</string>
     <string name="restore_complete">La còpia de seguretat s\'ha restaurat.</string>
@@ -439,7 +439,7 @@
     <string name="note_widget_conflict">Conflicte</string>
     <string name="note_widget_conflict_action_resolve">Resol</string>
     <string name="note_widget_conflict_keep_selected">Mantenir seleccionat</string>
-    <string name="note_widget_conflict_description">El fitxer enllaçat no està buit i el seu contingut no coincideix amb la darrera versió desada d\'aquesta nota. Quina versió voleu conservar\?</string>
+    <string name="note_widget_conflict_description">El fitxer enllaçat no està buit i el seu contingut no coincideix amb la darrera versió desada d\'aquesta nota. Quina versió voleu conservar?</string>
     <string name="note_widget_conflict_local_version">Última versió desada:</string>
     <string name="note_widget_conflict_file_version">Contingut actual del fitxer:</string>
     <string name="note_widget_file_read_error">Error en llegir la nota</string>
@@ -456,9 +456,7 @@
     <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="battery_part_charging">Carregant</string>
     <string name="menu_share_store_link">%1$s enllaç</string>
-    <string name="disclaimer_currency_converter">Tipus de canvi publicats un cop al dia pel Banc Central Europeu. Tota la informació es facilita \"tal i com està\" sense cap tipus de garantia. No s\'assumeix cap responsabilitat per aquesta informació.
-\n
-\nÚltima actualització: %1$s</string>
+    <string name="disclaimer_currency_converter">Tipus de canvi publicats un cop al dia pel Banc Central Europeu. Tota la informació es facilita \"tal i com està\" sense cap tipus de garantia. No s\'assumeix cap responsabilitat per aquesta informació. \n \nÚltima actualització: %1$s</string>
     <string name="menu_share_apk_file">fitxer APK</string>
     <string name="file_meta_app_version">Versió: %1$s</string>
     <string name="provider_brightsky">Servei meteorològic alemany (només Alemanya)</string>
@@ -489,10 +487,10 @@
     <string name="preference_debug_dump_heap_summary">Captura una instantània per analitzar l\'ús de la memòria. L\'aplicació es congelarà fins que finalitzi aquest procés.</string>
     <string name="create_search_action_website_invalid_url">El lloc web indicat no es pot importar automàticament com a cerca web. Podeu provar un lloc web diferent o introduir les dades necessàries manualment al pas següent</string>
     <string name="menu_contacts_open_externally">Visualitza a l\'agenda de contactes</string>
-    <string name="alert_delete_directory">El directori %1$s i tot el seu contingut serà eliminat permanentment, hi estàs d\'acord\?</string>
+    <string name="alert_delete_directory">El directori %1$s i tot el seu contingut serà eliminat permanentment, hi estàs d\'acord?</string>
     <string name="weather_condition_heavysnowshowers">Ruixats de neu intensos</string>
     <string name="menu_calendar_open_externally">Visualitza al calendari</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="weather_condition_heavyrainshowersandthunder">Ruixats de pluja intensa i trons</string>
     <string name="preference_themed_icons_summary">Icones de colors amb l\'esquema de colors de l\'aplicació</string>
     <string name="preference_layout_fixed_search_bar">Barra de cerca fixada</string>
@@ -533,7 +531,7 @@
     <string name="theme_color_scheme_palette_color">Paleta</string>
     <string name="theme_color_scheme_custom_color">Personalitzat</string>
     <string name="edit">Edita</string>
-    <string name="confirmation_delete_color_scheme">Realment voleu suprimir l\'esquema de colors %1$s\?</string>
+    <string name="confirmation_delete_color_scheme">Realment voleu suprimir l\'esquema de colors %1$s?</string>
     <string name="preference_restore_default">Restaura el valor predeterminat</string>
     <string name="preference_category_animations">Animacions</string>
     <string name="preference_charging_animation">Animació de càrrega de la bateria</string>
