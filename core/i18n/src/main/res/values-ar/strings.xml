@@ -82,7 +82,7 @@
     <string name="file_meta_location">المكان: %1$s</string>
     <string name="default_websearch_2_name">يوتيوب</string>
     <string name="default_websearch_3_name">غوغل بلاي</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">العنصر \'${1}\' مفقود في عنوان URL هذا</string>
     <string name="websearch_dialog_replace_icon">استبدال الأيقونة</string>
     <string name="websearch_dialog_delete_icon">حذف الايقونة</string>
@@ -185,9 +185,7 @@
         <item quantity="many">+%1$d حدث جاري من الأيام السابقة</item>
         <item quantity="other">+%1$d حدث جاري من الأيام السابقة</item>
     </plurals>
-    <string name="disclaimer_currency_converter">أسعار الصرف كما ينشرها البنك المركزي الأوروبي مرة واحدة في اليوم. يتم توفير جميع المعلومات \"كما هي\" دون أي نوع من الضمان. لا نتحمل أي مسؤولية عن هذه المعلومات.
-\n
-\nاخر تحديث: %1$s</string>
+    <string name="disclaimer_currency_converter">أسعار الصرف كما ينشرها البنك المركزي الأوروبي مرة واحدة في اليوم. يتم توفير جميع المعلومات \"كما هي\" دون أي نوع من الضمان. لا نتحمل أي مسؤولية عن هذه المعلومات. \n \nاخر تحديث: %1$s</string>
     <string name="file_type_launchertheme">سمة %1$s</string>
     <string name="weather_condition_lightrainshowersandthunder">زخات مطر خفيفة ورعد</string>
     <string name="weather_condition_heavyrain">أمطار غزيرة</string>
