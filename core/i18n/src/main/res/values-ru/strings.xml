@@ -58,10 +58,10 @@
     <string name="file_type_drawing">Рисунок</string>
     <string name="file_type_form">Форма</string>
     <string name="file_type_generic">%1$s-файл</string>
-    <string name="alert_delete_file">Файл %1$s будет удалён навсегда. Продолжить\?</string>
+    <string name="alert_delete_file">Файл %1$s будет удалён навсегда. Продолжить?</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_3_name">Google Play</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">В этом адресе отсутствует заполнитель \'${1}\'</string>
     <string name="websearch_dialog_replace_icon">Заменить иконку</string>
     <string name="websearch_dialog_delete_icon">Удалить иконку</string>
@@ -178,14 +178,12 @@
     <string name="file_meta_app_min_sdk">Минимальная версия SDK: %1$s</string>
     <string name="file_type_presentation">Презентация</string>
     <string name="alert_delete_directory">Каталог %1$s и всё его содержимое будут удалены навсегда. Продолжить?</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="menu_item_edit_favs">Редактировать избранное</string>
     <string name="edit_favorites_dialog_pinned_unsorted">Закреплены — автосортировка</string>
     <string name="owncloud_server_invalid_url">Этот URL-адрес не указывает на работоспособную установку Owncloud</string>
     <string name="owncloud_login_failed">Ошибка входа: неверное имя пользователя или пароль.</string>
-    <string name="disclaimer_currency_converter">Обменные курсы публикуются один раз в день Европейским центральным банком. Вся информация предоставляется «как есть», без каких-либо гарантий. Мы не несём никакой ответственности за эту информацию.
-\n
-\nПоследнее обновление: %1$s</string>
+    <string name="disclaimer_currency_converter">Обменные курсы публикуются один раз в день Европейским центральным банком. Вся информация предоставляется «как есть», без каких-либо гарантий. Мы не несём никакой ответственности за эту информацию. \n \nПоследнее обновление: %1$s</string>
     <string name="provider_here">HERE</string>
     <plurals name="calendar_widget_running_events">
         <item quantity="one">+%1$d текущее событие за прошедшие дни</item>
