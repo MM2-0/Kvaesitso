@@ -166,9 +166,9 @@
     <!-- Warning message that is shown when a user attempts to delete a directory -->
     <string name="alert_delete_directory">目录 %1$s 及其所有内容将被永久删除. 继续？</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">文件 %1$s 将被永久删除. 继续\?</string>
+    <string name="alert_delete_file">文件 %1$s 将被永久删除. 继续?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
-    <string name="alert_delete_shortcut">快捷方式%1$s将被永久移除. 继续\?</string>
+    <string name="alert_delete_shortcut">快捷方式%1$s将被永久移除. 继续?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
     could not be opened because there was no app installed that could handle the request  -->
     <!--
@@ -195,6 +195,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -208,6 +209,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">此 URL 中缺少占位符’${1}‘</string>
     <string name="websearch_dialog_replace_icon">替换图标</string>
     <string name="websearch_dialog_delete_icon">删除图标</string>
@@ -284,9 +286,7 @@
     <string name="login_flow_login">登陆</string>
     <string name="disclaimer">声明</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">欧洲中央银行每天公布一次的汇率。所有信息均按\"原样\"提供，不提供任何保证。对于这些信息，我们不承担任何责任。
-\n
-\n最后更新: %1$s</string>
+    <string name="disclaimer_currency_converter">欧洲中央银行每天公布一次的汇率。所有信息均按\"原样\"提供，不提供任何保证。对于这些信息，我们不承担任何责任。 \n \n最后更新: %1$s</string>
     <string name="show_all">展示所有</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">今日</string>
