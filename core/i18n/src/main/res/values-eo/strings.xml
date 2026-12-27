@@ -919,4 +919,6 @@
     <string name="typo_preview_medium1"></string>
     <string name="wind_north_east"></string>
     <string name="gesture_action_none"></string>
+    <string name="preference_search_apps_show_details_summary"></string>
+    <string name="preference_search_files"></string>
 </resources>
