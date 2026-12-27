@@ -931,4 +931,27 @@
     <string name="weather_condition_snowshowers"></string>
     <string name="weather_condition_snowshowersandthunder"></string>
     <string name="weather_condition_sleet"></string>
+    <string name="typo_preview_long"></string>
+    <string name="uv_index"></string>
+    <string name="typo_preview_short1"></string>
+    <string name="typo_preview_short2"></string>
+    <string name="typo_preview_extra_short"></string>
+    <string name="preference_calendar_system"></string>
+    <string name="tag_name_empty_error"></string>
+    <string name="hold_to_close"></string>
+    <string name="search_query_private_space"></string>
+    <string name="gesture_action_category_system"></string>
+    <string name="preference_calendar_system_secondary"></string>
+    <string name="preference_search_apps_show_details"></string>
+    <string name="preference_smartspacer_integration_description"></string>
+    <string name="preference_currencies"></string>
+    <string name="preference_search_apps_show_details_summary"></string>
+    <string name="gesture_action_category_apps"></string>
+    <string name="missing_permission_local_network"></string>
+    <string name="typo_preview_medium2"></string>
+    <string name="release_to_close"></string>
+    <string name="preference_calendar_system_primary"></string>
+    <string name="gesture_action_category_launcher"></string>
+    <string name="gesture_action_widgets_indexed"></string>
+    <string name="typo_preview_medium1"></string>
 </resources>
