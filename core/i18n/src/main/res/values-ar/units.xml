@@ -608,4 +608,18 @@
         <item quantity="other">كوب</item>
     </plurals>
     <string name="unit_tablespoon_symbol">ملعقة طعام</string>
+    <string name="unit_pint_imp_symbol"></string>
+    <plurals name="unit_tablespoon">
+    </plurals>
+    <plurals name="unit_fluid_ounce_us">
+    </plurals>
+    <plurals name="unit_pint_imp">
+    </plurals>
+    <plurals name="unit_fluid_ounce_imp">
+    </plurals>
+    <string name="unit_fluid_ounce_imp_symbol"></string>
+    <string name="unit_fluid_ounce_us_symbol"></string>
+    <string name="unit_teaspoon_symbol"></string>
+    <plurals name="unit_teaspoon">
+    </plurals>
 </resources>
