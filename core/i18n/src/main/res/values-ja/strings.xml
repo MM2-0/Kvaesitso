@@ -58,9 +58,7 @@
     <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
     <string name="default_websearch_3_name">Play ストア</string>
     <string name="login_flow_continue">続行</string>
-    <string name="disclaimer_currency_converter">ヨーロッパ中央銀行が1日1回公表する為替レートです。すべての情報は、いかなる保証もなく「そのまま」提供されます。これらの情報に対する責任は負いません。
-\n
-\n最終更新: %1$s</string>
+    <string name="disclaimer_currency_converter">ヨーロッパ中央銀行が1日1回公表する為替レートです。すべての情報は、いかなる保証もなく「そのまま」提供されます。これらの情報に対する責任は負いません。 \n \n最終更新: %1$s</string>
     <string name="preference_icon_shape">形</string>
     <string name="preference_icon_shape_squircle">スクワークル</string>
     <string name="preference_category_wallpaper">壁紙</string>
