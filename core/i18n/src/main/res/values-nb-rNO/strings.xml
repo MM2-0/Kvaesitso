@@ -191,9 +191,7 @@
     <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="alert_delete_directory">Katalogen %1$s og all dens innhold vil bli slettet permanent. Vil du fortsette?</string>
     <string name="owncloud_login_2fa_hint">Dersom du har tofaktor-autentisering akrivert, må du bruke et app-passord her.</string>
-    <string name="disclaimer_currency_converter">Valutakurser publiseres en gang om dagen av den europeiske sentralbanken. All informasjon gis «som den er» uten noen form for garanti. Vi fraskriver oss alt ansvar for denne informasjonen.
-\n
-\nSist oppdatert: %1$s</string>
+    <string name="disclaimer_currency_converter">Valutakurser publiseres en gang om dagen av den europeiske sentralbanken. All informasjon gis «som den er» uten noen form for garanti. Vi fraskriver oss alt ansvar for denne informasjonen. \n \nSist oppdatert: %1$s</string>
     <string name="preference_category_links">Lenker</string>
     <string name="preference_cloud_badges_summary">Vis en prikk for filer som er lagret i skyen</string>
     <string name="search_bar_placeholder">Søk</string>
