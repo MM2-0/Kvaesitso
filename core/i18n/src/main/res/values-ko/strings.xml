@@ -96,13 +96,13 @@
     <string name="file_meta_location">위치: %1$s</string>
     <string name="file_type_music">음악 파일</string>
     <string name="file_type_none">파일</string>
-    <string name="alert_delete_directory">%1$s 디렉터리 및 하위 항목을 영구적으로 삭제합니다. 계속하시겠습니까\?</string>
-    <string name="alert_delete_file">%1$s 파일을 영구적으로 삭제합니다. 계속하시겠습니까\?</string>
-    <string name="alert_delete_shortcut">%1$s 바로 가기를 영구적으로 제거합니다. 계속하시겠습니까\?</string>
+    <string name="alert_delete_directory">%1$s 디렉터리 및 하위 항목을 영구적으로 삭제합니다. 계속하시겠습니까?</string>
+    <string name="alert_delete_file">%1$s 파일을 영구적으로 삭제합니다. 계속하시겠습니까?</string>
+    <string name="alert_delete_shortcut">%1$s 바로 가기를 영구적으로 제거합니다. 계속하시겠습니까?</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="default_websearch_3_name">Google Play</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_delete_icon">아이콘 삭제</string>
     <string name="menu_item_edit_favs">즐겨찾기 편집</string>
     <string name="edit_favorites_dialog_tags">태그</string>
@@ -336,9 +336,7 @@
     <string name="gesture_action_recents">최근 앱 화면 열기</string>
     <string name="widget_config_weather_integration_settings">날씨 통합 설정</string>
     <string name="owncloud_login_failed">로그인 실패: 사용자 이름 또는 비밀번호가 잘못되었습니다.</string>
-    <string name="disclaimer_currency_converter">European Central Bank(유럽중앙은행)에서 하루에 한 번 게시하는 환율입니다. 모든 정보는 어떠한 종류나 성격의 보증도 제공하지 않고 \"있는 그대로\" 제공합니다. 이 정보에 대해서는 어떠한 책임도 지지 않습니다.
-\n
-\n마지막 업데이트: %1$s</string>
+    <string name="disclaimer_currency_converter">European Central Bank(유럽중앙은행)에서 하루에 한 번 게시하는 환율입니다. 모든 정보는 어떠한 종류나 성격의 보증도 제공하지 않고 \"있는 그대로\" 제공합니다. 이 정보에 대해서는 어떠한 책임도 지지 않습니다. \n \n마지막 업데이트: %1$s</string>
     <string name="preference_search_currencyconverter_summary">주기적으로 현재 환율을 다운로드하여 환율 변환</string>
     <string name="preference_search_localfiles_summary">이 기기에 저장된 문서, 사진 및 기타 파일 검색</string>
     <string name="calendar_widget_pinned_events">다가올 일정</string>
@@ -406,7 +404,7 @@
     <string name="preference_gesture_double_tap">두 번 누르기</string>
     <string name="preference_gesture_long_press">길게 누르기</string>
     <string name="preference_layout_search_results">검색 결과 정렬</string>
-    <string name="widget_config_calendar_missing_calendars_hint">캘린더를 찾을 수 없나요\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">캘린더를 찾을 수 없나요?</string>
     <string name="create_search_action_type_app">앱에서 검색</string>
     <string name="preference_search_search_actions_summary">빠른 동작 구성 및 검색 바로 가기</string>
     <string name="create_search_action_website_invalid_url">입력한 웹사이트는 웹 검색으로 사용할 수 없습니다. 다른 웹사이트를 입력하거나, 다음 단계에서 필요한 데이터를 입력하세요.</string>
