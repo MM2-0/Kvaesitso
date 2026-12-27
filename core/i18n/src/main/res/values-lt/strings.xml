@@ -39,7 +39,7 @@
     <string name="file_type_android">APK</string>
     <string name="file_type_source_code">Šaltininis kodo failas</string>
     <string name="file_type_document">Dokumentas</string>
-    <string name="file_type_spreadsheet">Skaičiuoklė\?(spreadsheet ,nžn.)</string>
+    <string name="file_type_spreadsheet">Skaičiuoklė?(spreadsheet ,nžn.)</string>
     <string name="file_type_music">Muzikos failas</string>
     <string name="file_type_image">Nuotrauka</string>
     <string name="file_type_none">Failas</string>
@@ -51,7 +51,7 @@
     <string name="file_type_launcherbackup">%1$s atsarginė kopija</string>
     <string name="file_type_launchertheme">%1$s tema</string>
     <string name="file_type_generic">%1$s failas</string>
-    <string name="alert_delete_shortcut">Nuoroda (shortcut) %1$s bus pilnai ištrinta. Tęsti\?</string>
+    <string name="alert_delete_shortcut">Nuoroda (shortcut) %1$s bus pilnai ištrinta. Tęsti?</string>
     <string name="websearch_dialog_url_error">Trūksta vietos (placeholder) \'${1}\' šiame URL</string>
     <string name="websearch_dialog_replace_icon">Pakeisti ikoną</string>
     <string name="websearch_dialog_delete_icon">Pašalinti ikoną</string>
@@ -128,7 +128,7 @@
     <string name="weather_no_data">Nėra oro duomenų.</string>
     <string name="weather_location_search_no_result">Vietovė ne rasta.</string>
     <string name="missing_permission_calendar_search_settings">Kalendoriaus teisė yra būtina ,kad ieškoti kalendorį</string>
-    <string name="widget_config_calendar_missing_calendars_hint">Negalite susirasti savo kalendoriaus\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">Negalite susirasti savo kalendoriaus?</string>
     <string name="missing_permission_appshortcuts_search_settings">%1$s turi būti nustatytas kaip namų programa ,kad ieškoti programos nuoradas</string>
     <string name="missing_permission_notification_badges">Pranešimų teisė yra reikalinga ,kad rodyti programėlės pranešimų kiekį burbule</string>
     <string name="missing_permission_calendar_search">Leiskite kalendoriaus teisę ,kad ieškoti kalendorių.</string>
@@ -279,9 +279,7 @@
     <string name="file_meta_year">Metai: %1$s</string>
     <string name="file_meta_path">Failas ,aplankas: %1$s</string>
     <string name="file_meta_type">Tipas: %1$s</string>
-    <string name="disclaimer_currency_converter">Mainų vertė yra paskelbta kasdien pagal Centrinį Europos banką.Visa informacija yra pateikiama\" kaip ir yra\" be jokios garantijos .Mes neatsakingi už šią informaciją.
-\n
-\nPaskutinis atnaujinimas: %1$s</string>
+    <string name="disclaimer_currency_converter">Mainų vertė yra paskelbta kasdien pagal Centrinį Europos banką.Visa informacija yra pateikiama\" kaip ir yra\" be jokios garantijos .Mes neatsakingi už šią informaciją. \n \nPaskutinis atnaujinimas: %1$s</string>
     <string name="file_meta_dimensions">Dimensijos: %1$s</string>
     <string name="calendar_widget_next_events">Sekantis įvykis</string>
     <string name="weather_condition_heavysleetandthunder">Stipri šlapdriba ir griaustinis</string>
@@ -289,6 +287,7 @@
     <plurals name="calendar_widget_running_events">
         <item quantity="one">+%1$d įvykis šiuo metu</item>
         <item quantity="few">+%1$d įvykiai šiuo metu</item>
+        <item quantity="many">+%1$d ivykių šiuo metu</item>
         <item quantity="other">+%1$d ivykių šiuo metu</item>
     </plurals>
     <string name="file_meta_location">Vietovė: %1$s</string>
@@ -300,10 +299,10 @@
     <string name="file_type_drawing">Piešinys</string>
     <string name="weather_condition_heavysleetshowersandthunder">Stipri šlapdriba ir griaustinis</string>
     <string name="weather_condition_lightsleetshowers">Lengva šlapdriba</string>
-    <string name="alert_delete_directory">Aplankas %1$s ir visi jo failai (turinys) bus pilnai ištrinti. Tęsti\?</string>
+    <string name="alert_delete_directory">Aplankas %1$s ir visi jo failai (turinys) bus pilnai ištrinti. Tęsti?</string>
     <string name="weather_condition_heavysleetshowers">Stipri šlapdriba</string>
     <string name="weather_condition_heavyrainandthunder">Stiprus lietus ir griaustinis</string>
-    <string name="alert_delete_file">Failas %1$s bus ištrintas pilnai. Tęsti\?</string>
+    <string name="alert_delete_file">Failas %1$s bus ištrintas pilnai. Tęsti?</string>
     <string name="weather_condition_lightrainandthunder">Lengvas lietus ir griaustinis</string>
     <string name="weather_condition_heavyrainshowers">Stiprus lietus</string>
     <string name="weather_widget_set_location">Nustatyti vietovę</string>
@@ -315,12 +314,12 @@
     <string name="weather_condition_rain">Lietus</string>
     <string name="missing_permission_music_widget">Pranešimų teisė reikalinga ,kad kontroliuoti medijos grojima</string>
     <string name="missing_permission_appshortcuts_search">Nustatykite %1$s kaip numatyta namų programa ,kad ieškoti programų nuoradas.</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="weather_condition_fog">Rūkas</string>
     <string name="missing_permission_contact_search_settings">Kontaktų teisė yra reikalinga rasti kontaktus</string>
     <string name="default_websearch_3_name">Google Play</string>
     <string name="missing_permission_calendar_widget_settings">Šis valdiklis reikalauja kalendoriaus teisės</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="missing_permission_file_search_settings">Išorinės vietos teisė reikalinga ,kad ieškoti vietinius failus</string>
     <string name="preference_colors_default">Numatyta</string>
     <string name="missing_permission_file_search_settings_android10">Tvarkyti visus failus teisė būtina ,kad ieškoti vietinius failus</string>
@@ -369,14 +368,14 @@
     <string name="preference_clockwidget_date_part">Data</string>
     <string name="preference_search_calendar_summary">Ieškoti sekančių susitikimū ir įvykių</string>
     <string name="preference_screen_plugins_summary">Tvarkyti instaliuotus priedus</string>
-    <string name="restore_invalid_file">Pasirinktas failas atrodo ,kad nėra atsarginė kopija. Ar esate tikri ,kad čia teisingas failas\?</string>
+    <string name="restore_invalid_file">Pasirinktas failas atrodo ,kad nėra atsarginė kopija. Ar esate tikri ,kad čia teisingas failas?</string>
     <string name="preference_search_localfiles_summary">Ieškoti dokumentus ,nuotraukas ir kitus failus šiame prietaise</string>
     <string name="search_action_websearch_url_hint">Šis URL pavizdys yra naudojamas ,kad sukurti paieškos URL. Naudokite \'${1}\' kaip vieta paieškos terminui pvz. https://google.com/search?q=${1}.</string>
     <string name="preference_gesture_home_button">Namų mygtukas / gestas</string>
     <string name="gesture_action_lock_screen">Išjungti ekraną</string>
     <string name="gesture_failed_message">Jūs %1$s gestą. Šis gestas nustatytas padaryti %2$s veiksmą. Bet jis negali būti įvykdįtas dėl šios priežasties:</string>
     <string name="note_widget_link_file_summary">Sinchronizuoti šiuo valdiklio turinį su išoriniu failu</string>
-    <string name="note_widget_conflict_description">Failas į kurį rodo nuoroda nėra tuščias ir jo turinys neatitinka išsaugotai versijai. Kurią norite išsaugoti\?</string>
+    <string name="note_widget_conflict_description">Failas į kurį rodo nuoroda nėra tuščias ir jo turinys neatitinka išsaugotai versijai. Kurią norite išsaugoti?</string>
     <string name="note_widget_file_read_error_description">Failas į kurį rodo nuoroda neperskaitomas. Galimai buvo perkeltas ar ištrintas. Kokia buvo atstatyta iš paleidėjo atminties. Jei modifikuosite ūžraša ,failas galimai bus perrašytas.</string>
     <string name="preference_screen_search">Paieška</string>
     <string name="preference_screen_search_summary">Ieška ,žymos ,paslėptos programos</string>
@@ -419,6 +418,7 @@
     <plurals name="battery_part_remaining_charge_time">
         <item quantity="one">Pilnas po %1$s minutės</item>
         <item quantity="few">Pilnas po %1$s minučių</item>
+        <item quantity="many">Pilnas po %1$s minučių</item>
         <item quantity="other">Pilnas po %1$s minučių</item>
     </plurals>
     <string name="restore_different_minor_version">Ši atsarginė kopija buvo sukurta %1$s versijoje. Kažkurie duomenys gali būti neteisingai atstatyti.</string>
@@ -439,6 +439,7 @@
     <plurals name="tag_selected_items">
         <item quantity="one">%1$d jau pažymėtas</item>
         <item quantity="few">%1$d jau pažymėti</item>
+        <item quantity="many">%1$d jau pažymėtų</item>
         <item quantity="other">%1$d jau pažymėtų</item>
     </plurals>
     <string name="preference_layout_open_search">Ieškoti / programų stalčius</string>
@@ -551,7 +552,7 @@
     <string name="note_widget_file_read_error">Nepavyko perskaityti ūžrašo</string>
     <string name="note_widget_file_write_error">Nepavyko išsaugoti ūžrašo</string>
     <string name="note_widget_file_write_error_description">Ūžrašas buvo neįrašytas į nuorodos failą. Galimai perkeltas at ištrintas. Kopija yra išsaugota į paleidėjo atmintį.</string>
-    <string name="confirmation_delete_color_scheme">Ar tikrai norite ištrinti spalvų schema %1$s\?</string>
+    <string name="confirmation_delete_color_scheme">Ar tikrai norite ištrinti spalvų schema %1$s?</string>
     <string name="preference_use_system_default">Naudokite sistemos numatyta spalva</string>
     <string name="shortcut_label_unavailable">Nepasiekemas</string>
     <string name="shortcut_unavailable_description">Nuoroda nepasiekiama ,nes %1$s nėra numatytoji namų programėlė</string>
