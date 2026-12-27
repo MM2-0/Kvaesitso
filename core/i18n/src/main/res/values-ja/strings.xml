@@ -922,4 +922,5 @@
     <string name="preference_grid_list_style_summary"></string>
     <string name="gesture_action_widgets_indexed"></string>
     <string name="typo_preview_medium1"></string>
+    <string name="gesture_action_none"></string>
 </resources>
