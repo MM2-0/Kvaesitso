@@ -16,9 +16,7 @@
     <string name="menu_share_store_link">链接 %1$s</string>
     <string name="default_websearch_3_name">Google Play商店</string>
     <string name="no_account_owncloud">您尚未连接Owncloud帐户</string>
-    <string name="disclaimer_currency_converter">欧洲中央银行每天公布一次的汇率。所有信息均按\"原样\"提供，不提供任何保证。对于这些信息，我们不承担任何责任。
-\n
-\n最后更新: %1$s</string>
+    <string name="disclaimer_currency_converter">欧洲中央银行每天公布一次的汇率。所有信息均按\"原样\"提供，不提供任何保证。对于这些信息，我们不承担任何责任。 \n \n最后更新: %1$s</string>
     <string name="missing_permission_auto_location">需要位置访问权限以便自动确定位置</string>
     <string name="preference_automatic_location_summary">使用定位服务自动确定位置</string>
     <string name="wind_north_north_east">东北偏北</string>
@@ -91,10 +89,10 @@
     <string name="file_type_ebook">电子书</string>
     <string name="file_type_drawing">图画</string>
     <string name="file_type_form">表格</string>
-    <string name="alert_delete_file">文件 %1$s 将被永久删除. 继续\?</string>
+    <string name="alert_delete_file">文件 %1$s 将被永久删除. 继续?</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">此 URL 中缺少占位符’${1}‘</string>
     <string name="websearch_dialog_replace_icon">替换图标</string>
     <string name="websearch_dialog_delete_icon">删除图标</string>
@@ -343,7 +341,7 @@
     <string name="preference_blur_wallpaper_summary">在壁纸上 使用模糊效果</string>
     <string name="preference_blur_wallpaper_unsupported">在此设备上不受支持</string>
     <string name="preference_font">字体</string>
-    <string name="alert_delete_shortcut">快捷方式%1$s将被永久移除. 继续\?</string>
+    <string name="alert_delete_shortcut">快捷方式%1$s将被永久移除. 继续?</string>
     <string name="preference_force_themed_icons_summary">将应用程序的配色方案应用于所有的图标，包括不支持的图标(不建议)</string>
     <string name="icon_picker_default_icon">默认</string>
     <string name="icon_picker_suggestions">建议</string>
