@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -29,6 +30,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuGroup
@@ -65,6 +67,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -148,6 +152,8 @@ fun ReorderFavoritesGrid(viewModel: EditFavoritesSheetVM, paddingValues: Padding
 
     val availableTags by viewModel.availableTags
     val pinnedTags by viewModel.pinnedTags
+
+    val dockPages by viewModel.dockPages.collectAsState()
 
     var contextMenuItemKey by remember { mutableStateOf<String?>(null) }
 
@@ -256,7 +262,8 @@ fun ReorderFavoritesGrid(viewModel: EditFavoritesSheetVM, paddingValues: Padding
                         GridItem(
                             label = it.item.labelOverride ?: it.item.label,
                             icon = icon,
-                            badge = badge
+                            badge = badge,
+                            dockPage = dockPages[it.item.key],
                         )
                         if (contextMenuItemKey == it.item.key) {
                             DropdownMenuPopup(
@@ -335,6 +342,16 @@ fun ReorderFavoritesGrid(viewModel: EditFavoritesSheetVM, paddingValues: Padding
                                     )
                                 }
                             }
+                        }
+                        AnimatedVisibility(
+                            it.section == FavoritesSheetSection.ManuallySorted && dockPages.isNotEmpty()
+                        ) {
+                            Text(
+                                modifier = Modifier.padding(bottom = 8.dp),
+                                text = stringResource(R.string.edit_favorites_dialog_dock_pages),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                         val enableFrequentlyUsed by viewModel.enableFrequentlyUsed.collectAsState()
                         val frequentlyUsedRows by viewModel.frequentlyUsedRows.collectAsState()
@@ -625,7 +642,8 @@ fun GridItem(
     modifier: Modifier = Modifier,
     label: String,
     icon: LauncherIcon?,
-    badge: Badge?
+    badge: Badge?,
+    dockPage: Int? = null,
 ) {
     Column(
         modifier = modifier
@@ -633,16 +651,48 @@ fun GridItem(
             .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        ShapedLauncherIcon(
-            size = 48.dp,
-            icon = { icon },
-            badge = { badge })
+        Box {
+            ShapedLauncherIcon(
+                size = 48.dp,
+                icon = { icon },
+                badge = { badge })
+            if (dockPage != null) {
+                DockPageLabel(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .offset(x = (-6).dp, y = (-4).dp),
+                    page = dockPage,
+                )
+            }
+        }
         Text(
             label,
             modifier = Modifier.padding(top = 8.dp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.bodySmall
+        )
+    }
+}
+
+@Composable
+private fun DockPageLabel(
+    page: Int,
+    modifier: Modifier = Modifier,
+) {
+    val description = stringResource(R.string.edit_favorites_dialog_dock_page, page + 1)
+    Surface(
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Text(
+            modifier = Modifier
+                .widthIn(min = 20.dp)
+                .padding(horizontal = 4.dp, vertical = 2.dp),
+            text = (page + 1).toString(),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.labelSmall,
         )
     }
 }

@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.grid.LazyGridItemInfo
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.appshortcuts.AppShortcutRepository
@@ -19,12 +20,16 @@ import de.mm20.launcher2.permissions.PermissionsManager
 import de.mm20.launcher2.search.SavableSearchable
 import de.mm20.launcher2.appshortcuts.AppShortcut
 import de.mm20.launcher2.preferences.search.FavoritesSettings
+import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.search.Searchable
 import de.mm20.launcher2.search.Tag
 import de.mm20.launcher2.searchable.PinnedLevel
 import de.mm20.launcher2.services.favorites.FavoritesService
+import de.mm20.launcher2.widgets.CalendarWidget
+import de.mm20.launcher2.widgets.WidgetRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
@@ -42,6 +47,8 @@ class EditFavoritesSheetVM : ViewModel(), KoinComponent {
     private val customAttributesRepository: CustomAttributesRepository by inject()
     private val permissionsManager: PermissionsManager by inject()
     private val favoritesSettings: FavoritesSettings by inject()
+    private val uiSettings: UiSettings by inject()
+    private val widgetRepository: WidgetRepository by inject()
 
     val gridItems = mutableStateOf<List<FavoritesSheetGridItem>>(emptyList())
 
@@ -252,6 +259,23 @@ class EditFavoritesSheetVM : ViewModel(), KoinComponent {
             buildItemList()
         }
     }
+
+    /**
+     * Maps the keys of pinned items to the (zero-based) dock page that they are on.
+     * Empty if the dock doesn't have multiple pages.
+     */
+    val dockPages = combine(
+        snapshotFlow { gridItems.value },
+        combine(uiSettings.dock, uiSettings.dockScrollable) { dock, scrollable -> dock && scrollable },
+        combine(uiSettings.gridSettings, uiSettings.dockRows) { grid, rows -> grid.columnCount * rows },
+        widgetRepository.exists(CalendarWidget.Type),
+    ) { _, hasPages, pageSize, excludeCalendar ->
+        if (!hasPages) return@combine emptyMap()
+        val dockItems = (manuallySorted + automaticallySorted)
+            .filter { !excludeCalendar || it.domain != "calendar" }
+        if (dockItems.size <= pageSize) return@combine emptyMap()
+        dockItems.withIndex().associate { (index, item) -> item.key to index / pageSize }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyMap())
 
     val enableFrequentlyUsed = favoritesSettings.frequentlyUsed
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)

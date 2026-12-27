@@ -12,6 +12,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -25,14 +26,24 @@ import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
 
 /**
  * A row of horizontally scrollable dock pages with a page indicator below.
+ *
+ * @param infiniteScroll whether the first page follows after the last page, and vice versa
  */
 @Composable
 internal fun DockPager(
     pageCount: Int,
     modifier: Modifier = Modifier,
+    infiniteScroll: Boolean = false,
     pageContent: @Composable (page: Int) -> Unit,
 ) {
-    val pagerState = rememberPagerState { pageCount }
+    // For infinite scrolling, the actual pages are repeated in a very large number of virtual pages.
+    // These need to be realigned whenever the number of actual pages changes.
+    val pagerState = key(infiniteScroll, if (infiniteScroll) pageCount else 0) {
+        val virtualPageCount = if (infiniteScroll) Int.MAX_VALUE else pageCount
+        rememberPagerState(
+            initialPage = if (infiniteScroll) virtualPageCount / 2 / pageCount * pageCount else 0,
+        ) { virtualPageCount }
+    }
 
     Column(
         modifier = modifier,
@@ -48,12 +59,12 @@ internal fun DockPager(
             beyondViewportPageCount = 1,
             verticalAlignment = Alignment.Top,
         ) { page ->
-            pageContent(page)
+            pageContent(page % pageCount)
         }
         PageIndicator(
             modifier = Modifier.padding(top = 4.dp),
             pageCount = pageCount,
-            currentPage = pagerState.currentPage,
+            currentPage = pagerState.currentPage % pageCount,
         )
     }
 }

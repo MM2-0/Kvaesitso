@@ -42,6 +42,7 @@ class FavoritesPartProvider : PartProvider, KoinComponent {
         }.collectAsState(0)
         val dockRows by uiSettings.dockRows.collectAsState(1)
         val scrollable by remember { uiSettings.dockScrollable }.collectAsState(false)
+        val infiniteScroll by remember { uiSettings.dockInfiniteScroll }.collectAsState(false)
         val excludeCalendar by remember { widgetRepository.exists(CalendarWidget.Type) }.collectAsState(
             true
         )
@@ -64,7 +65,10 @@ class FavoritesPartProvider : PartProvider, KoinComponent {
         ) {
             if (pageSize > 0 && favorites.size > pageSize) {
                 val pages = remember(favorites, pageSize) { favorites.chunked(pageSize) }
-                DockPager(pageCount = pages.size) { page ->
+                DockPager(
+                    pageCount = pages.size,
+                    infiniteScroll = infiniteScroll,
+                ) { page ->
                     SearchResultGrid(
                         items = pages.getOrElse(page) { emptyList() },
                         showLabels = false,

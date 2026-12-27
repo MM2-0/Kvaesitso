@@ -264,6 +264,8 @@
     <string name="edit_favorites_dialog_pinned_unsorted">Pinned – automatically sorted</string>
     <!-- Edit favorites, title for items that are pinned and have been sorted by the user -->
     <string name="edit_favorites_dialog_pinned_sorted">Pinned – manually sorted</string>
+    <string name="edit_favorites_dialog_dock_pages">The numbers show the dock page of each item</string>
+    <string name="edit_favorites_dialog_dock_page">Dock page %1$d</string>
     <string name="edit_favorites_dialog_empty_section">Drag items here</string>
     <string name="edit_favorites_dialog_tags">Tags</string>
     <string name="edit_favorites_dialog_tag_section_empty">Pinned tags will appear here</string>
@@ -610,6 +612,8 @@
     <string name="preference_clockwidget_dock_rows">Dock rows</string>
     <string name="preference_clockwidget_dock_scrollable">Scrollable dock</string>
     <string name="preference_clockwidget_dock_scrollable_summary">Swipe sideways to reach pinned items that don\'t fit in the dock</string>
+    <string name="preference_clockwidget_dock_infinite_scroll">Infinite scrolling</string>
+    <string name="preference_clockwidget_dock_infinite_scroll_summary">Continue with the first page after the last one</string>
     <string name="preference_clockwidget_music_part">Media</string>
     <string name="preference_clockwidget_music_part_summary">Show media controls when there is an active media session</string>
     <string name="preference_clockwidget_battery_part">Battery</string>

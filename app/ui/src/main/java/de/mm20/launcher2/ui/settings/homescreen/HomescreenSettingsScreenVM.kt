@@ -145,6 +145,13 @@ class HomescreenSettingsScreenVM(
         uiSettings.setDockScrollable(scrollable)
     }
 
+    val dockInfiniteScroll = uiSettings.dockInfiniteScroll
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    fun setDockInfiniteScroll(infiniteScroll: Boolean) {
+        uiSettings.setDockInfiniteScroll(infiniteScroll)
+    }
+
     val fixedRotation = uiSettings.orientation.map { it != ScreenOrientation.Auto }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
