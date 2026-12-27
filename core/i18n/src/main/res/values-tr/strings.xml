@@ -287,9 +287,7 @@
     <string name="login_flow_login">Giriş yap</string>
     <string name="disclaimer">Sorumluluk Reddi</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Döviz kurları Avrupa Merkez Bankası tarafından günde bir kez yayınlandığı gibidir. Tüm bilgiler herhangi bir garanti olmaksızın \"olduğu gibi\" sağlanır. Bu bilgiler için hiçbir sorumluluk kabul edilmez.
-\n
-\nSon güncelleme: %1$s</string>
+    <string name="disclaimer_currency_converter">Döviz kurları Avrupa Merkez Bankası tarafından günde bir kez yayınlandığı gibidir. Tüm bilgiler herhangi bir garanti olmaksızın \"olduğu gibi\" sağlanır. Bu bilgiler için hiçbir sorumluluk kabul edilmez. \n \nSon güncelleme: %1$s</string>
     <string name="show_all">Tümünü göster</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Bugün</string>
