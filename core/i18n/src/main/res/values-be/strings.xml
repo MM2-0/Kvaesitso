@@ -961,8 +961,4 @@
     <string name="missing_permission_local_network">У %1$s пакуль што няма дазволу на знаходжанне прылад у лакальнай сетцы.</string>
     <string name="favorites_skip_rows">Прапусціць радкі</string>
     <string name="preference_measurement_system_metric_scientific">Метрычная (навуковая)</string>
-    <string name="menu_app_lock"></string>
-    <string name="menu_remove_app_lock"></string>
-    <string name="hold_to_close"></string>
-    <string name="release_to_close"></string>
 </resources>

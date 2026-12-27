@@ -922,14 +922,4 @@
     <string name="search_action_private_space_unlock">解锁私密空间</string>
     <string name="action_fix">修复</string>
     <string name="missing_permission_local_network">不被允许查找本地网络上的设备。</string>
-    <string name="menu_app_lock"></string>
-    <string name="menu_remove_app_lock"></string>
-    <string name="preference_add_currency"></string>
-    <string name="preference_currency_settings"></string>
-    <string name="file_meta_date"></string>
-    <string name="preference_measurement_system_metric_scientific"></string>
-    <string name="favorites_skip_rows"></string>
-    <string name="hold_to_close"></string>
-    <string name="preference_currencies"></string>
-    <string name="release_to_close"></string>
 </resources>

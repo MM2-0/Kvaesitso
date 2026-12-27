@@ -946,21 +946,4 @@
         <item quantity="many">+%1$d مهمة لم تكتمل</item>
         <item quantity="other">+%1$d مهمة لم تكتمل</item>
     </plurals>
-    <string name="search_action_private_space_unlock"></string>
-    <string name="menu_app_lock"></string>
-    <string name="menu_remove_app_lock"></string>
-    <string name="preference_add_currency"></string>
-    <string name="action_fix"></string>
-    <string name="preference_currency_settings"></string>
-    <string name="search_action_private_space_lock"></string>
-    <string name="file_meta_date"></string>
-    <string name="preference_measurement_system_metric_scientific"></string>
-    <string name="favorites_skip_rows"></string>
-    <string name="hold_to_close"></string>
-    <string name="search_query_private_space"></string>
-    <string name="preference_search_apps_show_details"></string>
-    <string name="preference_currencies"></string>
-    <string name="preference_search_apps_show_details_summary"></string>
-    <string name="missing_permission_local_network"></string>
-    <string name="release_to_close"></string>
 </resources>

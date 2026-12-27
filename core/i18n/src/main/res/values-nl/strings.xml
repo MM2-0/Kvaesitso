@@ -938,9 +938,4 @@
     <string name="action_fix">Herstellen</string>
     <string name="missing_permission_local_network">%1$s heeft momenteel geen toestemming om apparaten op het lokale netwerk te zoeken.</string>
     <string name="preference_measurement_system_metric_scientific">Metrisch (wetenschappelijk)</string>
-    <string name="hold_to_close"></string>
-    <string name="release_to_close"></string>
-    <string name="menu_app_lock"></string>
-    <string name="menu_remove_app_lock"></string>
-    <string name="file_meta_date"></string>
 </resources>
