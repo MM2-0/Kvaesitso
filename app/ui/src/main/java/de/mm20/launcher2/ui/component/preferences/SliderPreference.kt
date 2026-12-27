@@ -39,6 +39,9 @@ fun SliderPreference(
         trackRange = min..max,
         steps = step?.let { ((max - min) / it).toInt() - 1 } ?: 0,
     )
+    LaunchedEffect(value) {
+        sliderState.value = value
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

@@ -30,6 +30,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,7 +103,7 @@ fun ThemeColorPreference(
         )
     }
 
-    var currentValue by remember { mutableStateOf(value) }
+    var currentValue by remember(value) { mutableStateOf(value) }
 
     DismissableBottomSheet(
         expanded = showDialog,
@@ -186,7 +187,7 @@ fun ThemeColorPreference(
                         val hct = Hct.fromInt(corePalette.get(themeColor.color))
                         val hue = hct.hue.toFloat()
                         val chroma = hct.chroma.toFloat()
-                        var tone by remember(value == null) { mutableStateOf(themeColor.tone.toFloat()) }
+                        val tone = themeColor.tone.toFloat()
                         Row(
                             modifier = Modifier.padding(top = 24.dp, bottom = 8.dp)
                         ) {
@@ -317,12 +318,14 @@ fun ThemeColorPreference(
                                 value = tone,
                                 trackRange = 0f..100f,
                             )
+                            LaunchedEffect(tone) {
+                                toneSliderState.value = tone
+                            }
                             Slider(
                                 modifier = Modifier.weight(1f),
                                 state = toneSliderState,
                                 onValueChange = {
                                     toneSliderState.value = it
-                                    tone = it
                                     currentValue = themeColor.copy(tone = it.roundToInt())
                                 },
                                 track = {
