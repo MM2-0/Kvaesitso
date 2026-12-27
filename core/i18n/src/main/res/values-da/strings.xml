@@ -272,9 +272,7 @@
     <string name="login_flow_login">Log ind</string>
     <string name="disclaimer">Advarsel</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Valutakurser som offentliggjort én gang om dagen af Den Europæiske Centralbank. Alle oplysninger leveres \"som de er\" uden nogen form for garanti. Vi påtager os intet ansvar for disse oplysninger.
-\n
-\nSidste opdatering: %1$s</string>
+    <string name="disclaimer_currency_converter">Valutakurser som offentliggjort én gang om dagen af Den Europæiske Centralbank. Alle oplysninger leveres \"som de er\" uden nogen form for garanti. Vi påtager os intet ansvar for disse oplysninger. \n \nSidste opdatering: %1$s</string>
     <string name="show_all">Vis alle</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">I dag</string>
