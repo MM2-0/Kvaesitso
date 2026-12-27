@@ -196,6 +196,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -209,6 +210,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">العنصر \'${1}\' مفقود في عنوان URL هذا</string>
     <string name="websearch_dialog_replace_icon">استبدال الأيقونة</string>
     <string name="websearch_dialog_delete_icon">حذف الايقونة</string>
@@ -286,9 +288,7 @@
     <string name="login_flow_login">تسجيل الدخول</string>
     <string name="disclaimer">اخلاء المسؤولية</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">أسعار الصرف كما ينشرها البنك المركزي الأوروبي مرة واحدة في اليوم. يتم توفير جميع المعلومات \"كما هي\" دون أي نوع من الضمان. لا نتحمل أي مسؤولية عن هذه المعلومات.
-\n
-\nاخر تحديث: %1$s</string>
+    <string name="disclaimer_currency_converter">أسعار الصرف كما ينشرها البنك المركزي الأوروبي مرة واحدة في اليوم. يتم توفير جميع المعلومات \"كما هي\" دون أي نوع من الضمان. لا نتحمل أي مسؤولية عن هذه المعلومات. \n \nاخر تحديث: %1$s</string>
     <string name="show_all">عرض الكل</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">اليوم</string>
@@ -470,6 +470,14 @@
     <string name="preference_debug_cleanup_database_summary">ازالة المدخلات المعطلة والغير مستخدمة من قاعدة بيانات المشغل</string>
     <string name="preference_debug_reinstall_iconpacks">اعادة تثبيت حزم الأيقونات</string>
     <string name="preference_debug_reinstall_iconpacks_summary">مسح وإعادة بناء ذاكرة التخزين المؤقت لحزمة الأيقونات</string>
+    <plurals name="debug_cleanup_database_result">
+        <item quantity="zero">تمت إزالة %1$d مُدخل</item>
+        <item quantity="one">تمت إزالة %1$d مدخلات.</item>
+        <item quantity="two">تمت إزالة %1$d مدخلات.</item>
+        <item quantity="few">تمت إزالة %1$d مدخلات.</item>
+        <item quantity="many">تمت إزالة %1$d مدخلات.</item>
+        <item quantity="other">تمت إزالة %1$d مدخلات.</item>
+    </plurals>
     <string name="preference_category_icons">أيقونات</string>
     <string name="preference_cards">بطاقات</string>
     <string name="preference_cards_summary">تخصيص مظهر البطاقة</string>
@@ -702,6 +710,14 @@
     <!-- Used in info banners that indicate that an account is required to enable a certain feature -->
     <string name="connect_account">توصيل الحساب</string>
     <string name="battery_part_charging">جاري الشحن</string>
+    <plurals name="battery_part_remaining_charge_time">
+        <item quantity="zero">مكتمل في %1$s دقيقة</item>
+        <item quantity="one">مكتمل في %1$s دقيقة</item>
+        <item quantity="two">%1$sدقيقة</item>
+        <item quantity="few">%1$s دقائق</item>
+        <item quantity="many">%1$sدقائق</item>
+        <item quantity="other">%1$sدقائق</item>
+    </plurals>
     <string name="backup_complete">اكتمل النسخ الاحتياطي.</string>
     <string name="restore_invalid_file">لا يبدو أن الملف المحدد نسخة احتياطية. هل أنت متأكد من أنك حددت الملف الصحيح؟</string>
     <!-- %1$s: app name -->
@@ -759,6 +775,14 @@
     <string name="tag_name">اسم العلامة</string>
     <string name="tag_icon_customicon">أيقونة مخصصة</string>
     <string name="tag_icon_emoji">رموز تعبيرية</string>
+    <plurals name="tag_selected_items">
+        <item quantity="zero">تم تحديد %1$d عنصر</item>
+        <item quantity="one">تم تحديد %1$d عناصر</item>
+        <item quantity="two">تم تحديد %1$d عناصر</item>
+        <item quantity="few">تم تحديد %1$d عناصر</item>
+        <item quantity="many">تم تحديد %1$d عناصر</item>
+        <item quantity="other">تم تحديد %1$d عناصر</item>
+    </plurals>
     <string name="preference_layout_open_search">البحث ودرج التطبيقات</string>
     <string name="open_search_pull_down">السحب لأسفل</string>
     <string name="open_search_swipe_left">السحب لليسار</string>
@@ -1001,6 +1025,38 @@
     <string name="contact_info_home">المنزل</string>
     <string name="contact_info_mobile">جوال</string>
     <string name="contact_info_work">العمل</string>
+    <plurals name="contact_phone_numbers">
+        <item quantity="zero">%1$s رقم هاتف</item>
+        <item quantity="one">%1$s رقم الهاتف</item>
+        <item quantity="two">%1$sأرقام الهواتف</item>
+        <item quantity="few">%1$sأرقام الهواتف</item>
+        <item quantity="many">%1$sأرقام الهواتف</item>
+        <item quantity="other">%1$sأرقام الهواتف</item>
+    </plurals>
+    <plurals name="contact_email_addresses">
+        <item quantity="zero">%1$s عنوان بريد إلكتروني</item>
+        <item quantity="one">%1$sعنوان بريد إلكتروني</item>
+        <item quantity="two">%1$s عناوين البريد الإلكتروني</item>
+        <item quantity="few">%1$s عناوين البريد الإلكتروني</item>
+        <item quantity="many">%1$s عناوين البريد الإلكتروني</item>
+        <item quantity="other">%1$s عناوين البريد الإلكتروني</item>
+    </plurals>
+    <plurals name="contact_postal_addresses">
+        <item quantity="zero">%1$s عنوان بريدي</item>
+        <item quantity="one">%1$s عنوان البريد</item>
+        <item quantity="two">%1$s عناوين بريدية</item>
+        <item quantity="few">%1$s عناوين بريدية</item>
+        <item quantity="many">%1$s عناوين بريدية</item>
+        <item quantity="other">%1$s عناوين بريدية</item>
+    </plurals>
+    <plurals name="app_info_notifications">
+        <item quantity="zero">%1$s إشعار</item>
+        <item quantity="one">%1$s إشعار</item>
+        <item quantity="two">%1$s إشعارات</item>
+        <item quantity="few">%1$s إشعارات</item>
+        <item quantity="many">%1$s إشعارات</item>
+        <item quantity="other">%1$s إشعارات</item>
+    </plurals>
     <string name="weather_widget_no_provider">لم يتم تحديد موفر للطقس أو أن الموفر المحدد غير متاح</string>
     <string name="music_widget_previous_track">العنوان السابق</string>
     <string name="music_widget_next_track">العنوان التالي</string>
@@ -1018,6 +1074,14 @@
     <string name="profile_private_profile_action_unlock">إلغاء القفل</string>
     <string name="profile_private_profile_action_lock">قفل المساحة الخاصة</string>
     <string name="hint_drag_and_drop_reorder">اضغط مع الاستمرار واسحب العناصر لإعادة ترتيبها</string>
+    <plurals name="calendar_search_enabled_lists">
+        <item quantity="zero">تم تحديد %1$s قائمة</item>
+        <item quantity="one">تم تحديد %1$s قائمة</item>
+        <item quantity="two">تم تحديد %1$s قوائم</item>
+        <item quantity="few">تم تحديد %1$s قوائم</item>
+        <item quantity="many">تم تحديد %1$s قوائم</item>
+        <item quantity="other">تم تحديد %1$s قوائم</item>
+    </plurals>
     <string name="weather_forecast_humidity">رطوبة</string>
     <string name="weather_forecast_wind">رياح</string>
     <string name="weather_forecast_precipitation">هطول الأمطار</string>
@@ -1047,6 +1111,8 @@
     <string name="preference_form_of_address_masc">مذكر</string>
     <string name="preference_measurement_system">وحدات القياس</string>
     <string name="preference_measurement_system_metric">كيلومتر وكيلوجرام</string>
+    <string name="preference_measurement_system_uk">النظام البريطاني</string>
+    <string name="preference_measurement_system_us">النظام الأمريكي</string>
     <string name="preference_transliteration">طريقة كتابة الأحرف</string>
     <string name="preference_transliteration_auto">تلقائي</string>
     <string name="preference_calendar_system">تقويم النظام الافتراضي</string>
