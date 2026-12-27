@@ -929,4 +929,7 @@
     <string name="file_meta_date"></string>
     <string name="preference_measurement_system_metric_scientific"></string>
     <string name="favorites_skip_rows"></string>
+    <string name="hold_to_close"></string>
+    <string name="preference_currencies"></string>
+    <string name="release_to_close"></string>
 </resources>
