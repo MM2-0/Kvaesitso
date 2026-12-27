@@ -1115,4 +1115,16 @@
     <string name="gesture_action_widgets_new">Yeni widget sayfası</string>
     <string name="gesture_action_widgets_empty">Boş</string>
     <string name="gesture_action_launch_select_app">Uygulama veya kısayol seç</string>
+    <string name="search_action_private_space_unlock"></string>
+    <string name="preference_clockwidget_battery_part_show"></string>
+    <string name="menu_app_lock"></string>
+    <string name="menu_remove_app_lock"></string>
+    <string name="preference_clockwidget_battery_part_always_show"></string>
+    <string name="action_fix"></string>
+    <string name="preference_currency_settings"></string>
+    <string name="search_action_private_space_lock"></string>
+    <string name="file_meta_date"></string>
+    <string name="preference_measurement_system_metric_scientific"></string>
+    <string name="preference_clockwidget_battery_part_hide"></string>
+    <string name="favorites_skip_rows"></string>
 </resources>
