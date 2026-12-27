@@ -415,11 +415,9 @@
     <string name="edit_favorites_dialog_new_tag">Crear etiqueta</string>
     <string name="menu_remove">Eliminar</string>
     <string name="edit_favorites_dialog_tag_section_empty">Las etiquetas ancladas aparecerán aquí</string>
-    <string name="alert_delete_shortcut">El acceso directo %1$s será eliminado permanentemente. ¿Continuar\?</string>
+    <string name="alert_delete_shortcut">El acceso directo %1$s será eliminado permanentemente. ¿Continuar?</string>
     <string name="missing_permission_appshortcuts_search_settings">%1$s debe ser definida como app de inicio predeterminada para buscar accesos directos</string>
-    <string name="disclaimer_currency_converter">Tipos de cambio publicados una vez al día por el Banco Central Europeo. Toda la información se proporciona \"tal cual\", sin ningún tipo de garantía. No se asume ninguna responsabilidad por esta información.
-\n
-\nÚltima actualización: %1$s</string>
+    <string name="disclaimer_currency_converter">Tipos de cambio publicados una vez al día por el Banco Central Europeo. Toda la información se proporciona \"tal cual\", sin ningún tipo de garantía. No se asume ninguna responsabilidad por esta información. \n \nÚltima actualización: %1$s</string>
     <string name="edit_favorites_dialog_empty_section">Arrastra elementos aquí</string>
     <string name="weather_condition_lightsnowshowers">Chubascos ligeros de nieve</string>
     <string name="weather_condition_lightssleetshowersandthunder">Chubascos ligeros de aguanieve y truenos</string>
