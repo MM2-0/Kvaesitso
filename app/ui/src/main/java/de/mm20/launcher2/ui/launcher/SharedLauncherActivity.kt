@@ -64,6 +64,7 @@ import de.mm20.launcher2.ui.launcher.scaffold.components.PowerMenuComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.QuickSettingsComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.RecentsComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.ScreenOffComponent
+import de.mm20.launcher2.ui.launcher.scaffold.components.RssComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.SearchComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.SecretComponent
 import de.mm20.launcher2.ui.launcher.scaffold.components.WidgetsComponent
@@ -274,6 +275,8 @@ abstract class SharedLauncherActivity(
                                         openKeyboard = searchBarAutofocus,
                                     )
 
+                                    val rssComponent by lazy { RssComponent() }
+
                                     fun getScaffoldGesture(
                                         action: GestureAction?,
                                         searchable: SavableSearchable?,
@@ -325,6 +328,11 @@ abstract class SharedLauncherActivity(
                                             is GestureAction.ScreenLock -> ScaffoldGesture(
                                                 component = ScreenOffComponent,
                                                 animation = if (gesture.orientation == null) ScaffoldAnimation.ZoomIn else ScaffoldAnimation.Push,
+                                            )
+
+                                            GestureAction.Rss -> ScaffoldGesture(
+                                                component = rssComponent,
+                                                animation = ScaffoldAnimation.Push,
                                             )
 
                                             is GestureAction.Feed -> ScaffoldGesture(

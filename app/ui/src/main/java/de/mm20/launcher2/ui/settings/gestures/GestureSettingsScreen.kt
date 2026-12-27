@@ -69,10 +69,11 @@ fun GestureSettingsScreen() {
     val shortcutOptions by viewModel.shortcutOptions.collectAsStateWithLifecycle(emptyList())
     val widgetOptions by viewModel.widgetOptions.collectAsStateWithLifecycle(emptyList())
 
+    val horizontalOptions = options + GestureAction.Rss::class
     val optionsWithFeed =
         if (FeatureFlags.feed) {
-            options + GestureAction.Feed::class
-        } else options
+            horizontalOptions + GestureAction.Feed::class
+        } else horizontalOptions
 
 
     val context = LocalContext.current
@@ -107,7 +108,7 @@ fun GestureSettingsScreen() {
                         icon = R.drawable.swipe_left_alt_24px,
                         value = swipeLeft,
                         onValueChanged = viewModel::setSwipeLeft,
-                        options = options,
+                        options = horizontalOptions,
                         shortcutOptions = shortcutOptions,
                         widgetOptions = widgetOptions,
                     )
