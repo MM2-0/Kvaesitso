@@ -960,4 +960,7 @@
     <string name="typo_preview_medium2">Экземпляр</string>
     <string name="typo_preview_long">В чащах юга жил\nцитрус 1234790</string>
     <string name="preference_category_donate">Поддержите разработку</string>
+    <string name="menu_app_lock"></string>
+    <string name="menu_remove_app_lock"></string>
+    <string name="file_meta_date"></string>
 </resources>
