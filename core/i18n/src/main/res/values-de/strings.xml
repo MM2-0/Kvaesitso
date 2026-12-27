@@ -167,7 +167,7 @@
     <!-- Warning message that is shown when a user attempts to delete a file -->
     <string name="alert_delete_file">Die Datei %1$s wird unwiderruflich gelöscht. Fortfahren?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
-    <string name="alert_delete_shortcut">Der Shortcut %1$s wird unwiderruflich gelöscht. Fortfahren\?</string>
+    <string name="alert_delete_shortcut">Der Shortcut %1$s wird unwiderruflich gelöscht. Fortfahren?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
     could not be opened because there was no app installed that could handle the request  -->
     <!--
@@ -194,6 +194,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -206,6 +207,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">In dieser URL fehlt der Platzhalter „${1}“</string>
     <string name="websearch_dialog_replace_icon">Icon ersetzen</string>
     <string name="websearch_dialog_delete_icon">Icon löschen</string>
@@ -280,9 +282,7 @@
     <string name="login_flow_login">Anmelden</string>
     <string name="disclaimer">Haftungsausschluss</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Wechselkurse so wie sie einmal täglich von der Europäischen Zentralbank herausgegeben werden. Alle Angaben sind ohne Gewähr. Es wird keine Haftung für die hier dargestellten Informationen übernommen.
-\n
-\nLetzte Aktualisierung: %1$s</string>
+    <string name="disclaimer_currency_converter">Wechselkurse so wie sie einmal täglich von der Europäischen Zentralbank herausgegeben werden. Alle Angaben sind ohne Gewähr. Es wird keine Haftung für die hier dargestellten Informationen übernommen. \n \nLetzte Aktualisierung: %1$s</string>
     <string name="show_all">Alle anzeigen</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Heute</string>
@@ -384,7 +384,7 @@
     <string name="missing_permission_tasks_integration">Aufgaben-Berechtigung wird benötigt, um die Tasks-Integration zu verwenden</string>
     <!-- Missing calendar permission in calendar widget settings screen -->
     <string name="missing_permission_calendar_widget_settings">Kalenderzugriff wird benötigt, um Termine abzurufen</string>
-    <string name="widget_config_calendar_missing_calendars_hint">Sie können Ihre Kalender nicht finden\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">Sie können Ihre Kalender nicht finden?</string>
     <!-- Missing permission app shortcuts permission in search settings screen. %1$s: app name -->
     <string name="missing_permission_appshortcuts_search_settings">%1$s muss als Standard-Start-App gesetzt sein, um App-Shortcuts durchsuchen zu können</string>
     <!-- Missing file permission in search settings screen -->
@@ -693,7 +693,7 @@
         <item quantity="other">Voll in %1$s Minuten</item>
     </plurals>
     <string name="backup_complete">Die Sicherung wurde abgeschlossen.</string>
-    <string name="restore_invalid_file">Die gewählte Datei scheint keine Sicherung zu sein. Sind Sie sicher, dass Sie die richtige Datei ausgewählt haben\?</string>
+    <string name="restore_invalid_file">Die gewählte Datei scheint keine Sicherung zu sein. Sind Sie sicher, dass Sie die richtige Datei ausgewählt haben?</string>
     <!-- %1$s: app name -->
     <string name="restore_incompatible_file">Diese Sicherung wurde mit einer anderen Version von %1$s erstellt und kann mit dieser Version nicht wiederhergestellt werden.</string>
     <!-- %1$s: app name -->
@@ -813,14 +813,14 @@
     <string name="note_widget_conflict">Konflikt</string>
     <string name="note_widget_conflict_action_resolve">Beheben</string>
     <string name="note_widget_conflict_keep_selected">Auswahl behalten</string>
-    <string name="note_widget_conflict_description">Die verknüpfte Datei ist nicht leer und ihr Inhalt stimmt nicht mit der zuletzt gespeicherten Version dieser Notiz überein. Welche Version möchten Sie behalten\?</string>
+    <string name="note_widget_conflict_description">Die verknüpfte Datei ist nicht leer und ihr Inhalt stimmt nicht mit der zuletzt gespeicherten Version dieser Notiz überein. Welche Version möchten Sie behalten?</string>
     <string name="note_widget_conflict_local_version">Zuletzt gespeicherte Version:</string>
     <string name="note_widget_conflict_file_version">Aktueller Dateiinhalt:</string>
     <string name="note_widget_file_read_error">Fehler beim Lesen der Notiz</string>
     <string name="note_widget_file_read_error_description">Die verknüpfte Datei konnte nicht gelesen werden. Eine Kopie wurde aus dem internen Speicher des Launchers wiederhergestellt. Wenn Sie die Notiz bearbeiten, wird die verknüpfte Datei möglicherweise überschrieben</string>
     <string name="note_widget_file_write_error">Fehler beim Speichern der Notiz</string>
     <string name="note_widget_file_write_error_description">Die Notiz konnte nicht in die verknüpfte Datei geschrieben werden. Eine Kopie wurde in den internen Speicher des Launchers gespeichert</string>
-    <string name="confirmation_delete_color_scheme">Möchten Sie das Farbschema %1$s wirklich löschen\?</string>
+    <string name="confirmation_delete_color_scheme">Möchten Sie das Farbschema %1$s wirklich löschen?</string>
     <string name="confirmation_delete_shapes_scheme">Möchten Sie das Formschema %1$s wirklich löschen?</string>
     <string name="confirmation_delete_typography_scheme">Möchten Sie das Typografie-Schema %1$s wirklich löschen?</string>
     <string name="confirmation_delete_transparencies_scheme">Möchten Sie das Transparenzschema %1$s wirklich löschen?</string>
