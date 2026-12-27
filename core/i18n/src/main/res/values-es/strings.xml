@@ -478,7 +478,7 @@
     <string name="notes_widget_action_dismiss">Eliminar</string>
     <string name="notes_widget_dismissed">Nota eliminada</string>
     <string name="widget_name_unknown">Desconocido</string>
-    <string name="widget_config_calendar_missing_calendars_hint">¿No encuentras tus calendarios\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">¿No encuentras tus calendarios?</string>
     <string name="widget_config_weather_compact">Modo compacto</string>
     <string name="preference_debug_reinstall_iconpacks">Reinstalar paquete de iconos</string>
     <string name="preference_debug_reinstall_iconpacks_summary">Limpiar y reiniciar la caché del paquete de iconos</string>
