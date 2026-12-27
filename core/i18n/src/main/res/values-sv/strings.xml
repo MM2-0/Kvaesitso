@@ -60,7 +60,7 @@
     <string name="file_type_drawing">Ritning</string>
     <string name="file_type_form">Form</string>
     <string name="file_type_generic">%1$s-fil</string>
-    <string name="alert_delete_file">Filen %1$s kommer raderas permanent. Vill du fortsätta\?</string>
+    <string name="alert_delete_file">Filen %1$s kommer raderas permanent. Vill du fortsätta?</string>
     <string name="edit_favorites_dialog_unpinned">Ej fästa – ofta använda</string>
     <string name="weather_condition_lightssnowshowersandthunder">Lätt snöfall och åska</string>
     <string name="preference_themed_icons_summary">Färglägg ikoner med appens färgschema</string>
@@ -119,7 +119,7 @@
     <string name="weather_condition_heavysnow">Kraftigt snöfall</string>
     <string name="weather_condition_cloudy">Molnigt</string>
     <string name="weather_condition_lightrainandthunder">Lätt åskregn</string>
-    <string name="alert_delete_directory">Katalogen %1$s och dess innehåll kommer raderas permanent. Vill du fortsätta\?</string>
+    <string name="alert_delete_directory">Katalogen %1$s och dess innehåll kommer raderas permanent. Vill du fortsätta?</string>
     <string name="shortcut_summary">Från %1$s</string>
     <string name="preference_summary_not_logged_in">Du är för närvarande inte inloggad</string>
     <string name="preference_search_unitconverter_summary">Användning: 1.5 kg eller 4 cm &gt;&gt; in</string>
@@ -294,9 +294,7 @@
     <string name="preference_screen_debug_summary">Felsökningsverktyg</string>
     <string name="menu_share_store_link">%1$s-länk</string>
     <string name="default_websearch_2_url">https://www.youtube.se/results\?search_query=${1}</string>
-    <string name="disclaimer_currency_converter">Valutakursen publiceras en gång per dag av den Europeiska centralbanken. All information anges därefter utan någon form av garanti. Vi frånsäger oss ansvaret för nämnd information.
-\n
-\nSenaste uppdateringen: %1$s</string>
+    <string name="disclaimer_currency_converter">Valutakursen publiceras en gång per dag av den Europeiska centralbanken. All information anges därefter utan någon form av garanti. Vi frånsäger oss ansvaret för nämnd information. \n \nSenaste uppdateringen: %1$s</string>
     <string name="missing_permission_files_search">Tillåt lagringsåtkomst för att söka bland foton, media och dokument på den här enheten.</string>
     <string name="menu_uninstall">Avinstallera</string>
     <string name="default_websearch_3_name">Google Play</string>
