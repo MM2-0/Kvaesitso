@@ -208,9 +208,7 @@
     <string name="owncloud_login_failed">Đăng nhập thất bại: tên người dùng hoặc mật khẩu không chính xác.</string>
     <string name="login_flow_login">Đăng nhập</string>
     <string name="disclaimer">Tuyên bố miễn trừ trách nhiệm</string>
-    <string name="disclaimer_currency_converter">Tỷ giá hối đoái được Ngân hàng Trung ương Châu Âu công bố một lần mỗi ngày. Tất cả thông tin được cung cấp \"nguyên trạng\" mà không có bất kỳ hình thức đảm bảo nào. Không có trách nhiệm pháp lý nào được giả định đối với những thông tin này.
-\n
-\nCập nhật lần cuối: %1$s</string>
+    <string name="disclaimer_currency_converter">Tỷ giá hối đoái được Ngân hàng Trung ương Châu Âu công bố một lần mỗi ngày. Tất cả thông tin được cung cấp \"nguyên trạng\" mà không có bất kỳ hình thức đảm bảo nào. Không có trách nhiệm pháp lý nào được giả định đối với những thông tin này. \n \nCập nhật lần cuối: %1$s</string>
     <string name="show_all">Hiển thị tất cả</string>
     <string name="date_today">Hôm nay</string>
     <string name="date_tomorrow">Ngày mai</string>
