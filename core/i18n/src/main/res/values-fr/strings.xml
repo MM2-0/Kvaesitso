@@ -99,20 +99,20 @@
     <string name="file_type_text">Fichier texte</string>
     <string name="alert_delete_directory">Le dossier %1$s et ce qu\'il contient vont être définitivement supprimés. Continuer \?</string>
     <string name="alert_delete_file">Le fichier %1$s va être définitivement supprimé. Continuer \?</string>
-    <string name="file_meta_title">Titre : %1$s</string>
-    <string name="file_meta_album">Album : %1$s</string>
-    <string name="file_meta_duration">Durée : %1$s</string>
-    <string name="file_meta_year">Année : %1$s</string>
-    <string name="file_meta_size">Taille : %1$s</string>
-    <string name="file_meta_path">Chemin d\'accès : %1$s</string>
-    <string name="file_meta_type">Type : %1$s</string>
+    <string name="file_meta_title">Titre : %1$s</string>
+    <string name="file_meta_album">Album : %1$s</string>
+    <string name="file_meta_duration">Durée : %1$s</string>
+    <string name="file_meta_year">Année : %1$s</string>
+    <string name="file_meta_size">Taille : %1$s</string>
+    <string name="file_meta_path">Chemin d\'accès : %1$s</string>
+    <string name="file_meta_type">Type : %1$s</string>
     <string name="file_meta_dimensions">Dimensions : %1$s</string>
-    <string name="file_meta_app_name">Nom de l\'application : %1$s</string>
-    <string name="file_meta_app_version">Version : %1$s</string>
-    <string name="file_meta_app_pkgname">Nom du paquet : %1$s</string>
-    <string name="file_meta_app_min_sdk">Version min du SDK : %1$s</string>
+    <string name="file_meta_app_name">Nom de l\'application : %1$s</string>
+    <string name="file_meta_app_version">Version : %1$s</string>
+    <string name="file_meta_app_pkgname">Nom du paquet : %1$s</string>
+    <string name="file_meta_app_min_sdk">Version min du SDK : %1$s</string>
     <string name="file_meta_location">Localisation : %1$s</string>
-    <string name="file_meta_owner">Propriétaire : %1$s</string>
+    <string name="file_meta_owner">Propriétaire : %1$s</string>
     <string name="preference_theme_system">Suivre le système</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_3_name">Google Play</string>
@@ -200,9 +200,7 @@
     <string name="preference_cards_stroke_width">Épaisseur du contour</string>
     <string name="preference_cards_opacity">Opacité</string>
     <string name="disclaimer">Clause de non-responsabilité</string>
-    <string name="disclaimer_currency_converter">Les taux de change sont publiés une fois par jour par la Banque Centrale Européenne. Toutes les informations sont fournies \"en l\'état\", sans aucune sorte de garantie. Aucune responsabilité n\'est assumée pour ces informations
-\n
-\nDernière mise-à-jour : %1$s</string>
+    <string name="disclaimer_currency_converter">Les taux de change sont publiés une fois par jour par la Banque Centrale Européenne. Toutes les informations sont fournies \"en l\'état\", sans aucune sorte de garantie. Aucune responsabilité n\'est assumée pour ces informations \n \nDernière mise-à-jour : %1$s</string>
     <string name="show_all">Tout afficher</string>
     <string name="date_today">Aujourd\'hui</string>
     <string name="date_tomorrow">Demain</string>
@@ -295,7 +293,7 @@
     <string name="preference_search_calculator">Calculatrice</string>
     <string name="preference_search_calculator_summary">Effectuer des calculs mathématiques</string>
     <string name="preference_search_unitconverter">Convertisseur d\'unités</string>
-    <string name="preference_search_unitconverter_summary">Utilisation : 1.5 kg ou 4 cm &gt;&gt; en</string>
+    <string name="preference_search_unitconverter_summary">Utilisation : 1.5 kg ou 4 cm &gt;&gt; en</string>
     <string name="preference_search_wikipedia">Wikipédia</string>
     <string name="preference_search_wikipedia_summary">Rechercher dans l\'encyclopédie libre</string>
     <string name="preference_search_websites">Sites internet</string>
@@ -975,4 +973,7 @@
     <string name="preference_currencies">Devise</string>
     <string name="preference_add_currency">Ajouter une devise</string>
     <string name="preference_search_apps_show_details_summary">Afficher la version et le nom de paquet de l\'application dans son menu de contexte</string>
+    <string name="hold_to_close"></string>
+    <string name="missing_permission_local_network"></string>
+    <string name="release_to_close"></string>
 </resources>
