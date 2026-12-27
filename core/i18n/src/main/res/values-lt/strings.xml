@@ -126,7 +126,7 @@
     <!-- Document -->
     <string name="file_type_document">Dokumentas</string>
     <!-- Spreadsheet -->
-    <string name="file_type_spreadsheet">Skaičiuoklė\?(spreadsheet ,nžn.)</string>
+    <string name="file_type_spreadsheet">Skaičiuoklė?(spreadsheet ,nžn.)</string>
     <!-- Audio file -->
     <string name="file_type_music">Muzikos failas</string>
     <!-- Video file -->
@@ -154,11 +154,11 @@
     <!-- Generic file , %1$s is the file extension -->
     <string name="file_type_generic">%1$s failas</string>
     <!-- Warning message that is shown when a user attempts to delete a directory -->
-    <string name="alert_delete_directory">Aplankas %1$s ir visi jo failai (turinys) bus pilnai ištrinti. Tęsti\?</string>
+    <string name="alert_delete_directory">Aplankas %1$s ir visi jo failai (turinys) bus pilnai ištrinti. Tęsti?</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">Failas %1$s bus ištrintas pilnai. Tęsti\?</string>
+    <string name="alert_delete_file">Failas %1$s bus ištrintas pilnai. Tęsti?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
-    <string name="alert_delete_shortcut">Nuoroda (shortcut) %1$s bus pilnai ištrinta. Tęsti\?</string>
+    <string name="alert_delete_shortcut">Nuoroda (shortcut) %1$s bus pilnai ištrinta. Tęsti?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
     could not be opened because there was no app installed that could handle the request  -->
     <!--
@@ -185,6 +185,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -197,6 +198,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">Trūksta vietos (placeholder) \'${1}\' šiame URL</string>
     <string name="websearch_dialog_replace_icon">Pakeisti ikoną</string>
     <string name="websearch_dialog_delete_icon">Pašalinti ikoną</string>
@@ -269,9 +271,7 @@
     <string name="login_flow_login">Prisijungti</string>
     <string name="disclaimer">Atsisakymas</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Mainų vertė yra paskelbta kasdien pagal Centrinį Europos banką.Visa informacija yra pateikiama\" kaip ir yra\" be jokios garantijos .Mes neatsakingi už šią informaciją.
-\n
-\nPaskutinis atnaujinimas: %1$s</string>
+    <string name="disclaimer_currency_converter">Mainų vertė yra paskelbta kasdien pagal Centrinį Europos banką.Visa informacija yra pateikiama\" kaip ir yra\" be jokios garantijos .Mes neatsakingi už šią informaciją. \n \nPaskutinis atnaujinimas: %1$s</string>
     <string name="show_all">Rodyti visus</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Šiandien</string>
@@ -362,7 +362,7 @@
     <string name="missing_permission_calendar_search_settings">Kalendoriaus teisė yra būtina ,kad ieškoti kalendorį</string>
     <!-- Missing calendar permission in calendar widget settings screen -->
     <string name="missing_permission_calendar_widget_settings">Šis valdiklis reikalauja kalendoriaus teisės</string>
-    <string name="widget_config_calendar_missing_calendars_hint">Negalite susirasti savo kalendoriaus\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">Negalite susirasti savo kalendoriaus?</string>
     <!-- Missing permission app shortcuts permission in search settings screen. %1$s: app name -->
     <string name="missing_permission_appshortcuts_search_settings">%1$s turi būti nustatytas kaip namų programa ,kad ieškoti programos nuoradas</string>
     <!-- Missing file permission in search settings screen -->
@@ -617,7 +617,7 @@
         <item quantity="other">Pilnas po %1$s minučių</item>
     </plurals>
     <string name="backup_complete">Išsaugojimas baigtas.</string>
-    <string name="restore_invalid_file">Pasirinktas failas atrodo ,kad nėra atsarginė kopija. Ar esate tikri ,kad čia teisingas failas\?</string>
+    <string name="restore_invalid_file">Pasirinktas failas atrodo ,kad nėra atsarginė kopija. Ar esate tikri ,kad čia teisingas failas?</string>
     <!-- %1$s: app name -->
     <string name="restore_incompatible_file">Ši atsarginė kopija buvo sukurta %1$s versijoje ir ji negali būti atstatyta šioje versijoje.</string>
     <!-- %1$s: app name -->
@@ -725,14 +725,14 @@
     <string name="note_widget_conflict">Konfliktas</string>
     <string name="note_widget_conflict_action_resolve">Sutvarkyti</string>
     <string name="note_widget_conflict_keep_selected">Keep pasirinkta</string>
-    <string name="note_widget_conflict_description">Failas į kurį rodo nuoroda nėra tuščias ir jo turinys neatitinka išsaugotai versijai. Kurią norite išsaugoti\?</string>
+    <string name="note_widget_conflict_description">Failas į kurį rodo nuoroda nėra tuščias ir jo turinys neatitinka išsaugotai versijai. Kurią norite išsaugoti?</string>
     <string name="note_widget_conflict_local_version">Paskutinė išsaugota versija:</string>
     <string name="note_widget_conflict_file_version">Dabartinis failo turinys:</string>
     <string name="note_widget_file_read_error">Nepavyko perskaityti ūžrašo</string>
     <string name="note_widget_file_read_error_description">Failas į kurį rodo nuoroda neperskaitomas. Galimai buvo perkeltas ar ištrintas. Kokia buvo atstatyta iš paleidėjo atminties. Jei modifikuosite ūžraša ,failas galimai bus perrašytas.</string>
     <string name="note_widget_file_write_error">Nepavyko išsaugoti ūžrašo</string>
     <string name="note_widget_file_write_error_description">Ūžrašas buvo neįrašytas į nuorodos failą. Galimai perkeltas at ištrintas. Kopija yra išsaugota į paleidėjo atmintį.</string>
-    <string name="confirmation_delete_color_scheme">Ar tikrai norite ištrinti spalvų schema %1$s\?</string>
+    <string name="confirmation_delete_color_scheme">Ar tikrai norite ištrinti spalvų schema %1$s?</string>
     <string name="preference_use_system_default">Naudokite sistemos numatyta spalva</string>
     <string name="theme_color_scheme_autogenerate">Iš pagrindinės spalvos</string>
     <string name="theme_color_scheme_palette_color">Paletė</string>
