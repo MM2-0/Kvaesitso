@@ -919,4 +919,6 @@
     <string name="poi_category_park"></string>
     <string name="preference_screen_transparencies"></string>
     <string name="preference_automatic_location"></string>
+    <string name="hold_to_close"></string>
+    <string name="release_to_close"></string>
 </resources>
