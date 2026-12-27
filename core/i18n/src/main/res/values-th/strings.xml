@@ -165,11 +165,11 @@
     <!-- Generic file , %1$s is the file extension -->
     <string name="file_type_generic">ไฟล์ %1$s</string>
     <!-- Warning message that is shown when a user attempts to delete a directory -->
-    <string name="alert_delete_directory">โฟลเดอร์ %1$s และข้อมูลในโฟลเดอร์จะถูกลบอย่างถาวร ทำต่อหรือไม่\?</string>
+    <string name="alert_delete_directory">โฟลเดอร์ %1$s และข้อมูลในโฟลเดอร์จะถูกลบอย่างถาวร ทำต่อหรือไม่?</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">ไฟล์ %1$s จะถูกลบอย่างถาวร ทำต่อหรือไม่\?</string>
+    <string name="alert_delete_file">ไฟล์ %1$s จะถูกลบอย่างถาวร ทำต่อหรือไม่?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
-    <string name="alert_delete_shortcut">ทางลัด %1$s จะถูกลบอย่างถาวร ทำต่อหรือไม่\?</string>
+    <string name="alert_delete_shortcut">ทางลัด %1$s จะถูกลบอย่างถาวร ทำต่อหรือไม่?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
     could not be opened because there was no app installed that could handle the request  -->
     <!--
@@ -196,6 +196,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -208,6 +209,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">ลิงก์นี้ขาดตัวยึดนำแหน่ง \'${1}\'</string>
     <string name="websearch_dialog_replace_icon">แทนที่ไอคอน</string>
     <string name="websearch_dialog_delete_icon">ลบไอคอน</string>
@@ -284,9 +286,7 @@
     <string name="login_flow_login">ลงชื่อเข้าใช้</string>
     <string name="disclaimer">ข้อจำกัดความรับผิดชอบ</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">ธนาคารกลางยุโรปทำการประกาศอัตราแรกเปลี่ยนวันละครั้ง ข้อมูลทั้งหมดนี้มีให้ \"ตามสภาพ\" โดยไม่มีการรับประกันใดๆ จะไม่มีความรับผิดชอบใดๆต่อความเสียหายจากข้อมูลเหล่านี้
-\n
-\nอัพเดตครั้งล่าสุด: %1$s</string>
+    <string name="disclaimer_currency_converter">ธนาคารกลางยุโรปทำการประกาศอัตราแรกเปลี่ยนวันละครั้ง ข้อมูลทั้งหมดนี้มีให้ \"ตามสภาพ\" โดยไม่มีการรับประกันใดๆ จะไม่มีความรับผิดชอบใดๆต่อความเสียหายจากข้อมูลเหล่านี้ \n \nอัพเดตครั้งล่าสุด: %1$s</string>
     <string name="show_all">แสดงทั้งหมด</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">วันนี้</string>
@@ -387,7 +387,7 @@
     <string name="missing_permission_tasks_integration">คุณต้องอนุญาตให้เข้าถึง Tasks เพื่อใช้งานตัวเชื่อมต่อ Tasks</string>
     <!-- Missing calendar permission in calendar widget settings screen -->
     <string name="missing_permission_calendar_widget_settings">วิดเจ็ตนี้ต้องการต้องได้รับการอนุญาตการเข้าถึงปฏิทิน</string>
-    <string name="widget_config_calendar_missing_calendars_hint">หาปฏิทินไม่เจอหรือ\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">หาปฏิทินไม่เจอหรือ?</string>
     <!-- Missing permission app shortcuts permission in search settings screen. %1$s: app name -->
     <string name="missing_permission_appshortcuts_search_settings">คุณต้องกำหนดให้แอป %1$s เป็นลอนเชอร์เริ่มต้นจึงจะค้นหาทางลัดแอปได้</string>
     <!-- Missing file permission in search settings screen -->
@@ -712,7 +712,7 @@
         <item quantity="other">ชาร์จเต็มในอีก %1$s นาที</item>
     </plurals>
     <string name="backup_complete">การสำรองข้อมูลเสร็จสิ้น</string>
-    <string name="restore_invalid_file">ไฟล์ที่ถูกเลือกไม่ใช่ไฟล์ข้อมูลสำรอง คุณแน่ใจหรือไม่ว่าคุณเลือกถูกไฟล์\?</string>
+    <string name="restore_invalid_file">ไฟล์ที่ถูกเลือกไม่ใช่ไฟล์ข้อมูลสำรอง คุณแน่ใจหรือไม่ว่าคุณเลือกถูกไฟล์?</string>
     <!-- %1$s: app name -->
     <string name="restore_incompatible_file">ข้อมูลสำรองนี้ถูกสร้างโดย %1$s คนละเวอร์ชั่น จึงไม่สามารถกู้คืนด้วยเวอร์ชั่นปัจจุบันได้</string>
     <!-- %1$s: app name -->
@@ -837,7 +837,7 @@
     <string name="note_widget_conflict">มีความขัดแย้งของข้อมูล</string>
     <string name="note_widget_conflict_action_resolve">แก้ปัญหา</string>
     <string name="note_widget_conflict_keep_selected">ใช้สิ่งที่เลือก</string>
-    <string name="note_widget_conflict_description">ไฟล์ที่ถูกลิงก์มีข้อมูลอยู่แต่เนื้อหาของไฟล์ไม่ตรงกับเวอร์ชั่นล่าสุดที่ถูกบันทึกในโน้ตนี้ คุณต้องการเก็บเวอร์ชั่นใดไว้\?</string>
+    <string name="note_widget_conflict_description">ไฟล์ที่ถูกลิงก์มีข้อมูลอยู่แต่เนื้อหาของไฟล์ไม่ตรงกับเวอร์ชั่นล่าสุดที่ถูกบันทึกในโน้ตนี้ คุณต้องการเก็บเวอร์ชั่นใดไว้?</string>
     <string name="note_widget_conflict_local_version">เวอร์ชั่นล่าสุดที่ถูกบันทึกไว้:</string>
     <string name="note_widget_conflict_file_version">เนื้อหาปัจจุบันของไฟล์:</string>
     <string name="note_widget_file_read_error">ไม่สามารถอ่านโน้ตได้</string>
@@ -1078,6 +1078,8 @@
     <string name="preference_form_of_address_masc">เพศชาย</string>
     <string name="preference_measurement_system">ระบบการวัด</string>
     <string name="preference_measurement_system_metric">เมตริก</string>
+    <string name="preference_measurement_system_uk">สหราชอาณาจักร</string>
+    <string name="preference_measurement_system_us">สหรัฐอเมริกา</string>
     <string name="preference_transliteration">การทับศัพท์ที่ต้องการใช้</string>
     <string name="preference_transliteration_auto">อัตโนมัติ</string>
     <string name="preference_calendar_system">ระบบปฏิทิน</string>
