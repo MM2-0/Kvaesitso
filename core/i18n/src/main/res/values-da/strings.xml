@@ -557,9 +557,7 @@
     <string name="import_theme_error">Den valgte fil kunne ikke læses. Sørg venligst for, at du har valgt en gyldig temafil (*.kvtheme), og at filen ikke er beskadiget.</string>
     <string name="plugin_type_filesearch">Filsøgning</string>
     <string name="plugin_weather_provider_enable">Indstil som vejr-udbyder</string>
-    <string name="disclaimer_currency_converter">Valutakurser som offentliggjort én gang om dagen af Den Europæiske Centralbank. Alle oplysninger leveres \"som de er\" uden nogen form for garanti. Vi påtager os intet ansvar for disse oplysninger.
-\n
-\nSidste opdatering: %1$s</string>
+    <string name="disclaimer_currency_converter">Valutakurser som offentliggjort én gang om dagen af Den Europæiske Centralbank. Alle oplysninger leveres \"som de er\" uden nogen form for garanti. Vi påtager os intet ansvar for disse oplysninger. \n \nSidste opdatering: %1$s</string>
     <string name="websearch_dialog_query_encoding_form">application/x-www-form-urlencoded</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="shortcut_unavailable_description">Denne genvej er utilgængelig, fordi %1$s ikke er din standard launcher</string>
@@ -909,4 +907,5 @@
     <string name="import_theme_exists"></string>
     <string name="preference_search_location_custom_overpass_url"></string>
     <string name="preference_screen_transparencies"></string>
+    <string name="imperial"></string>
 </resources>
