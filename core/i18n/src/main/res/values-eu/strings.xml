@@ -154,11 +154,11 @@
     <!-- Generic file , %1$s is the file extension -->
     <string name="file_type_generic">%1$s fitxategia</string>
     <!-- Warning message that is shown when a user attempts to delete a directory -->
-    <string name="alert_delete_directory">%1$s karpeta eta barruan duen guztia betirako ezabatuko dira. Jarraitu nahi duzu\?</string>
+    <string name="alert_delete_directory">%1$s karpeta eta barruan duen guztia betirako ezabatuko dira. Jarraitu nahi duzu?</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">%1$s fitxategia betirako ezabatuko da. Jarraitu nahi duzu\?</string>
+    <string name="alert_delete_file">%1$s fitxategia betirako ezabatuko da. Jarraitu nahi duzu?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
-    <string name="alert_delete_shortcut">%1$s lasterbidea betirako ezabatuko da. Jarraitu nahi duzu\?</string>
+    <string name="alert_delete_shortcut">%1$s lasterbidea betirako ezabatuko da. Jarraitu nahi duzu?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
     could not be opened because there was no app installed that could handle the request  -->
     <!--
@@ -185,7 +185,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
-    <string name="default_websearch_2_url">https://www.youtube.es/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.es/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -198,6 +198,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">\'${1}\' leku-marka falta da URL honetan</string>
     <string name="websearch_dialog_replace_icon">Ikonoa ordeztu</string>
     <string name="websearch_dialog_delete_icon">Ikonoa ezabatu</string>
@@ -362,7 +363,7 @@
     <string name="missing_permission_tasks_integration">Zereginen baimena behar da Zereginen integrazioa erabiltzeko</string>
     <!-- Missing calendar permission in calendar widget settings screen -->
     <string name="missing_permission_calendar_widget_settings">Trepeta honek egutegirako sarbidea behar du</string>
-    <string name="widget_config_calendar_missing_calendars_hint">Ezin dituzu zure egutegiak aurkitu\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">Ezin dituzu zure egutegiak aurkitu?</string>
     <!-- Missing permission app shortcuts permission in search settings screen. %1$s: app name -->
     <string name="missing_permission_appshortcuts_search_settings">%1$s hasierako aplikazio gisa ezarri behar da lasterbideak bilatzeko</string>
     <!-- Missing file permission in search settings screen -->
@@ -665,7 +666,7 @@
         <item quantity="other">Kargatua %1$s minutuan</item>
     </plurals>
     <string name="backup_complete">Babeskopia osatu da.</string>
-    <string name="restore_invalid_file">Hautatutako fitxategia ez dirudi babeskopia denik. Ziur fitxategi egokia hautatu duzula\?</string>
+    <string name="restore_invalid_file">Hautatutako fitxategia ez dirudi babeskopia denik. Ziur fitxategi egokia hautatu duzula?</string>
     <!-- %1$s: app name -->
     <string name="restore_incompatible_file">Babeskopia hau %1$s-(r)en beste bertsio batekin sortu da eta ezin da bertsio honetan leheneratu.</string>
     <!-- %1$s: app name -->
@@ -776,14 +777,14 @@
     <string name="note_widget_conflict">Gatazka</string>
     <string name="note_widget_conflict_action_resolve">Ebatzi</string>
     <string name="note_widget_conflict_keep_selected">Hautatuta mantendu</string>
-    <string name="note_widget_conflict_description">Estekatutako fitxategia ez dago hutsik eta bere edukia ez dator bat ohar honen azken bertsioarekin. Zein bertsio mantendu nahi duzu\?</string>
+    <string name="note_widget_conflict_description">Estekatutako fitxategia ez dago hutsik eta bere edukia ez dator bat ohar honen azken bertsioarekin. Zein bertsio mantendu nahi duzu?</string>
     <string name="note_widget_conflict_local_version">Gordetako azken bertsioa:</string>
     <string name="note_widget_conflict_file_version">Uneko fitxategiaren edukia:</string>
     <string name="note_widget_file_read_error">Errorea oharra irakurtzean</string>
     <string name="note_widget_file_read_error_description">Ezin izan da estekatutako fitxategia irakurri. Kopia bat leheneratu da abiarazlearen barne biltegitik. Oharra editatzen baduzu, estekatutako fitxategia gainidatziko da</string>
     <string name="note_widget_file_write_error">Errorea oharra gordetzean</string>
     <string name="note_widget_file_write_error_description">Oharra estekatutako fitxategian ezin izan da idatzi. Kopia bat gorde da abiarazlearen barne biltegian</string>
-    <string name="confirmation_delete_color_scheme">Benetan %1$s kolore-eskema ezabatu nahi duzu\?</string>
+    <string name="confirmation_delete_color_scheme">Benetan %1$s kolore-eskema ezabatu nahi duzu?</string>
     <string name="confirmation_delete_shapes_scheme">Benetan %1$s forma-eskema ezabatu nahi duzu?</string>
     <string name="confirmation_delete_typography_scheme">Benetan %1$s letra-tipo eskema ezabatu nahi duzu?</string>
     <string name="confirmation_delete_transparencies_scheme">Benetan %1$s gardentasun eskema ezabatu nahi duzu?</string>
