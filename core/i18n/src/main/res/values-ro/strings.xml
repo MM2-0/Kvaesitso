@@ -158,9 +158,9 @@
     <!-- Generic file , %1$s is the file extension -->
     <string name="file_type_generic">Fișier %1$s</string>
     <!-- Warning message that is shown when a user attempts to delete a directory -->
-    <string name="alert_delete_directory">Directorul %1$s și tot conținutul său vor fi șterse definitiv. Continuați\?</string>
+    <string name="alert_delete_directory">Directorul %1$s și tot conținutul său vor fi șterse definitiv. Continuați?</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">Fișierul %1$s va fi șters definitiv. Continuați\?</string>
+    <string name="alert_delete_file">Fișierul %1$s va fi șters definitiv. Continuați?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
     <string name="alert_delete_shortcut">Scurtătura %1$s va fi eliminată definitiv. Continuați?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
@@ -189,6 +189,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -201,6 +202,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">Substituentul \'${1}\' lipsește din această adresă URL</string>
     <string name="websearch_dialog_replace_icon">Înlocuire pictogramă</string>
     <string name="websearch_dialog_delete_icon">Ștergere pictogramă</string>
@@ -274,9 +276,7 @@
     <string name="login_flow_login">Autentificare</string>
     <string name="disclaimer">Atenționare</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Cursurile de schimb sunt cele publicate o dată pe zi de Banca Centrală Europeană. Toate informațiile sunt furnizate \"ca atare\", fără niciun fel de garanție. Nu este asumată nicio răspundere pentru aceste informații.
-\n
-\nUltima actualizare: %1$s</string>
+    <string name="disclaimer_currency_converter">Cursurile de schimb sunt cele publicate o dată pe zi de Banca Centrală Europeană. Toate informațiile sunt furnizate \"ca atare\", fără niciun fel de garanție. Nu este asumată nicio răspundere pentru aceste informații. \n \nUltima actualizare: %1$s</string>
     <string name="show_all">Afișați toate</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Astăzi</string>
@@ -621,6 +621,11 @@
     <!-- Used in info banners that indicate that an account is required to enable a certain feature -->
     <string name="connect_account">Conectați contul</string>
     <string name="battery_part_charging">Încărcare</string>
+    <plurals name="battery_part_remaining_charge_time">
+        <item quantity="one">Încărcat în %1$s minute</item>
+        <item quantity="few">Încărcat în %1$s minute</item>
+        <item quantity="other">Încărcat în %1$s minute</item>
+    </plurals>
     <!-- %1$s: app name -->
     <!-- %1$s: app name -->
     <!-- %1$s: date and time of backup creation, %s$s: name of the device this backup has been created on, %s$s app name and version of creating app-->
