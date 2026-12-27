@@ -59,9 +59,9 @@
     <string name="file_type_drawing">Desenho</string>
     <string name="file_type_form">Formulário</string>
     <string name="file_type_generic">Arquivo %1$s</string>
-    <string name="alert_delete_file">O arquivo %1$s será deletado permanentemente. Proceder\?</string>
+    <string name="alert_delete_file">O arquivo %1$s será deletado permanentemente. Proceder?</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="default_websearch_3_name">Google Play</string>
     <string name="websearch_dialog_replace_icon">Trocar ícone</string>
     <string name="websearch_dialog_delete_icon">Excluir ícone</string>
@@ -97,7 +97,7 @@
     <string name="nextcloud_server_url">URL de servidor Nextcloud</string>
     <string name="nextcloud_server_invalid_url">Esta URL não aponta para uma instalação válida do Nextcloud</string>
     <string name="owncloud_server_invalid_url">Esta URL não aponta para uma instalação válida do Owncloud</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="show_all">Mostrar todos</string>
     <string name="weather_condition_unknown">Desconhecido</string>
     <string name="preference_category_links">Links</string>
