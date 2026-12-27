@@ -37,10 +37,10 @@
     <string name="file_meta_size">Koko: %1$s</string>
     <string name="file_meta_app_name">Sovelluksen nimi: %1$s</string>
     <string name="file_type_directory">Hakemisto</string>
-    <string name="alert_delete_shortcut">Oikotie %1$s poistetaan lopullisesti. Jatka\?</string>
-    <string name="alert_delete_directory">Hakemisto %1$s ja kaikki sen sisältö poistetaan lopullisesti. Jatka\?</string>
-    <string name="alert_delete_file">Tiedosto %1$s poistetaan lopullisesti. Jatka\?</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="alert_delete_shortcut">Oikotie %1$s poistetaan lopullisesti. Jatka?</string>
+    <string name="alert_delete_directory">Hakemisto %1$s ja kaikki sen sisältö poistetaan lopullisesti. Jatka?</string>
+    <string name="alert_delete_file">Tiedosto %1$s poistetaan lopullisesti. Jatka?</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_delete_icon">Poista kuvake</string>
     <string name="websearch_dialog_custom_icon">Mukautettu kuvake</string>
     <string name="websearch_dialog_advanced">Edistyneet</string>
@@ -106,7 +106,7 @@
     <string name="file_type_launchertheme">%1$s-teema</string>
     <string name="file_type_generic">%1$s-tiedosto</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="default_websearch_3_name">Google Play</string>
     <string name="websearch_dialog_replace_icon">Korvaa kuvake</string>
     <string name="websearch_dialog_query_encoding_url">Prosenttikoodaus</string>
@@ -259,9 +259,7 @@
     </plurals>
     <string name="open_search_swipe_right">Oikealle pyyhkäisy</string>
     <string name="show_all">Näytä kaikki</string>
-    <string name="disclaimer_currency_converter">Euroopan keskuspankin päivittäin julkaisemat vaihtokurssit. Tiedot toimitetaan sellaisinaan ilman minkäänlaista takuuta. Mitään vastuuta ei oteta näistä tiedoista.
-\n
-\nTiedot päivitetty: %1$s</string>
+    <string name="disclaimer_currency_converter">Euroopan keskuspankin päivittäin julkaisemat vaihtokurssit. Tiedot toimitetaan sellaisinaan ilman minkäänlaista takuuta. Mitään vastuuta ei oteta näistä tiedoista. \n \nTiedot päivitetty: %1$s</string>
     <string name="calendar_event_allday">koko päivän</string>
     <string name="music_widget_no_data">Mediaa ei ole soitettu vielä</string>
     <plurals name="calendar_widget_running_events">
@@ -414,7 +412,7 @@
         <item quantity="other">Täynnä %1$s minuutissa</item>
     </plurals>
     <string name="backup_complete">Varmuuskopio on valmis.</string>
-    <string name="restore_invalid_file">Valittu tiedosto ei vaikuta olevan varmuuskopio. Oletko varma, että valitsit oikean tiedoston\?</string>
+    <string name="restore_invalid_file">Valittu tiedosto ei vaikuta olevan varmuuskopio. Oletko varma, että valitsit oikean tiedoston?</string>
     <string name="restore_different_minor_version">Tämä varmuuskopio on luotu sovelluksen %1$s toisella versiolla. Kaikkea dataa ei välttämättä pystytä palauttamaan.</string>
     <string name="restore_meta">%3$s loi %1$s laitteella %2$s.</string>
     <string name="restore_complete">Varmuuskopio on palautettu.</string>
@@ -495,7 +493,7 @@
     <string name="grant_permission">Salli</string>
     <string name="preference_theme">Teema</string>
     <string name="import_theme_error">Valittua tiedostoa ei voitu lukea. Varmista, että valitsit kelvollisen teematiedoston (*.kvtheme) ja että tiedosto ei ole vioittunut.</string>
-    <string name="note_widget_conflict_description">Yhdistetty tiedosto ei ole tyhjä ja sen sisältö ei vastaa muistiinpanon viimeistä tallennettua versiota. Kumman version haluat säilyttää\?</string>
+    <string name="note_widget_conflict_description">Yhdistetty tiedosto ei ole tyhjä ja sen sisältö ei vastaa muistiinpanon viimeistä tallennettua versiota. Kumman version haluat säilyttää?</string>
     <string name="note_widget_file_read_error_description">Yhdistettyä tiedostoa ei voitu lukea. Se on voitu siirtää tai poitaa. Kopio on palautettu käynnistyssovelluksen omasta tallennustilasta. Jos muokkaat muistiinpanoa, yhdistetyn tiedoston sisältö saatetaan päällekirjoittaa.</string>
     <string name="gesture_action_notifications">Avaa ilmoitusalue</string>
     <string name="gesture_action_lock_screen">Sammuta näyttö</string>
@@ -508,7 +506,7 @@
     <string name="note_widget_conflict_action_resolve">Ratkaise</string>
     <string name="note_widget_conflict_file_version">Tiedoston nykyinen sisältö:</string>
     <string name="note_widget_file_write_error_description">Muistiinpanoa ei voitu kirjoittaa yhdistettyyn tiedostoon. Se on saatettu siirtää tai poistaa. Kopio on tallennettu käynnistyssovelluksen omaan tallennustilaan.</string>
-    <string name="confirmation_delete_color_scheme">Haluatko varmasti poistaa värikaavion %1$s\?</string>
+    <string name="confirmation_delete_color_scheme">Haluatko varmasti poistaa värikaavion %1$s?</string>
     <string name="widget_config_music_integration_settings">Mediaohjaimen integraatioiden asetukset</string>
     <string name="note_widget_conflict_local_version">Viimeisin tallennettu versio:</string>
     <string name="preference_use_system_default">Käytä järjestelmän oletusta</string>
