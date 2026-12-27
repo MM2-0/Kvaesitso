@@ -348,6 +348,7 @@
     <plurals name="unit_tebibyte">
         <item quantity="one">Tebibaitas</item>
         <item quantity="few">Tebibaitai</item>
+        <item quantity="many">Tebibaitų</item>
         <item quantity="other">Tebibaitų</item>
     </plurals>
     <string name="unit_kilobit_symbol">kbit</string>
@@ -435,4 +436,5 @@
     </plurals>
     <plurals name="unit_teaspoon">
     </plurals>
+    <string name="unit_cubic_inch_symbol"></string>
 </resources>
