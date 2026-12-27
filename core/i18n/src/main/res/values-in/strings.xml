@@ -159,11 +159,11 @@
     <!-- Generic file , %1$s is the file extension -->
     <string name="file_type_generic">Berkas %1$s</string>
     <!-- Warning message that is shown when a user attempts to delete a directory -->
-    <string name="alert_delete_directory">Direktori %1$s dan seluruh isinya akan dihapus secara permanen. Lanjut\?</string>
+    <string name="alert_delete_directory">Direktori %1$s dan seluruh isinya akan dihapus secara permanen. Lanjut?</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">Berkas %1$s akan dihapus secara permanen. Lanjut\?</string>
+    <string name="alert_delete_file">Berkas %1$s akan dihapus secara permanen. Lanjut?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
-    <string name="alert_delete_shortcut">Pintasan %1$s akan dihapus secara permanen. Lanjut\?</string>
+    <string name="alert_delete_shortcut">Pintasan %1$s akan dihapus secara permanen. Lanjut?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
     could not be opened because there was no app installed that could handle the request  -->
     <!--
@@ -190,6 +190,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -202,6 +203,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">Placeholder \'${1}\' tidak ada di URL ini</string>
     <string name="websearch_dialog_replace_icon">Ganti ikon</string>
     <string name="websearch_dialog_delete_icon">Hapus ikon</string>
@@ -274,9 +276,7 @@
     <string name="login_flow_login">Masuk</string>
     <string name="disclaimer">Peringatan</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Kurs dipublikasikan sekali sehari oleh Bank Sentral Eropa. Seluruh informasi disediakan sebagaimana adanya tanpa ada jenis jaminan apapun. Tidak ada tanggung jawab yang diambil atas informasi tersebut.
-\n
-\nPembaruan terakhir: %1$s</string>
+    <string name="disclaimer_currency_converter">Kurs dipublikasikan sekali sehari oleh Bank Sentral Eropa. Seluruh informasi disediakan sebagaimana adanya tanpa ada jenis jaminan apapun. Tidak ada tanggung jawab yang diambil atas informasi tersebut. \n \nPembaruan terakhir: %1$s</string>
     <string name="show_all">Tampilkan semua</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Hari ini</string>
@@ -363,7 +363,7 @@
     <string name="missing_permission_calendar_search_settings">Pengizinan kalender diperlukan untuk mencari kalender</string>
     <!-- Missing calendar permission in calendar widget settings screen -->
     <string name="missing_permission_calendar_widget_settings">Widget ini memerlukan izin kalender</string>
-    <string name="widget_config_calendar_missing_calendars_hint">Tidak menemukan kalender kamu\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">Tidak menemukan kalender kamu?</string>
     <!-- Missing permission app shortcuts permission in search settings screen. %1$s: app name -->
     <string name="missing_permission_appshortcuts_search_settings">%1$s harus diatur sebagai aplikasi layar utama untuk mencari pintasan aplikasi</string>
     <!-- Missing file permission in search settings screen -->
