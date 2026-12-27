@@ -97,8 +97,8 @@
     <string name="file_type_presentation">Présentation</string>
     <string name="file_type_compressed">Fichier compressé</string>
     <string name="file_type_text">Fichier texte</string>
-    <string name="alert_delete_directory">Le dossier %1$s et ce qu\'il contient vont être définitivement supprimés. Continuer \?</string>
-    <string name="alert_delete_file">Le fichier %1$s va être définitivement supprimé. Continuer \?</string>
+    <string name="alert_delete_directory">Le dossier %1$s et ce qu\'il contient vont être définitivement supprimés. Continuer ?</string>
+    <string name="alert_delete_file">Le fichier %1$s va être définitivement supprimé. Continuer ?</string>
     <string name="file_meta_title">Titre : %1$s</string>
     <string name="file_meta_album">Album : %1$s</string>
     <string name="file_meta_duration">Durée : %1$s</string>
