@@ -161,11 +161,11 @@
     <!-- Generic file , %1$s is the file extension -->
     <string name="file_type_generic">%1$s fitxer</string>
     <!-- Warning message that is shown when a user attempts to delete a directory -->
-    <string name="alert_delete_directory">El directori %1$s i tot el seu contingut serà eliminat permanentment, hi estàs d\'acord\?</string>
+    <string name="alert_delete_directory">El directori %1$s i tot el seu contingut serà eliminat permanentment, hi estàs d\'acord?</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">El fitxer %1$s serà eliminat permanentment, hi estàs d\'acord\?</string>
+    <string name="alert_delete_file">El fitxer %1$s serà eliminat permanentment, hi estàs d\'acord?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
-    <string name="alert_delete_shortcut">La drecera %1$s serà eliminada permanentment, hi estàs d\'acord\?</string>
+    <string name="alert_delete_shortcut">La drecera %1$s serà eliminada permanentment, hi estàs d\'acord?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
     could not be opened because there was no app installed that could handle the request  -->
     <!--
@@ -192,6 +192,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -204,6 +205,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">El text \'${1}\' no apareix a la URL</string>
     <string name="websearch_dialog_replace_icon">Canvia la icona</string>
     <string name="websearch_dialog_delete_icon">Borra la icona</string>
@@ -279,9 +281,7 @@
     <string name="login_flow_login">Inici de sessió</string>
     <string name="disclaimer">Exempció de responsabilitat</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Tipus de canvi publicats un cop al dia pel Banc Central Europeu. Tota la informació es facilita \"tal i com està\" sense cap tipus de garantia. No s\'assumeix cap responsabilitat per aquesta informació.
-\n
-\nÚltima actualització: %1$s</string>
+    <string name="disclaimer_currency_converter">Tipus de canvi publicats un cop al dia pel Banc Central Europeu. Tota la informació es facilita \"tal i com està\" sense cap tipus de garantia. No s\'assumeix cap responsabilitat per aquesta informació. \n \nÚltima actualització: %1$s</string>
     <string name="show_all">Mostra-ho tot</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Avui</string>
@@ -384,7 +384,7 @@
     <string name="missing_permission_tasks_integration">Cal permís de Tasks per utilitzar la integració de Tasks</string>
     <!-- Missing calendar permission in calendar widget settings screen -->
     <string name="missing_permission_calendar_widget_settings">Aquest giny requereix permís d\'accés al calendari</string>
-    <string name="widget_config_calendar_missing_calendars_hint">No trobeu els vostres calendaris\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">No trobeu els vostres calendaris?</string>
     <!-- Missing permission app shortcuts permission in search settings screen. %1$s: app name -->
     <string name="missing_permission_appshortcuts_search_settings">%1$s s\'ha de configurar com a aplicació d\'inici predeterminada per cercar dreceres d\'aplicacions</string>
     <!-- Missing file permission in search settings screen -->
@@ -681,7 +681,7 @@
         <item quantity="other">Càrrega completa en %1$s minuts</item>
     </plurals>
     <string name="backup_complete">La còpia de seguretat s\'ha completat.</string>
-    <string name="restore_invalid_file">El fitxer seleccionat no sembla ser una còpia de seguretat. Esteu segur que heu seleccionat el fitxer correcte\?</string>
+    <string name="restore_invalid_file">El fitxer seleccionat no sembla ser una còpia de seguretat. Esteu segur que heu seleccionat el fitxer correcte?</string>
     <!-- %1$s: app name -->
     <string name="restore_incompatible_file">Aquesta còpia de seguretat s\'ha creat amb una versió diferent de %1$s i no es pot restaurar amb aquesta versió.</string>
     <!-- %1$s: app name -->
@@ -789,14 +789,14 @@
     <string name="note_widget_conflict">Conflicte</string>
     <string name="note_widget_conflict_action_resolve">Resol</string>
     <string name="note_widget_conflict_keep_selected">Mantenir seleccionat</string>
-    <string name="note_widget_conflict_description">El fitxer enllaçat no està buit i el seu contingut no coincideix amb la darrera versió desada d\'aquesta nota. Quina versió voleu conservar\?</string>
+    <string name="note_widget_conflict_description">El fitxer enllaçat no està buit i el seu contingut no coincideix amb la darrera versió desada d\'aquesta nota. Quina versió voleu conservar?</string>
     <string name="note_widget_conflict_local_version">Última versió desada:</string>
     <string name="note_widget_conflict_file_version">Contingut actual del fitxer:</string>
     <string name="note_widget_file_read_error">Error en llegir la nota</string>
     <string name="note_widget_file_read_error_description">No s\'ha pogut llegir el fitxer enllaçat. S\'ha restaurat una còpia des de l\'emmagatzematge intern del llançador. Si editeu la nota, és possible que el fitxer enllaçat se sobreescrigui</string>
     <string name="note_widget_file_write_error">S\'ha produït un error en desar la nota</string>
     <string name="note_widget_file_write_error_description">No s\'ha pogut escriure la nota al fitxer enllaçat. S\'ha desat una còpia a l\'emmagatzematge intern del llançador</string>
-    <string name="confirmation_delete_color_scheme">Realment voleu suprimir l\'esquema de colors %1$s\?</string>
+    <string name="confirmation_delete_color_scheme">Realment voleu suprimir l\'esquema de colors %1$s?</string>
     <string name="confirmation_delete_shapes_scheme">De veritat voleu suprimir l\'esquema de forma %1$s?</string>
     <string name="confirmation_delete_typography_scheme">De veritat voleu suprimir l\'esquema tipogràfic %1$s?</string>
     <string name="confirmation_delete_transparencies_scheme">De veritat voleu suprimir l\'esquema de transparència %1$s?</string>
