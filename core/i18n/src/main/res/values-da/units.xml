@@ -258,4 +258,69 @@
         <item quantity="one">megabyte</item>
         <item quantity="other">megabytes</item>
     </plurals>
+    <plurals name="unit_cubic_inch">
+    </plurals>
+    <string name="unit_pint_imp_symbol"></string>
+    <plurals name="unit_cubic_meter">
+    </plurals>
+    <string name="unit_milliliter_symbol"></string>
+    <string name="unit_cubic_yard_symbol"></string>
+    <string name="unit_long_ton_symbol"></string>
+    <plurals name="unit_cubic_foot">
+    </plurals>
+    <plurals name="unit_cubic_yard">
+    </plurals>
+    <plurals name="unit_tablespoon">
+    </plurals>
+    <plurals name="unit_cup">
+    </plurals>
+    <string name="unit_cubic_millimeter_symbol"></string>
+    <plurals name="unit_pint_us">
+    </plurals>
+    <plurals name="unit_fluid_ounce_us">
+    </plurals>
+    <string name="unit_acre_symbol"></string>
+    <plurals name="unit_cubic_centimeter">
+    </plurals>
+    <string name="unit_liter_symbol"></string>
+    <plurals name="unit_pint_imp">
+    </plurals>
+    <plurals name="unit_gallon_imp">
+    </plurals>
+    <string name="unit_cup_symbol"></string>
+    <plurals name="unit_ounce">
+    </plurals>
+    <plurals name="unit_stone">
+    </plurals>
+    <string name="unit_cubic_centimeter_symbol"></string>
+    <plurals name="unit_long_ton">
+    </plurals>
+    <string name="unit_cubic_meter_symbol"></string>
+    <plurals name="unit_pound">
+    </plurals>
+    <plurals name="unit_fluid_ounce_imp">
+    </plurals>
+    <string name="unit_fluid_ounce_imp_symbol"></string>
+    <string name="unit_gallon_imp_symbol"></string>
+    <string name="unit_knot_symbol"></string>
+    <string name="unit_gallon_us_symbol"></string>
+    <plurals name="unit_short_ton">
+    </plurals>
+    <string name="unit_pint_us_symbol"></string>
+    <string name="unit_tablespoon_symbol"></string>
+    <plurals name="unit_liter">
+    </plurals>
+    <string name="unit_cubic_foot_symbol"></string>
+    <plurals name="unit_milliliter">
+    </plurals>
+    <string name="unit_sqyard_symbol"></string>
+    <string name="unit_short_ton_symbol"></string>
+    <string name="unit_fluid_ounce_us_symbol"></string>
+    <string name="unit_teaspoon_symbol"></string>
+    <plurals name="unit_cubic_millimeter">
+    </plurals>
+    <plurals name="unit_gallon_us">
+    </plurals>
+    <plurals name="unit_teaspoon">
+    </plurals>
 </resources>
