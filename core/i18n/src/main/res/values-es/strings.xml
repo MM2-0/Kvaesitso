@@ -951,4 +951,7 @@
     <string name="file_meta_date"></string>
     <string name="preference_measurement_system_metric_scientific"></string>
     <string name="favorites_skip_rows"></string>
+    <string name="hold_to_close"></string>
+    <string name="missing_permission_local_network"></string>
+    <string name="release_to_close"></string>
 </resources>
