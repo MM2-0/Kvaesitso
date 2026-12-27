@@ -331,4 +331,5 @@
     </plurals>
     <string name="dimension_velocity"></string>
     <string name="unit_cubic_inch_symbol"></string>
+    <string name="dimension_length"></string>
 </resources>
