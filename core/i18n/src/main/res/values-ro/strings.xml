@@ -54,8 +54,8 @@
     <string name="file_type_drawing">Desen</string>
     <string name="file_type_form">Formular</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="widget_name_calendar">Calendar</string>
     <string name="widget_name_music">Muzică</string>
     <string name="widget_action_remove">Eliminați</string>
@@ -84,8 +84,8 @@
     <string name="file_meta_app_pkgname">Nume pachet: %1$s</string>
     <string name="file_type_presentation">Prezentare</string>
     <string name="file_type_generic">Fișier %1$s</string>
-    <string name="alert_delete_directory">Directorul %1$s și tot conținutul său vor fi șterse definitiv. Continuați\?</string>
-    <string name="alert_delete_file">Fișierul %1$s va fi șters definitiv. Continuați\?</string>
+    <string name="alert_delete_directory">Directorul %1$s și tot conținutul său vor fi șterse definitiv. Continuați?</string>
+    <string name="alert_delete_file">Fișierul %1$s va fi șters definitiv. Continuați?</string>
     <string name="websearch_dialog_replace_icon">Înlocuire pictogramă</string>
     <string name="websearch_dialog_delete_icon">Ștergere pictogramă</string>
     <string name="websearch_dialog_custom_icon">Pictogramă personalizată</string>
@@ -281,7 +281,6 @@
     <plurals name="battery_part_remaining_charge_time">
         <item quantity="one">Încărcat în %1$s minute</item>
         <item quantity="few">Încărcat în %1$s minute</item>
-        <item quantity="other"/>
     </plurals>
     <string name="websearch_dialog_url_error">Substituentul \'${1}\' lipsește din această adresă URL</string>
     <string name="weather_condition_heavysnowshowersandthunder">Averse abundente de zăpadă și tunete</string>
