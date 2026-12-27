@@ -283,9 +283,7 @@
     <string name="login_flow_login">Iniciar sessão</string>
     <string name="disclaimer">Aviso</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">As taxas de câmbio são publicadas diariamente pelo Banco Central Europeu. Todas as informações são dadas \"as is\" e sem qualquer garantia. Não assumimos a responsabilidade pela veracidade da informação.
-\n
-\nAtualizadas em: %1$s</string>
+    <string name="disclaimer_currency_converter">As taxas de câmbio são publicadas diariamente pelo Banco Central Europeu. Todas as informações são dadas \"as is\" e sem qualquer garantia. Não assumimos a responsabilidade pela veracidade da informação. \n \nAtualizadas em: %1$s</string>
     <string name="show_all">Mostrar tudo</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Hoje</string>
