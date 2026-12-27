@@ -301,7 +301,7 @@
     <string name="no_account_nextcloud">Aún no has vinculado ninguna cuenta de Nextcloud</string>
     <string name="connect_account">Vincular cuenta</string>
     <string name="backup_complete">La copia de seguridad ha sido completada.</string>
-    <string name="restore_invalid_file">El archivo seleccionado no es una copia de seguridad. ¿Confirmas que has seleccionado el archivo correcto\?</string>
+    <string name="restore_invalid_file">El archivo seleccionado no es una copia de seguridad. ¿Confirmas que has seleccionado el archivo correcto?</string>
     <string name="restore_different_minor_version">Esta copia de seguridad se ha creado con una diferente versión de %1$s. Puede que algunos datos no se restauren correctamente.</string>
     <string name="restore_meta">Creado %1$s en %2$s con %3$s.</string>
     <string name="icon_picker_default_icon">Por defecto</string>
