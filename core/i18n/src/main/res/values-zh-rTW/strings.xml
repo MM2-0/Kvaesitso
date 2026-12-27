@@ -924,4 +924,6 @@
     <string name="missing_permission_local_network">尚未允許 %1$s 在區域網路上尋找裝置。</string>
     <string name="favorites_skip_rows">跳過行數</string>
     <string name="preference_measurement_system_metric_scientific">公制（科學記號）</string>
+    <string name="typo_preview_short1"></string>
+    <string name="typo_preview_extra_short"></string>
 </resources>
