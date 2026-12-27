@@ -157,11 +157,11 @@
     <!-- Generic file , %1$s is the file extension -->
     <string name="file_type_generic">Plik %1$s</string>
     <!-- Warning message that is shown when a user attempts to delete a directory -->
-    <string name="alert_delete_directory">Folder %1$s zostanie trwale usunięty razem z jego zawartością. Czy chcesz kontynuować\?</string>
+    <string name="alert_delete_directory">Folder %1$s zostanie trwale usunięty razem z jego zawartością. Czy chcesz kontynuować?</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">Plik %1$s zostanie trwale usunięty. Czy chcesz kontynuować\?</string>
+    <string name="alert_delete_file">Plik %1$s zostanie trwale usunięty. Czy chcesz kontynuować?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
-    <string name="alert_delete_shortcut">Skrót %1$s zostanie trwale usunięty. Czy chcesz kontynuować\?</string>
+    <string name="alert_delete_shortcut">Skrót %1$s zostanie trwale usunięty. Czy chcesz kontynuować?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
     could not be opened because there was no app installed that could handle the request  -->
     <!--
@@ -188,6 +188,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -201,6 +202,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">W tym adresie URL brakuje wyrazu \'${1}\'</string>
     <string name="websearch_dialog_replace_icon">Zastąp ikonkę</string>
     <string name="websearch_dialog_delete_icon">Usuń ikonkę</string>
@@ -274,9 +276,7 @@
     <string name="login_flow_login">Zaloguj się</string>
     <string name="disclaimer">Ostrzeżenie</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Kurs walut, taki jak udostępniany codziennie przez Centralny Bank Europejski. Wszystkie informacje są dostarczane \"takie jakie są\" bez jakiejkolwiek gwarancji. Nie ponosimy odpowiedzialności za podane informacje.
-\n
-\nOstatnia aktualizacja: %1$s</string>
+    <string name="disclaimer_currency_converter">Kurs walut, taki jak udostępniany codziennie przez Centralny Bank Europejski. Wszystkie informacje są dostarczane \"takie jakie są\" bez jakiejkolwiek gwarancji. Nie ponosimy odpowiedzialności za podane informacje. \n \nOstatnia aktualizacja: %1$s</string>
     <string name="show_all">Pokaż wszystkie</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Dzisiaj</string>
@@ -630,7 +630,7 @@
         <item quantity="other">Naładowany w %1$s minut</item>
     </plurals>
     <string name="backup_complete">Tworzenie kopii zapasowej zostało zakończone.</string>
-    <string name="restore_invalid_file">Wybrany plik nie wydaje się być kopią zapasową. Czy jesteś pewien, że wybrałeś właściwy plik\?</string>
+    <string name="restore_invalid_file">Wybrany plik nie wydaje się być kopią zapasową. Czy jesteś pewien, że wybrałeś właściwy plik?</string>
     <!-- %1$s: app name -->
     <string name="restore_incompatible_file">Ta kopia zapasowa została utworzona przy użyciu innej wersji %1$s i nie może być przywrócona przy użyciu tej wersji.</string>
     <!-- %1$s: app name -->
@@ -803,8 +803,7 @@
     <string name="preference_filter_bar_summary">Pokaż szybkie filtry nad klawiaturą</string>
     <string name="preference_customize_filter_bar">Dostosuj pasek filtrów</string>
     <string name="preference_customize_filter_bar_summary">Dostosuj elementy uwzględnione na pasku filtrów</string>
-    <string name="filter_settings_network_warning">Dostosowywanie elementów uwzględnianych na pasku filtrów.
-\nBieżący filtr domyślnie włącza wyniki online. Zapytania wyszukiwania mogą być nieumyślnie wysyłane do zewnętrznych usług internetowych. Ze względu na ochronę prywatności nie jest to zalecane.</string>
+    <string name="filter_settings_network_warning">Dostosowywanie elementów uwzględnianych na pasku filtrów. \nBieżący filtr domyślnie włącza wyniki online. Zapytania wyszukiwania mogą być nieumyślnie wysyłane do zewnętrznych usług internetowych. Ze względu na ochronę prywatności nie jest to zalecane.</string>
     <string name="preference_search_osm_locations_summary">Przeszukaj OpenStreetMap w poszukiwaniu sklepów oraz innych obiektów w okolicy</string>
     <string name="poi_category_restaurant">Restauracje</string>
     <string name="poi_category_fast_food">Szybkie żarcie</string>
