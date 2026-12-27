@@ -330,4 +330,5 @@
     <plurals name="unit_teaspoon">
     </plurals>
     <string name="dimension_velocity"></string>
+    <string name="unit_cubic_inch_symbol"></string>
 </resources>
