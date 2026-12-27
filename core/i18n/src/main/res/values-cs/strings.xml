@@ -5,11 +5,9 @@
     <string name="edit_favorites_dialog_unpinned">Není připnuto – často používáno</string>
     <string name="file_type_launcherbackup">Záloha %1$s</string>
     <string name="owncloud_server_invalid_url">Tato adresa URL neodkazuje na platnou instalaci Owncloud</string>
-    <string name="alert_delete_directory">Adresář %1$s a jeho obsah bude nenávratně smazán. Pokračovat\?</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
-    <string name="disclaimer_currency_converter">Směnné kurzy tak, jak jsou zveřejňovány jednou denně Evropskou centrální bankou. Veškeré informace jsou poskytovány „tak, jak jsou“, bez jakékoliv záruky. Za tyto informace nepřebíráme žádnou odpovědnost.
-\n
-\nPoslední aktualizace: %1$s</string>
+    <string name="alert_delete_directory">Adresář %1$s a jeho obsah bude nenávratně smazán. Pokračovat?</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
+    <string name="disclaimer_currency_converter">Směnné kurzy tak, jak jsou zveřejňovány jednou denně Evropskou centrální bankou. Veškeré informace jsou poskytovány „tak, jak jsou“, bez jakékoliv záruky. Za tyto informace nepřebíráme žádnou odpovědnost. \n \nPoslední aktualizace: %1$s</string>
     <string name="weather_condition_lightrainshowers">Slabé dešťové přeháňky</string>
     <string name="missing_permission_file_search_settings_android10">Pro prohledávání místních souborů je vyžadován přístup ke všem souborům</string>
     <string name="weather_condition_heavysleetshowersandthunder">Silné sněhové přeháňky a bouřky</string>
@@ -17,6 +15,7 @@
     <plurals name="calendar_widget_running_events">
         <item quantity="one">+%1$d probíhající událost z nedávných dnů</item>
         <item quantity="few">+%1$d probíhající události z nedávných dnů</item>
+        <item quantity="many">+%1$d probíhajících událostí z nedávných dnů</item>
         <item quantity="other">+%1$d probíhajících událostí z nedávných dnů</item>
     </plurals>
     <string name="weather_condition_lightrainandthunder">Slabý déšť a bouřka</string>
@@ -48,9 +47,10 @@
     <plurals name="battery_part_remaining_charge_time">
         <item quantity="one">Plná za %1$s minutu</item>
         <item quantity="few">Plná za %1$s minuty</item>
+        <item quantity="many">Plná za %1$s minut</item>
         <item quantity="other">Plná za %1$s minut</item>
     </plurals>
-    <string name="restore_invalid_file">Zdá se, že vybraný soubor není záloha. Opravdu jste vybrali správný soubor\?</string>
+    <string name="restore_invalid_file">Zdá se, že vybraný soubor není záloha. Opravdu jste vybrali správný soubor?</string>
     <string name="restore_different_minor_version">Tato záloha byla vytvořena v jiné verzi %1$s. Některá data nemusí být správně obnovena.</string>
     <string name="menu_share">Sdílet</string>
     <string name="menu_share_store_link">Odkaz na %1$s</string>
@@ -118,9 +118,9 @@
     <string name="file_type_drawing">Malba</string>
     <string name="file_type_form">Formulář</string>
     <string name="file_type_generic">Soubor %1$s</string>
-    <string name="alert_delete_file">Soubor %1$s bude nenávratně smazán. Pokračovat\?</string>
+    <string name="alert_delete_file">Soubor %1$s bude nenávratně smazán. Pokračovat?</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="default_websearch_3_name">Google Play</string>
     <string name="websearch_dialog_url_error">V této URL chybí proměnná ‚${1}‘</string>
     <string name="websearch_dialog_replace_icon">Nahradit ikonu</string>
@@ -380,6 +380,7 @@
     <plurals name="debug_cleanup_database_result">
         <item quantity="one">Odebrána %1$d položka</item>
         <item quantity="few">Odebrány %1$d položky</item>
+        <item quantity="many">Odebráno %1$d položek</item>
         <item quantity="other">Odebráno %1$d položek</item>
     </plurals>
     <string name="preference_icon_shape_teardrop">Kapka</string>
@@ -403,7 +404,7 @@
     <string name="search_action_websearch_url">Šablona URL</string>
     <string name="search_action_websearch_url_hint">Šablona adresy URL použitá k vytvoření adresy vyhledávání. Použijte „${1}“ jako proměnnou hledaného termínu</string>
     <string name="more_information">Další informace</string>
-    <string name="alert_delete_shortcut">Zkratka %1$s bude nenávratně odstraněna. Pokračovat\?</string>
+    <string name="alert_delete_shortcut">Zkratka %1$s bude nenávratně odstraněna. Pokračovat?</string>
     <string name="experimental_feature">Experimentální</string>
     <string name="tag_exists_error">Štítek s tímto názvem již existuje</string>
     <string name="tag_exists_message">Štítek s tímto názvem již existuje. Pokud budete pokračovat, budou oba štítky spojeny</string>
@@ -413,6 +414,7 @@
     <plurals name="tag_selected_items">
         <item quantity="one">Vybrána %1$d položka</item>
         <item quantity="few">Vybrány %1$d položky</item>
+        <item quantity="many">Vybráno %1$d položek</item>
         <item quantity="other">Vybráno %1$d položek</item>
     </plurals>
     <string name="preference_force_themed_icons_summary">Použít barevné schéma aplikace na všechny ikony, včetně nepodporovaných (není doporučeno)</string>
@@ -507,7 +509,7 @@
     <string name="preference_hidden_items_reveal_button_summary">Zobrazit tlačítko pro odhalení vyloučených výsledků vyhledávání</string>
     <string name="preference_debug_reinstall_iconpacks_summary">Vymazat a znovu sestavit mezipaměť balíčků ikon</string>
     <string name="widget_config_appwidget_background">Karta pozadí</string>
-    <string name="widget_config_calendar_missing_calendars_hint">Nevidíte své kalendáře\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">Nevidíte své kalendáře?</string>
     <string name="note_widget_link_file">Propojit se souborem</string>
     <string name="note_widget_link_file_summary">Synchronizovat obsah tohoto widgetu s externím souborem</string>
     <string name="note_widget_linked_file_summary">Propojeno s %1$s</string>
@@ -520,7 +522,7 @@
     <string name="note_widget_file_read_error">Chyba při čtení poznámky</string>
     <string name="note_widget_file_write_error">Chyba při ukládání poznámky</string>
     <string name="note_widget_action_unlink_file">Odpojit</string>
-    <string name="note_widget_conflict_description">Propojený soubor není prázdný a jeho obsah se neshoduje s naposledy uloženou verzí této poznámky. Kterou z nich chcete ponechat\?</string>
+    <string name="note_widget_conflict_description">Propojený soubor není prázdný a jeho obsah se neshoduje s naposledy uloženou verzí této poznámky. Kterou z nich chcete ponechat?</string>
     <string name="note_widget_file_read_error_description">Nepodařilo se přečíst propojený soubor. Z interního úložiště spouštěče byla obnovena kopie. Pokud poznámku upravíte, propojený soubor nejspíš bude přepsán</string>
     <string name="note_widget_file_write_error_description">Nepodařilo se zapsat poznámku do propojeného souboru. Z interního úložiště spouštěče byla obnovena kopie</string>
     <string name="preference_gesture_home_button">Domovské tlačítko/gesto</string>
@@ -538,7 +540,7 @@
     <string name="preference_category_animations">Animace</string>
     <string name="preference_charging_animation">Animace nabíjení</string>
     <string name="preference_charging_animation_summary">Přehrát animaci bublin při nabíjení zařízení</string>
-    <string name="confirmation_delete_color_scheme">Opravdu chcete odstranit barevné schéma %1$s\?</string>
+    <string name="confirmation_delete_color_scheme">Opravdu chcete odstranit barevné schéma %1$s?</string>
     <string name="preference_blur_wallpaper_radius">Poloměr rozmazání</string>
     <string name="import_theme_error">Nepodařilo se přečíst vybraný soubor. Ujistěte se, že jste vybrali platný soubor motivu (.kvtheme) a že soubor není poškozený.</string>
     <string name="action_import">Import</string>
@@ -728,6 +730,7 @@
     <plurals name="contact_phone_numbers">
         <item quantity="one">%1$s telefonní číslo</item>
         <item quantity="few">%1$s telefonní čísla</item>
+        <item quantity="many">%1$s telefonních čísel</item>
         <item quantity="other">%1$s telefonních čísel</item>
     </plurals>
     <string name="contact_info_mobile">Mobil</string>
@@ -735,16 +738,19 @@
     <plurals name="contact_email_addresses">
         <item quantity="one">%1$s e-mailová adresa</item>
         <item quantity="few">%1$s e-mailové adresy</item>
+        <item quantity="many">%1$s e-mailové adresy</item>
         <item quantity="other">%1$s e-mailové adresy</item>
     </plurals>
     <plurals name="contact_postal_addresses">
         <item quantity="one">%1$s poštovní adresa</item>
         <item quantity="few">%1$s poštovní adresy</item>
+        <item quantity="many">%1$s poštovních adres</item>
         <item quantity="other">%1$s poštovních adres</item>
     </plurals>
     <plurals name="app_info_notifications">
         <item quantity="one">%1$s oznámení</item>
         <item quantity="few">%1$s oznámení</item>
+        <item quantity="many">%1$s oznámení</item>
         <item quantity="other">%1$s oznámení</item>
     </plurals>
     <string name="weather_widget_no_provider">Nebyl vybrán poskytovatel počasí nebo vybraný poskytovatel není dostupný</string>
@@ -776,6 +782,7 @@
     <plurals name="calendar_search_enabled_lists">
         <item quantity="one">Vybrán %1$s seznam</item>
         <item quantity="few">Vybrány %1$s seznamy</item>
+        <item quantity="many">Vybráno %1$s seznamů</item>
         <item quantity="other">Vybráno %1$s seznamů</item>
     </plurals>
     <string name="task_due_time">Dokončit do %1$s</string>
@@ -795,6 +802,7 @@
     <plurals name="departure_time_in">
         <item quantity="one">za minutu</item>
         <item quantity="few">za %1$d minuty</item>
+        <item quantity="many">za %1$d minut</item>
         <item quantity="other">za %1$d minut</item>
     </plurals>
     <string name="preference_search_local_calendar_summary">Hledat kalendáře na tomto zařízení</string>
@@ -827,6 +835,7 @@
     <plurals name="calendar_widget_running_tasks">
         <item quantity="one">+%1$d nedokončený úkol</item>
         <item quantity="few">+%1$d nedokončené úkoly</item>
+        <item quantity="many">+%1$d nedokončených úkolů</item>
         <item quantity="other">+%1$d nedokončených úkolů</item>
     </plurals>
     <string name="preference_widgets_on_home_screen">Widgety na domovské obrazovce</string>
