@@ -13,7 +13,7 @@
     <string name="file_meta_dimensions">Dimensioni: %1$s</string>
     <string name="file_type_source_code">File codice sorgente</string>
     <string name="weather_condition_sleetandthunder">Nevischio e tuono</string>
-    <string name="alert_delete_directory">La cartella %1$s e tutto il suo contenuto saranno eliminati definitivamente. Procedo\?</string>
+    <string name="alert_delete_directory">La cartella %1$s e tutto il suo contenuto saranno eliminati definitivamente. Procedo?</string>
     <string name="weather_widget_set_location">Imposta posizione</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
     <string name="missing_permission_calendar_search_settings">È richiesta l\'autorizzazione Calendario per cercare nel calendario</string>
@@ -103,7 +103,7 @@
     <string name="file_type_drawing">Disegno</string>
     <string name="file_type_form">Modulo</string>
     <string name="file_type_generic">File %1$s</string>
-    <string name="alert_delete_file">Il file %1$s sarà eliminato definitivamente. Procedere\?</string>
+    <string name="alert_delete_file">Il file %1$s sarà eliminato definitivamente. Procedere?</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
     <string name="default_websearch_3_name">Google Play</string>
@@ -327,7 +327,7 @@
     <string name="file_type_launcherbackup">%1$s backup</string>
     <string name="weather_condition_lightrainshowers">Pioggia leggera debole</string>
     <string name="backup_complete">Il backup è stato completato.</string>
-    <string name="restore_invalid_file">Il file selezionato non sembra essere un backup. Confermi di aver selezionato il file corretto\?</string>
+    <string name="restore_invalid_file">Il file selezionato non sembra essere un backup. Confermi di aver selezionato il file corretto?</string>
     <string name="preference_blur_wallpaper_unsupported">Non supportato su questo dispositivo</string>
     <string name="restore_different_minor_version">Questo backup è stato creato con una versione diversa di %1$s. Alcuni dati potrebbero non essere ripristinati correttamente.</string>
     <string name="preference_screen_backup_summary">Esporta e importa i dati del launcher</string>
@@ -353,7 +353,7 @@
     <string name="weather_condition_rainshowers">Piogge a catinelle</string>
     <string name="missing_permission_appshortcuts_search">Imposta %1$s come app Home predefinita per cercare le scorciatoie delle app.</string>
     <string name="preference_enforce_icon_shape_summary">Applica la forma a tutte le icone comprese quelle che normalmente non la supporterebbero</string>
-    <string name="alert_delete_shortcut">La scorciatoia %1$s verrà rimossa in modo permanente. Procedere\?</string>
+    <string name="alert_delete_shortcut">La scorciatoia %1$s verrà rimossa in modo permanente. Procedere?</string>
     <string name="preference_grid_labels">Mostra etichette</string>
     <string name="preference_grid_labels_summary">Mostra il nome dell\'app sotto l\'icona</string>
     <string name="preference_clock_widget_fill_height">Riempi altezza schermo</string>
@@ -520,7 +520,7 @@
     <string name="note_widget_action_relink_file">Ricollega</string>
     <string name="note_widget_conflict_action_resolve">Risolvi</string>
     <string name="note_widget_conflict_keep_selected">Mantieni selezionato</string>
-    <string name="note_widget_conflict_description">Il file collegato non è vuoto e il suo contenuto non corrisponde all\'ultima versione salvata di questa nota. Quale versione vuoi mantenere\?</string>
+    <string name="note_widget_conflict_description">Il file collegato non è vuoto e il suo contenuto non corrisponde all\'ultima versione salvata di questa nota. Quale versione vuoi mantenere?</string>
     <string name="note_widget_conflict_local_version">Ultima versione salvata:</string>
     <string name="note_widget_file_read_error_description">Impossibile leggere il file collegato. Una copia è stata ripristinata dalla memoria interna del launcher. Se modifichi la nota, il file collegato potrebbe essere sovrascritto</string>
     <string name="preference_gesture_home_button">Pulsante home/gesto</string>
@@ -537,7 +537,7 @@
     <string name="preference_charging_animation">Animazione ricarica</string>
     <string name="preference_charging_animation_summary">Riproduci animazione a bolle mentre il dispositivo è in carica</string>
     <string name="edit">Modifica</string>
-    <string name="confirmation_delete_color_scheme">Vuoi davvero eliminare la combinazione di colori %1$s\?</string>
+    <string name="confirmation_delete_color_scheme">Vuoi davvero eliminare la combinazione di colori %1$s?</string>
     <string name="preference_restore_default">Ripristino predefinito</string>
     <string name="preference_blur_wallpaper_radius">Raggio sfocatura</string>
     <string name="file_type_launchertheme">Tema %1$s</string>
