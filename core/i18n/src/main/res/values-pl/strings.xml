@@ -347,7 +347,7 @@
     <string name="preference_clockwidget_music_part_summary">Pokaż elementy sterujące mediów, gdy jest aktywna sesja multimedialna</string>
     <string name="preference_search_appshortcuts">Skróty aplikacji</string>
     <string name="edit_favorites_dialog_empty_section">Przeciągnij elementy tutaj</string>
-    <string name="restore_invalid_file">Wybrany plik nie wydaje się być kopią zapasową. Czy jesteś pewien, że wybrałeś właściwy plik\?</string>
+    <string name="restore_invalid_file">Wybrany plik nie wydaje się być kopią zapasową. Czy jesteś pewien, że wybrałeś właściwy plik?</string>
     <string name="restore_incompatible_file">Ta kopia zapasowa została utworzona przy użyciu innej wersji %1$s i nie może być przywrócona przy użyciu tej wersji.</string>
     <string name="preference_notification_badges">Plakietki powiadomień</string>
     <string name="preference_screen_backup_summary">Eksport i import danych launchera</string>
@@ -365,7 +365,7 @@
     <string name="preference_notification_badges_summary">Pokaż plakietki dla aplikacji z nieprzeczytanymi powiadomieniami</string>
     <string name="preference_cloud_badges_summary">Pokaż plakietkę dla plików, które są przechowywane w chmurze</string>
     <string name="menu_remove">Usuń</string>
-    <string name="alert_delete_shortcut">Skrót %1$s zostanie trwale usunięty. Czy chcesz kontynuować\?</string>
+    <string name="alert_delete_shortcut">Skrót %1$s zostanie trwale usunięty. Czy chcesz kontynuować?</string>
     <string name="missing_permission_appshortcuts_search_settings">%1$s musi być ustawiona jako domyślna aplikacja ekranu głównego aby przeszukiwać skróty</string>
     <string name="missing_permission_file_search_settings">Do przeszukiwania plików lokalnych wymagane jest uprawnienie do korzystania z zewnętrznej pamięci masowej</string>
     <string name="icon_picker_default_icon">Domyślna</string>
