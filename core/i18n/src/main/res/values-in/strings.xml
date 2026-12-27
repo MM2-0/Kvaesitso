@@ -118,9 +118,7 @@
     <string name="weather_condition_rainandthunder">Hujan disertai petir</string>
     <string name="weather_condition_lightsleet">Hujan salju ringan</string>
     <string name="weather_condition_heavysleetandthunder">Hujan salju lebat disertai petir</string>
-    <string name="disclaimer_currency_converter">Kurs dipublikasikan sekali sehari oleh Bank Sentral Eropa. Seluruh informasi disediakan sebagaimana adanya tanpa ada jenis jaminan apapun. Tidak ada tanggung jawab yang diambil atas informasi tersebut.
-\n
-\nPembaruan terakhir: %1$s</string>
+    <string name="disclaimer_currency_converter">Kurs dipublikasikan sekali sehari oleh Bank Sentral Eropa. Seluruh informasi disediakan sebagaimana adanya tanpa ada jenis jaminan apapun. Tidak ada tanggung jawab yang diambil atas informasi tersebut. \n \nPembaruan terakhir: %1$s</string>
     <string name="music_widget_default_title">%1$s sedang memutar media</string>
     <string name="weather_condition_heavyrainandthunder">Hujan lebat disertai petir</string>
     <string name="weather_condition_heavyrainshowersandthunder">Hujan lebat disertai petir</string>
