@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
@@ -46,7 +46,7 @@ internal class SearchComponent(
         state: LauncherScaffoldState
     ) {
         val searchVM = viewModel<SearchVM>()
-        val lazyListState = rememberLazyListState()
+        var lazyListState by remember { mutableStateOf(LazyListState()) }
 
         SideEffect(isActive) {
             if (!isActive) {
@@ -101,6 +101,7 @@ internal class SearchComponent(
                     .fillMaxHeight(),
                 paddingValues = insets,
                 state = lazyListState,
+                onStateChange = { lazyListState = it },
                 reverse = reverse,
                 userScrollEnabled = !state.isDragged,
                 onHideKeyboard = {

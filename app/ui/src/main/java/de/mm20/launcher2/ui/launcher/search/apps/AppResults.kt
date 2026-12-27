@@ -40,6 +40,7 @@ fun LazyListScope.AppResults(
     onProfileSelected: (Profile) -> Unit = {},
     profiles: List<Profile> = emptyList(),
     selectedProfile: Profile? = null,
+    selectedTab: Profile? = selectedProfile,
     profileStates: Map<Profile.Type, Profile.State> = emptyMap(),
     showProfileLockControls: Boolean = false,
     onProfileLockChange: ((Profile, Boolean) -> Unit)? = null,
@@ -53,7 +54,7 @@ fun LazyListScope.AppResults(
 ) {
 
     val profileIndex by derivedStateOf {
-        profiles.indexOf(selectedProfile).takeIf { it >= 0 } ?: 0
+        profiles.indexOf(selectedTab).takeIf { it >= 0 } ?: 0
     }
     val selectedProfileType by derivedStateOf {
         selectedProfile?.type ?: Profile.Type.Personal
@@ -75,7 +76,7 @@ fun LazyListScope.AppResults(
                     divider = {}
                 ) {
                     for (profile in profiles) {
-                        val selected = profile.type == selectedProfileType
+                        val selected = profile == selectedTab
                         LeadingIconTab(
                             selected = selected,
                             text = {
