@@ -138,6 +138,7 @@
     <plurals name="unit_megabyte">
         <item quantity="one">megabaitas</item>
         <item quantity="few">megabaitai</item>
+        <item quantity="many">megabaitų</item>
         <item quantity="other">megabaitų</item>
     </plurals>
     <string name="unit_gigabyte_symbol">GB</string>
