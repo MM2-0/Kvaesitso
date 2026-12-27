@@ -358,6 +358,28 @@ class UiSettings internal constructor(
         }
     }
 
+    val dockScrollable
+        get() = launcherDataStore.data.map {
+            it.homeScreenDockScrollable
+        }.distinctUntilChanged()
+
+    fun setDockScrollable(scrollable: Boolean) {
+        launcherDataStore.update {
+            it.copy(homeScreenDockScrollable = scrollable)
+        }
+    }
+
+    val dockInfiniteScroll
+        get() = launcherDataStore.data.map {
+            it.homeScreenDockInfiniteScroll
+        }.distinctUntilChanged()
+
+    fun setDockInfiniteScroll(infiniteScroll: Boolean) {
+        launcherDataStore.update {
+            it.copy(homeScreenDockInfiniteScroll = infiniteScroll)
+        }
+    }
+
     val homeScreenWidgets
         get() = launcherDataStore.data.map {
             it.homeScreenWidgets
