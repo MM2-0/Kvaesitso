@@ -963,4 +963,6 @@
     <string name="menu_app_lock"></string>
     <string name="menu_remove_app_lock"></string>
     <string name="file_meta_date"></string>
+    <string name="hold_to_close"></string>
+    <string name="release_to_close"></string>
 </resources>
