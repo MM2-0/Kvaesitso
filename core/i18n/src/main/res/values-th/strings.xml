@@ -45,7 +45,7 @@
     <string name="file_type_ebook">อีบุ๊ก</string>
     <string name="file_type_drawing">รูปวาด</string>
     <string name="file_type_form">แบบฟอร์ม</string>
-    <string name="alert_delete_file">ไฟล์ %1$s จะถูกลบอย่างถาวร ทำต่อหรือไม่\?</string>
+    <string name="alert_delete_file">ไฟล์ %1$s จะถูกลบอย่างถาวร ทำต่อหรือไม่?</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="websearch_dialog_url_error">ลิงก์นี้ขาดตัวยึดนำแหน่ง \'${1}\'</string>
     <string name="websearch_dialog_custom_icon">ไอคอนแบบกำหนดเอง</string>
@@ -112,7 +112,7 @@
     <string name="weather_location_search_no_result">ไม่พบตำแหน่งที่ค้นหา</string>
     <string name="missing_permission_music_widget">คุณต้องอนุญาตให้แอปเข้าถึงการแจ้งเตือนเพื่อควบคุมการเล่นสื่อ</string>
     <string name="missing_permission_calendar_widget_settings">วิดเจ็ตนี้ต้องการต้องได้รับการอนุญาตการเข้าถึงปฏิทิน</string>
-    <string name="widget_config_calendar_missing_calendars_hint">หาปฏิทินไม่เจอหรือ\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">หาปฏิทินไม่เจอหรือ?</string>
     <string name="missing_permission_calendar_widget">คุณต้องอนุญาตให้แอปเข้าถึงปฏิทินเพื่อแสดงนัดหมายและกิจกรรมที่นี่</string>
     <string name="missing_permission_contact_search">คุณต้องอนุญาตให้แอปเข้าถึงรายชื่อผู้ติดต่อเพื่อค้นหาในรายชื่อผู้ติดต่อ</string>
     <string name="missing_permission_appshortcuts_search">กำหนดให้แอป %1$s เป็นลอนเชอร์เริ่มต้นเพื่อค้นหาทางลัดแอป</string>
@@ -350,18 +350,18 @@
     <string name="preference_force_themed_icons_summary">ปรับสีไอคอนทั้งหมดให้เข้ากับโทนสีของแอป ถึงแม้ว่าตัวไอคอนจะไม่รองรับก็ตาม (ไม่แนะนำ)</string>
     <string name="file_type_generic">ไฟล์ %1$s</string>
     <string name="preference_nav_bar_icons">ไอคอนบนแถบนำทาง</string>
-    <string name="alert_delete_directory">โฟลเดอร์ %1$s และข้อมูลในโฟลเดอร์จะถูกลบอย่างถาวร ทำต่อหรือไม่\?</string>
+    <string name="alert_delete_directory">โฟลเดอร์ %1$s และข้อมูลในโฟลเดอร์จะถูกลบอย่างถาวร ทำต่อหรือไม่?</string>
     <string name="preference_system_bar_icons_auto">อัตโนมัติ</string>
-    <string name="alert_delete_shortcut">ทางลัด %1$s จะถูกลบอย่างถาวร ทำต่อหรือไม่\?</string>
+    <string name="alert_delete_shortcut">ทางลัด %1$s จะถูกลบอย่างถาวร ทำต่อหรือไม่?</string>
     <string name="preference_enforce_icon_shape">บังคับรูปร่าง</string>
     <string name="preference_enforce_icon_shape_summary">บังคับให้ไอคอนทั้งหมดใช้รูปร่างนี้ ถึงแม้ว่าตัวไอคอนจะไม่รองรับก็ตาม</string>
     <string name="preference_grid_icon_size">ขนาดไอคอน</string>
     <string name="preference_grid_labels_summary">แสดงชื่อแอปใต้ไอคอน</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="file_type_launcherbackup">ข้อมูลสำรอง %1$s</string>
     <string name="default_websearch_3_name">Google Play</string>
     <string name="preference_debug_cleanup_database_summary">ลบรายการที่เสียและไม่จำเป็นออกจากฐานข้อมูลของลอนเชอร์</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="preference_screen_backup_summary">ส่งออกและนำเข้าข้อมูลลอนเชอร์</string>
     <string name="preference_backup_summary">ส่งออกการตั้งค่าและข้อมูลลอนเชอร์</string>
     <string name="missing_permission_accessibility_gesture_failed">จำเป็นต้องเปิดใช้งานสิทธิ์การเข้าถึงของลอนเชอร์จึงจะสามารถดำเนินการนี้ได้</string>
@@ -383,9 +383,7 @@
     <string name="settings">การตั้งค่า</string>
     <string name="wind_north">เหนือ</string>
     <string name="wind_north_north_east">เหนือค่อนไปทางตะวันออก</string>
-    <string name="disclaimer_currency_converter">ธนาคารกลางยุโรปทำการประกาศอัตราแรกเปลี่ยนวันละครั้ง ข้อมูลทั้งหมดนี้มีให้ \"ตามสภาพ\" โดยไม่มีการรับประกันใดๆ จะไม่มีความรับผิดชอบใดๆต่อความเสียหายจากข้อมูลเหล่านี้
-\n
-\nอัพเดตครั้งล่าสุด: %1$s</string>
+    <string name="disclaimer_currency_converter">ธนาคารกลางยุโรปทำการประกาศอัตราแรกเปลี่ยนวันละครั้ง ข้อมูลทั้งหมดนี้มีให้ \"ตามสภาพ\" โดยไม่มีการรับประกันใดๆ จะไม่มีความรับผิดชอบใดๆต่อความเสียหายจากข้อมูลเหล่านี้ \n \nอัพเดตครั้งล่าสุด: %1$s</string>
     <string name="edit_favorites_dialog_unpinned">ไม่ได้ปักหมุด - ถูกใช้บ่อย</string>
     <string name="calendar_widget_pinned_events">ที่จะถึง</string>
     <string name="edit_favorites_dialog_pinned_unsorted">ปัดหมุด - เรียงโดยอัตโนมัติ</string>
@@ -485,7 +483,7 @@
     <string name="preference_search_nextcloud">Nextcloud</string>
     <string name="backup_complete">การสำรองข้อมูลเสร็จสิ้น</string>
     <string name="preference_screen_buildinfo_summary">ข้อมูลเพิ่มเติมเกี่ยวกับบิลด์นี้ของแอป</string>
-    <string name="restore_invalid_file">ไฟล์ที่ถูกเลือกไม่ใช่ไฟล์ข้อมูลสำรอง คุณแน่ใจหรือไม่ว่าคุณเลือกถูกไฟล์\?</string>
+    <string name="restore_invalid_file">ไฟล์ที่ถูกเลือกไม่ใช่ไฟล์ข้อมูลสำรอง คุณแน่ใจหรือไม่ว่าคุณเลือกถูกไฟล์?</string>
     <string name="preference_search_bar_style_summary">ปรับแต่งลักษณะแถบค้นหา</string>
     <string name="restore_incompatible_file">ข้อมูลสำรองนี้ถูกสร้างโดย %1$s คนละเวอร์ชั่น จึงไม่สามารถกู้คืนด้วยเวอร์ชั่นปัจจุบันได้</string>
     <string name="preference_search_bar_auto_focus_summary">แสดงคีย์บอร์ดอัตโนมัติเมื่อเปิดลิ้นชักรวมแอป</string>
@@ -529,7 +527,7 @@
     <string name="note_widget_link_file_summary">ทำให้เนื้อหาของวิดเจ็ตนี้ตรงกับไฟล์</string>
     <string name="note_widget_action_relink_file">ลิงก์ใหม่</string>
     <string name="note_widget_conflict">มีความขัดแย้งของข้อมูล</string>
-    <string name="note_widget_conflict_description">ไฟล์ที่ถูกลิงก์มีข้อมูลอยู่แต่เนื้อหาของไฟล์ไม่ตรงกับเวอร์ชั่นล่าสุดที่ถูกบันทึกในโน้ตนี้ คุณต้องการเก็บเวอร์ชั่นใดไว้\?</string>
+    <string name="note_widget_conflict_description">ไฟล์ที่ถูกลิงก์มีข้อมูลอยู่แต่เนื้อหาของไฟล์ไม่ตรงกับเวอร์ชั่นล่าสุดที่ถูกบันทึกในโน้ตนี้ คุณต้องการเก็บเวอร์ชั่นใดไว้?</string>
     <string name="confirmation_delete_color_scheme">คุณต้องการลบโทนสี %1$s ใช่หรือไม่?</string>
     <string name="file_type_launchertheme">ธีม %1$s</string>
     <string name="import_theme_error">ไม่สามารถอ่านไฟล์ที่เลือกไว้ได้ กรุณาตรวจสอบว่าคุณได้เลือกไฟล์ธีมที่ถูกต้อง (*.kvtheme) และข้อมูลไฟล์ไม่เสียหาย</string>
