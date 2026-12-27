@@ -96,33 +96,33 @@
     <!-- Shown in Wikipedia results to indicate where they come from -->
     <string name="wikipedia_source">Depuis Wikipédia</string>
     <!-- File metadata, title of audio tracks -->
-    <string name="file_meta_title">Titre : %1$s</string>
+    <string name="file_meta_title">Titre : %1$s</string>
     <!-- File metadata, artist of audio tracks -->
-    <string name="file_meta_artist">Artiste : %1$s</string>
+    <string name="file_meta_artist">Artiste : %1$s</string>
     <!-- File metadata, album of audio tracks -->
-    <string name="file_meta_album">Album : %1$s</string>
+    <string name="file_meta_album">Album : %1$s</string>
     <!-- File metadata, duration of audio tracks -->
-    <string name="file_meta_duration">Durée : %1$s</string>
+    <string name="file_meta_duration">Durée : %1$s</string>
     <!-- File metadata, year of audio tracks -->
-    <string name="file_meta_year">Année : %1$s</string>
+    <string name="file_meta_year">Année : %1$s</string>
     <!-- File size -->
-    <string name="file_meta_size">Taille : %1$s</string>
+    <string name="file_meta_size">Taille : %1$s</string>
     <!-- File path -->
-    <string name="file_meta_path">Chemin d\'accès : %1$s</string>
+    <string name="file_meta_path">Chemin d\'accès : %1$s</string>
     <!-- File type (MIME type) -->
-    <string name="file_meta_type">Type : %1$s</string>
+    <string name="file_meta_type">Type : %1$s</string>
     <!-- File metadata, image/video dimensions -->
     <string name="file_meta_dimensions">Dimensions : %1$s</string>
     <!-- File metadata, app name of APK files -->
-    <string name="file_meta_app_name">Nom de l\'application : %1$s</string>
+    <string name="file_meta_app_name">Nom de l\'application : %1$s</string>
     <!-- File metadata, version name of APK files -->
-    <string name="file_meta_app_version">Version : %1$s</string>
+    <string name="file_meta_app_version">Version : %1$s</string>
     <!-- File metadata, package name of APK files -->
-    <string name="file_meta_app_pkgname">Nom du paquet : %1$s</string>
+    <string name="file_meta_app_pkgname">Nom du paquet : %1$s</string>
     <!-- File metadata, minimum SDK version of APK files -->
-    <string name="file_meta_app_min_sdk">Version min du SDK : %1$s</string>
+    <string name="file_meta_app_min_sdk">Version min du SDK : %1$s</string>
     <!-- File metadata, owner (for cloud files) -->
-    <string name="file_meta_owner">Propriétaire : %1$s</string>
+    <string name="file_meta_owner">Propriétaire : %1$s</string>
     <!-- File metadata, location -->
     <string name="file_meta_location">Localisation : %1$s</string>
     <string name="file_type_directory">Dossier</string>
@@ -160,11 +160,11 @@
     <!-- Generic file , %1$s is the file extension -->
     <string name="file_type_generic">Fichier %1$s</string>
     <!-- Warning message that is shown when a user attempts to delete a directory -->
-    <string name="alert_delete_directory">Le dossier %1$s et ce qu\'il contient vont être définitivement supprimés. Continuer \?</string>
+    <string name="alert_delete_directory">Le dossier %1$s et ce qu\'il contient vont être définitivement supprimés. Continuer ?</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">Le fichier %1$s va être définitivement supprimé. Continuer \?</string>
+    <string name="alert_delete_file">Le fichier %1$s va être définitivement supprimé. Continuer ?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
-    <string name="alert_delete_shortcut">Le raccourci %1$s va être supprimé. Continuer \?</string>
+    <string name="alert_delete_shortcut">Le raccourci %1$s va être supprimé. Continuer ?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
     could not be opened because there was no app installed that could handle the request  -->
     <!--
@@ -279,9 +279,7 @@
     <string name="login_flow_login">Se connecter</string>
     <string name="disclaimer">Clause de non-responsabilité</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Les taux de change sont publiés une fois par jour par la Banque Centrale Européenne. Toutes les informations sont fournies \"en l\'état\", sans aucune sorte de garantie. Aucune responsabilité n\'est assumée pour ces informations
-\n
-\nDernière mise-à-jour : %1$s</string>
+    <string name="disclaimer_currency_converter">Les taux de change sont publiés une fois par jour par la Banque Centrale Européenne. Toutes les informations sont fournies \"en l\'état\", sans aucune sorte de garantie. Aucune responsabilité n\'est assumée pour ces informations \n \nDernière mise-à-jour : %1$s</string>
     <string name="show_all">Tout afficher</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Aujourd\'hui</string>
@@ -384,7 +382,7 @@
     <string name="missing_permission_tasks_integration">L\'autorisation Tâches est nécessaire pour utiliser l\'intégration avec Tasks</string>
     <!-- Missing calendar permission in calendar widget settings screen -->
     <string name="missing_permission_calendar_widget_settings">Ce widget nécessite la permission d\'accès au calendrier</string>
-    <string name="widget_config_calendar_missing_calendars_hint">Vous ne trouvez pas vos calendriers \?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">Vous ne trouvez pas vos calendriers ?</string>
     <!-- Missing permission app shortcuts permission in search settings screen. %1$s: app name -->
     <string name="missing_permission_appshortcuts_search_settings">%1$s doit être défini comme appli d\'accueil par défaut pour rechercher les raccourcis des applications</string>
     <!-- Missing file permission in search settings screen -->
@@ -617,7 +615,7 @@
     <string name="preference_search_calculator">Calculatrice</string>
     <string name="preference_search_calculator_summary">Effectuer des calculs mathématiques</string>
     <string name="preference_search_unitconverter">Convertisseur d\'unités</string>
-    <string name="preference_search_unitconverter_summary">Utilisation : 1.5 kg ou 4 cm &gt;&gt; en</string>
+    <string name="preference_search_unitconverter_summary">Utilisation : 1.5 kg ou 4 cm &gt;&gt; en</string>
     <string name="preference_search_currencyconverter">Convertisseur de devise</string>
     <string name="preference_search_currencyconverter_summary">Télécharger régulièrement les taux de change pour convertir les devises</string>
     <string name="preference_search_supportedunits">Unités prises en charge</string>
@@ -736,8 +734,8 @@
     <string name="create_search_action_type_web">Rechercher sur le site</string>
     <string name="create_search_action_type_app">Rechercher dans une application</string>
     <string name="create_search_action_type_intent">Intent personnalisé</string>
-    <string name="create_search_action_pick_app">Choisir une application pour rechercher :</string>
-    <string name="create_search_action_website_url">Entrez l\'adresse du site :</string>
+    <string name="create_search_action_pick_app">Choisir une application pour rechercher :</string>
+    <string name="create_search_action_website_url">Entrez l\'adresse du site :</string>
     <string name="create_search_action_website_invalid_url">Ce site ne peut pas être importé automatiquement comme moteur de recherche. Vous pouvez essayer un autre site ou entrer directement les données nécessaires dans la prochaine étape</string>
     <string name="search_action_label">Nom</string>
     <string name="search_action_app">Application</string>
@@ -816,7 +814,7 @@
     <string name="note_widget_conflict">Conflit</string>
     <string name="note_widget_conflict_action_resolve">Résoudre</string>
     <string name="note_widget_conflict_keep_selected">Conserver la sélection</string>
-    <string name="note_widget_conflict_description">Le fichier lié n\'est pas vide et son contenu ne correspond pas à la dernière version enregistrée de cette note. Quelle version souhaitez-vous conserver \?</string>
+    <string name="note_widget_conflict_description">Le fichier lié n\'est pas vide et son contenu ne correspond pas à la dernière version enregistrée de cette note. Quelle version souhaitez-vous conserver ?</string>
     <string name="note_widget_conflict_local_version">Dernière version enregistrée :</string>
     <string name="note_widget_conflict_file_version">Contenu actuel du fichier :</string>
     <string name="note_widget_file_read_error">Erreur lors de la lecture de la note</string>
@@ -1058,7 +1056,7 @@
     <string name="select_tag">Choisir une étiquette</string>
     <string name="create_tag_title">Nouvelle étiquette</string>
     <string name="edit_tag_title">Modifier l’étiquette</string>
-    <string name="dialog_discard_unsaved">Quitter sans sauvegarder ?</string>
+    <string name="dialog_discard_unsaved">Quitter sans sauvegarder ?</string>
     <string name="typo_preview_short2">Typ.</string>
     <string name="typo_preview_medium1">Hambourg</string>
     <string name="typo_preview_medium2">Prévisual.</string>
