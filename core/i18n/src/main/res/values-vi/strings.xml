@@ -285,9 +285,7 @@
     <string name="login_flow_login">Đăng nhập</string>
     <string name="disclaimer">Tuyên bố miễn trừ trách nhiệm</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Tỷ giá hối đoái được Ngân hàng Trung ương Châu Âu công bố một lần mỗi ngày. Tất cả thông tin được cung cấp \"nguyên trạng\" mà không có bất kỳ hình thức đảm bảo nào. Không có trách nhiệm pháp lý nào được giả định đối với những thông tin này.
-\n
-\nCập nhật lần cuối: %1$s</string>
+    <string name="disclaimer_currency_converter">Tỷ giá hối đoái được Ngân hàng Trung ương Châu Âu công bố một lần mỗi ngày. Tất cả thông tin được cung cấp \"nguyên trạng\" mà không có bất kỳ hình thức đảm bảo nào. Không có trách nhiệm pháp lý nào được giả định đối với những thông tin này. \n \nCập nhật lần cuối: %1$s</string>
     <string name="show_all">Hiển thị tất cả</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Hôm nay</string>
