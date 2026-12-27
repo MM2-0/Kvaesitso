@@ -250,9 +250,9 @@
     <string name="frequently_used_show_in_favorites">Εμφάνιση στα αγαπημένα</string>
     <string name="frequently_used_rows">Αριθμός σειρών</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="default_websearch_3_name">Google Play</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="save">Αποθήκευση</string>
     <string name="turn_off">Απενεργοποίηση</string>
     <string name="websearch_dialog_custom_icon">Προσαρμογή εικονιδίου</string>
@@ -279,9 +279,7 @@
     <string name="wind_north_north_west">Βόρειος βορειοδυτικός</string>
     <string name="wikipedia_url">https://el.wikipedia.org</string>
     <string name="wikipedia_source">Από τη Wikipedia</string>
-    <string name="disclaimer_currency_converter">Συναλλαγματικές ισοτιμίες όπως δημοσιεύονται μία φορά την ημέρα από την Ευρωπαϊκή Κεντρική Τράπεζα. Όλες οι πληροφορίες παρέχονται «ως έχουν» χωρίς κανενός είδους εγγύηση. Δεν αναλαμβάνεται καμία ευθύνη για αυτές τις πληροφορίες.
-\n
-\nΤελευταία ενημέρωση: %1$s</string>
+    <string name="disclaimer_currency_converter">Συναλλαγματικές ισοτιμίες όπως δημοσιεύονται μία φορά την ημέρα από την Ευρωπαϊκή Κεντρική Τράπεζα. Όλες οι πληροφορίες παρέχονται «ως έχουν» χωρίς κανενός είδους εγγύηση. Δεν αναλαμβάνεται καμία ευθύνη για αυτές τις πληροφορίες. \n \nΤελευταία ενημέρωση: %1$s</string>
     <string name="file_meta_album">Άλμπουμ: %1$s</string>
     <string name="date_tomorrow">Αύριο</string>
     <string name="file_meta_type">Τύπος: %1$s</string>
