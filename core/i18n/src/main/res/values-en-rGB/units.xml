@@ -231,4 +231,5 @@
     <string name="unit_gigabit_symbol"></string>
     <plurals name="unit_sqyard">
     </plurals>
+    <string name="unit_cubic_inch_symbol"></string>
 </resources>
