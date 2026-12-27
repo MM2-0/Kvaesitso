@@ -59,8 +59,8 @@
     <string name="file_type_form">Formulier</string>
     <string name="file_type_launcherbackup">%1$s reservekopie</string>
     <string name="file_type_generic">%1$s bestand</string>
-    <string name="alert_delete_file">Het bestand %1$s wordt definitief verwijderd. Doorgaan\?</string>
-    <string name="alert_delete_shortcut">De snelkoppeling %1$s wordt definitief verwijderd. Doorgaan\?</string>
+    <string name="alert_delete_file">Het bestand %1$s wordt definitief verwijderd. Doorgaan?</string>
+    <string name="alert_delete_shortcut">De snelkoppeling %1$s wordt definitief verwijderd. Doorgaan?</string>
     <string name="default_websearch_2_name">YouTube</string>
     <string name="default_websearch_3_name">Google Play</string>
     <string name="websearch_dialog_url_error">De URL bevat \'${1}\' niet</string>
@@ -87,11 +87,11 @@
     <string name="disclaimer">Disclaimer</string>
     <string name="menu_share">Delen</string>
     <string name="menu_share_apk_file">Installatiebestand</string>
-    <string name="alert_delete_directory">De map %1$s en al haar inhoud worden definitief verwijderd. Doorgaan\?</string>
+    <string name="alert_delete_directory">De map %1$s en al haar inhoud worden definitief verwijderd. Doorgaan?</string>
     <string name="menu_open_file">Openen</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="wind_north_east">Noordoost</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="wind_west">West</string>
     <string name="websearch_dialog_replace_icon">Pictogram vervangen</string>
     <string name="websearch_dialog_custom_icon">Aangepast pictogram</string>
@@ -170,9 +170,7 @@
     <string name="calendar_widget_next_events">Volgende afspraak</string>
     <string name="weather_condition_lightrainshowers">Lichte regenbuien</string>
     <string name="preference_screen_appearance">Weergave</string>
-    <string name="disclaimer_currency_converter">Wisselkoersen worden een keer per dag gepubliceerd door de Europese Centrale Bank. Alle informatie wordt verschaft zoals ze is, zonder enige vorm van garantie. Er wordt geen verantwoordelijkheid genomen voor deze informatie.
-\n
-\nLaatste update: %1$s</string>
+    <string name="disclaimer_currency_converter">Wisselkoersen worden een keer per dag gepubliceerd door de Europese Centrale Bank. Alle informatie wordt verschaft zoals ze is, zonder enige vorm van garantie. Er wordt geen verantwoordelijkheid genomen voor deze informatie. \n \nLaatste update: %1$s</string>
     <plurals name="calendar_widget_running_events">
         <item quantity="one">+%1$d actieve afspraak uit het verleden</item>
         <item quantity="other">+%1$d actieve afspraken uit het verleden</item>
@@ -380,7 +378,7 @@
     </plurals>
     <string name="no_account_owncloud">Je bent nog niet ingelogd bij Owncloud</string>
     <string name="backup_complete">De back-up is afgerond.</string>
-    <string name="restore_invalid_file">Het geselecteerde bestand wordt niet herkend als een back-up. Ben je zeker dat je het juiste bestand heb gekozen\?</string>
+    <string name="restore_invalid_file">Het geselecteerde bestand wordt niet herkend als een back-up. Ben je zeker dat je het juiste bestand heb gekozen?</string>
     <string name="icon_picker_search_icon">Pictogrammenpaketten doorzoeken</string>
     <string name="apps_profile_work">Werk</string>
     <string name="favorites">Favorieten</string>
@@ -503,7 +501,7 @@
     <string name="preference_hidden_items_reveal_button_summary">Een knop tonen om uitgesloten zoekresultaten te onthullen</string>
     <string name="widget_config_appwidget_background">Achtergrondkaart</string>
     <string name="preference_debug_reinstall_iconpacks_summary">Pictogrampakettencache ledigen en opnieuw bouwen</string>
-    <string name="widget_config_calendar_missing_calendars_hint">Kan je jouw kalenders niet vinden\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">Kan je jouw kalenders niet vinden?</string>
     <string name="note_widget_link_file">Inhoud van een bestand linken aan het widget. Als dit aan staat zal de inhoud van het widget gesynchroniseerd worden met de bestandsinhoud</string>
     <string name="note_widget_link_file_summary">Inhoud van dit widget synchroniseren met extern bestand</string>
     <string name="note_widget_linked_file_summary">Gelinkt met %1$s</string>
@@ -516,7 +514,7 @@
     <string name="note_widget_file_write_error_description">De notitie kon niet naar het gelinkte bestand geschreven worden. Mogelijk is het bestand verplaatst of verwijderd. Een kopie is opgeslagen in de interne opslag van de launcher</string>
     <string name="note_widget_action_unlink_file">Link verwijderen</string>
     <string name="note_widget_action_relink_file">Opnieuw linken</string>
-    <string name="note_widget_conflict_description">Het gelinkt bestand is niet leeg en de inhoud komt niet overeen met de laatste versie van deze notitie. Welke versie wil je behouden\?</string>
+    <string name="note_widget_conflict_description">Het gelinkt bestand is niet leeg en de inhoud komt niet overeen met de laatste versie van deze notitie. Welke versie wil je behouden?</string>
     <string name="note_widget_file_read_error">Fout bij het lezen van notitie</string>
     <string name="note_widget_file_read_error_description">Het gelinkte bestand kon niet gelezen worden. Een kopie uit de interne opslag van de launcher is teruggezet. Als je de notitie bewerkt, wordt het gelinkte bestand mogelijk overschreven</string>
     <string name="preference_gesture_home_button">Startknop of -gebaar</string>
@@ -528,7 +526,7 @@
     <string name="theme_color_scheme_custom_color">Aangepast</string>
     <string name="preference_use_system_default">Systeemstandaard gebruiken</string>
     <string name="theme_color_scheme_autogenerate">Van primaire kleur</string>
-    <string name="confirmation_delete_color_scheme">Ben je zeker dat je kleurenschema %1$s wil verwijderen\?</string>
+    <string name="confirmation_delete_color_scheme">Ben je zeker dat je kleurenschema %1$s wil verwijderen?</string>
     <string name="preference_category_animations">Animaties</string>
     <string name="preference_charging_animation">Laadanimatie</string>
     <string name="preference_charging_animation_summary">Toon een bubbelanimatie wanneer het apparaat oplaadt</string>
