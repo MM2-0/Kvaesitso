@@ -54,7 +54,7 @@
     <string name="file_type_generic">%1$s fájl</string>
     <string name="alert_delete_file">A(z) %1$s fájl véglegesen törlődni fog. Folytatja?</string>
     <string name="alert_delete_shortcut">A(z) %1$s parancsikon véglegesen el lesz távolítva. Folytatja?</string>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_replace_icon">Ikon cseréje</string>
     <string name="websearch_dialog_delete_icon">Ikon törlése</string>
     <string name="websearch_dialog_custom_icon">Egyéni ikon</string>
@@ -78,7 +78,7 @@
     <string name="file_type_launcherbackup">%1$s biztonsági mentés</string>
     <string name="alert_delete_directory">A(z) %1$s könyvtár és annak teljes tartalma véglegesen törlődni fog. Folytatja?</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <string name="default_websearch_3_name">Google Play</string>
     <string name="widget_name_weather">Időjárás</string>
     <string name="close">Bezárás</string>
