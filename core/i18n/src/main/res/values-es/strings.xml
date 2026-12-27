@@ -945,4 +945,10 @@
     <string name="search_action_private_space_lock">Bloquear espacio privado</string>
     <string name="search_action_private_space_unlock">Desbloquear espacio privado</string>
     <string name="preference_currencies">Divisa</string>
+    <string name="menu_app_lock"></string>
+    <string name="menu_remove_app_lock"></string>
+    <string name="action_fix"></string>
+    <string name="file_meta_date"></string>
+    <string name="preference_measurement_system_metric_scientific"></string>
+    <string name="favorites_skip_rows"></string>
 </resources>
