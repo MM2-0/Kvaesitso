@@ -523,7 +523,7 @@
     <string name="note_widget_file_write_error_description">La note n\'a pas pu être écrite dans le fichier lié. Une copie a été enregistrée dans la mémoire de stockage interne du lanceur</string>
     <string name="note_widget_file_write_error">Erreur lors de l\'enregistrement de la note</string>
     <string name="note_widget_link_file_summary">Synchroniser le contenu de ce widget avec un fichier externe</string>
-    <string name="widget_config_calendar_missing_calendars_hint">Vous ne trouvez pas vos calendriers \?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">Vous ne trouvez pas vos calendriers ?</string>
     <string name="preference_debug_reinstall_iconpacks_summary">Effacer et reconstruire le cache du pack d\'icônes</string>
     <string name="notes_widget_placeholder">Écrire une note</string>
     <string name="notes_widget_action_new">Nouvelle note</string>
@@ -533,7 +533,7 @@
     <string name="notes_widget_dismissed">Note ignorée</string>
     <string name="preference_search_result_ordering_weight_factor_high">Variable</string>
     <string name="preference_search_result_ordering_weight_factor_default">Équilibré</string>
-    <string name="note_widget_conflict_description">Le fichier lié n\'est pas vide et son contenu ne correspond pas à la dernière version enregistrée de cette note. Quelle version souhaitez-vous conserver \?</string>
+    <string name="note_widget_conflict_description">Le fichier lié n\'est pas vide et son contenu ne correspond pas à la dernière version enregistrée de cette note. Quelle version souhaitez-vous conserver ?</string>
     <string name="note_widget_file_read_error_description">Le fichier lié n\'a pas pu être lu. Une copie a été restaurée à partir de la mémoire interne du lanceur. Si vous modifiez la note, le fichier lié sera éventuellement écrasé</string>
     <string name="preference_search_result_ordering_weight_factor">Flexibilité de classement</string>
     <string name="preference_layout_fixed_search_bar_summary">Ne faites pas défiler la barre de recherche hors de vue</string>
