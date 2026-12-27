@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="menu_open_file">Abrir</string>
     <string name="menu_calendar_open_externally">Abrir en la aplicación de calendario</string>
     <string name="file_meta_type">Tipo: %1$s</string>
@@ -61,7 +61,7 @@
     <string name="file_type_none">Archivo</string>
     <string name="file_type_generic">Archivo %1$s</string>
     <string name="default_websearch_2_name">YouTube</string>
-    <string name="default_websearch_2_url">https://www.youtube.es/results\?search_query=${1}</string>
+    <string name="default_websearch_2_url">https://www.youtube.es/results?search_query=${1}</string>
     <string name="websearch_dialog_replace_icon">Reemplazar icono</string>
     <string name="websearch_dialog_delete_icon">Eliminar icono</string>
     <string name="websearch_dialog_custom_icon">Icono personalizado</string>
@@ -85,7 +85,7 @@
     <string name="calendar_widget_no_events">No hay eventos hoy</string>
     <string name="calendar_event_allday">Todo el día</string>
     <string name="weather_condition_snow">Nieve</string>
-    <string name="alert_delete_directory">El directorio %1$s y todo su contenido serán borrados permanentemente. ¿Continuar\?</string>
+    <string name="alert_delete_directory">El directorio %1$s y todo su contenido serán borrados permanentemente. ¿Continuar?</string>
     <string name="default_websearch_3_name">Google Play</string>
     <string name="owncloud_login_failed">Inicio de sesión fallido: nombre de usuario o contraseña incorrectos.</string>
     <string name="missing_permission_auto_location">Se requiere acceso a la ubicación para determinar la ubicación automáticamente</string>
@@ -94,7 +94,7 @@
     <string name="preference_colors_bw">Blanco y negro</string>
     <string name="provider_openweathermap">OpenWeatherMap</string>
     <string name="preference_cards_summary">Personalizar la apariencia de la tarjeta</string>
-    <string name="alert_delete_file">El archivo %1$s se eliminará de forma permanente. ¿Continuar\?</string>
+    <string name="alert_delete_file">El archivo %1$s se eliminará de forma permanente. ¿Continuar?</string>
     <string name="nextcloud_server_url">URL del servidor Nextcloud</string>
     <string name="owncloud_server_url">URL del servidor Owncloud</string>
     <string name="music_widget_default_title">%1$s está reproduciendo música</string>
