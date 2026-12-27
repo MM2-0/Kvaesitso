@@ -377,7 +377,7 @@
     <string name="icon_picker_suggestions">Suggestions</string>
     <string name="icon_picker_default_icon">Défault</string>
     <string name="preference_force_themed_icons_summary">Appliquer le schéma de couleur de l\'application sur toutes les icônes, même celles non supportées (non recommandé)</string>
-    <string name="alert_delete_shortcut">Le raccourci %1$s va être supprimé. Continuer \?</string>
+    <string name="alert_delete_shortcut">Le raccourci %1$s va être supprimé. Continuer ?</string>
     <string name="menu_customize">Personnaliser</string>
     <string name="icon_picker_search_icon">Rechercher dans les packs d\'icônes</string>
     <string name="apps_profile_main">Personnel</string>
@@ -441,10 +441,10 @@
     <string name="tag_exists_message">Une étiquette avec ce nom existe déjà. Si vous continuez, les deux étiquettes seront fusionnées</string>
     <string name="search_action_websearch_url_hint">Le modèle d\'URL est utilisé pour construire une URL de recherche. Utilisez ‘${1}’ comme remplacement pour l\'entrée de recherche</string>
     <string name="search_action_open_url">Voir le site</string>
-    <string name="create_search_action_website_url">Entrez l\'adresse du site :</string>
+    <string name="create_search_action_website_url">Entrez l\'adresse du site :</string>
     <string name="more_information">Plus d\'informations</string>
     <string name="experimental_feature">Expérimental</string>
-    <string name="create_search_action_pick_app">Choisir une application pour rechercher :</string>
+    <string name="create_search_action_pick_app">Choisir une application pour rechercher :</string>
     <string name="create_search_action_website_invalid_url">Ce site ne peut pas être importé automatiquement comme moteur de recherche. Vous pouvez essayer un autre site ou entrer directement les données nécessaires dans la prochaine étape</string>
     <string name="search_action_alarm">Créer une alarme</string>
     <string name="search_action_timer">Démarrer un minuteur</string>
