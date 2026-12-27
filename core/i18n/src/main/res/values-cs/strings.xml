@@ -165,11 +165,11 @@
     <!-- Generic file , %1$s is the file extension -->
     <string name="file_type_generic">Soubor %1$s</string>
     <!-- Warning message that is shown when a user attempts to delete a directory -->
-    <string name="alert_delete_directory">Adresář %1$s a jeho obsah bude nenávratně smazán. Pokračovat\?</string>
+    <string name="alert_delete_directory">Adresář %1$s a jeho obsah bude nenávratně smazán. Pokračovat?</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">Soubor %1$s bude nenávratně smazán. Pokračovat\?</string>
+    <string name="alert_delete_file">Soubor %1$s bude nenávratně smazán. Pokračovat?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
-    <string name="alert_delete_shortcut">Zkratka %1$s bude nenávratně odstraněna. Pokračovat\?</string>
+    <string name="alert_delete_shortcut">Zkratka %1$s bude nenávratně odstraněna. Pokračovat?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
     could not be opened because there was no app installed that could handle the request  -->
     <!--
@@ -196,6 +196,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -208,6 +209,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">V této URL chybí proměnná ‚${1}‘</string>
     <string name="websearch_dialog_replace_icon">Nahradit ikonu</string>
     <string name="websearch_dialog_delete_icon">Odstranit ikonu</string>
@@ -284,9 +286,7 @@
     <string name="login_flow_login">Přihlásit se</string>
     <string name="disclaimer">Odmítnutí odpovědnosti</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Směnné kurzy tak, jak jsou zveřejňovány jednou denně Evropskou centrální bankou. Veškeré informace jsou poskytovány „tak, jak jsou“, bez jakékoliv záruky. Za tyto informace nepřebíráme žádnou odpovědnost.
-\n
-\nPoslední aktualizace: %1$s</string>
+    <string name="disclaimer_currency_converter">Směnné kurzy tak, jak jsou zveřejňovány jednou denně Evropskou centrální bankou. Veškeré informace jsou poskytovány „tak, jak jsou“, bez jakékoliv záruky. Za tyto informace nepřebíráme žádnou odpovědnost. \n \nPoslední aktualizace: %1$s</string>
     <string name="show_all">Zobrazit vše</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Dnes</string>
@@ -393,7 +393,7 @@
     <string name="missing_permission_tasks_integration">Pro použití integrace Tasks je vyžadován přístup k úkolům</string>
     <!-- Missing calendar permission in calendar widget settings screen -->
     <string name="missing_permission_calendar_widget_settings">Tento widget vyžaduje přístup ke kalendáři</string>
-    <string name="widget_config_calendar_missing_calendars_hint">Nevidíte své kalendáře\?</string>
+    <string name="widget_config_calendar_missing_calendars_hint">Nevidíte své kalendáře?</string>
     <!-- Missing permission app shortcuts permission in search settings screen. %1$s: app name -->
     <string name="missing_permission_appshortcuts_search_settings">%1$s musí být nastaven jako výchozí aplikace pro domácnost pro prohledávání záložek aplikací</string>
     <!-- Missing file permission in search settings screen -->
@@ -722,7 +722,7 @@
         <item quantity="other">Plná za %1$s minut</item>
     </plurals>
     <string name="backup_complete">Záloha byla dokončena.</string>
-    <string name="restore_invalid_file">Zdá se, že vybraný soubor není záloha. Opravdu jste vybrali správný soubor\?</string>
+    <string name="restore_invalid_file">Zdá se, že vybraný soubor není záloha. Opravdu jste vybrali správný soubor?</string>
     <!-- %1$s: app name -->
     <string name="restore_incompatible_file">Tato záloha byla vytvořena v jiné verzi %1$s a nemůže být v této verzi obnovena.</string>
     <!-- %1$s: app name -->
@@ -851,14 +851,14 @@
     <string name="note_widget_conflict">Konflikt</string>
     <string name="note_widget_conflict_action_resolve">Vyřešit</string>
     <string name="note_widget_conflict_keep_selected">Ponechat vybranou</string>
-    <string name="note_widget_conflict_description">Propojený soubor není prázdný a jeho obsah se neshoduje s naposledy uloženou verzí této poznámky. Kterou z nich chcete ponechat\?</string>
+    <string name="note_widget_conflict_description">Propojený soubor není prázdný a jeho obsah se neshoduje s naposledy uloženou verzí této poznámky. Kterou z nich chcete ponechat?</string>
     <string name="note_widget_conflict_local_version">Naposledy uložená verze:</string>
     <string name="note_widget_conflict_file_version">Aktuální obsah souboru:</string>
     <string name="note_widget_file_read_error">Chyba při čtení poznámky</string>
     <string name="note_widget_file_read_error_description">Nepodařilo se přečíst propojený soubor. Z interního úložiště spouštěče byla obnovena kopie. Pokud poznámku upravíte, propojený soubor nejspíš bude přepsán</string>
     <string name="note_widget_file_write_error">Chyba při ukládání poznámky</string>
     <string name="note_widget_file_write_error_description">Nepodařilo se zapsat poznámku do propojeného souboru. Z interního úložiště spouštěče byla obnovena kopie</string>
-    <string name="confirmation_delete_color_scheme">Opravdu chcete odstranit barevné schéma %1$s\?</string>
+    <string name="confirmation_delete_color_scheme">Opravdu chcete odstranit barevné schéma %1$s?</string>
     <string name="confirmation_delete_shapes_scheme">Opravdu chcete odstranit schéma tvaru %1$s?</string>
     <string name="confirmation_delete_typography_scheme">Opravdu chcete odstranit schéma typografie %1$s?</string>
     <string name="confirmation_delete_transparencies_scheme">Opravdu chcete odstranit schéma průhlednosti %1$s?</string>
