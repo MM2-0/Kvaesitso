@@ -939,4 +939,6 @@
     <string name="typo_preview_long">Polo mar abaixo vai\nunha troita de pé 1234790</string>
     <string name="preference_category_donate">Apoia o desenvolvemento</string>
     <string name="file_meta_date">Data: %1$s</string>
+    <string name="menu_app_lock"></string>
+    <string name="menu_remove_app_lock"></string>
 </resources>
