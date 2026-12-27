@@ -71,7 +71,7 @@
     <string name="date_today">Hari ini</string>
     <string name="wikipedia_url">https://id.wikipedia.org</string>
     <string name="file_meta_owner">Pemilik: %1$s</string>
-    <string name="alert_delete_directory">Direktori %1$s dan seluruh isinya akan dihapus secara permanen. Lanjut\?</string>
+    <string name="alert_delete_directory">Direktori %1$s dan seluruh isinya akan dihapus secara permanen. Lanjut?</string>
     <string name="default_websearch_2_url">https://www.youtube.com/results\?search_query=${1}</string>
     <string name="default_websearch_3_url">https://play.google.com/store/search\?q=${1}</string>
     <string name="menu_customize">Kustomisasi</string>
@@ -134,10 +134,10 @@
     <string name="file_type_android">Berkas paket Android</string>
     <string name="file_type_music">Musik</string>
     <string name="file_type_text">Berkas teks</string>
-    <string name="alert_delete_file">Berkas %1$s akan dihapus secara permanen. Lanjut\?</string>
+    <string name="alert_delete_file">Berkas %1$s akan dihapus secara permanen. Lanjut?</string>
     <string name="file_type_form">Formulir</string>
     <string name="file_type_generic">Berkas %1$s</string>
-    <string name="alert_delete_shortcut">Pintasan %1$s akan dihapus secara permanen. Lanjut\?</string>
+    <string name="alert_delete_shortcut">Pintasan %1$s akan dihapus secara permanen. Lanjut?</string>
     <string name="preference_search_unitconverter_summary">Penggunaan: 1,5 kg atau 4 cm &gt;&gt; in</string>
     <string name="preference_themed_icons_summary">Warnai ikon dengan skema warna dari aplikasi</string>
     <string name="preference_search_currencyconverter_summary">Secara berkala mengunduh nilai tukar untuk mengkonversi mata uang</string>
