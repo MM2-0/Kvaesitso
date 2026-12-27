@@ -318,6 +318,8 @@
     <string name="preference_clockwidget_favorites_part">Dock</string>
     <string name="preference_clockwidget_favorites_part_summary">Favoriten im Dock anzeigen</string>
     <string name="preference_clockwidget_dock_rows">Dock-Zeilen</string>
+    <string name="preference_clockwidget_dock_scrollable">Scrollbares Dock</string>
+    <string name="preference_clockwidget_dock_scrollable_summary">Seitlich wischen, um weitere Favoriten zu erreichen, die nicht ins Dock passen</string>
     <string name="preference_grid_icon_size">Icongröße</string>
     <string name="preference_search_currencyconverter">Währungsrechner</string>
     <string name="preference_search_currencyconverter_summary">Regelmäßig Wechselkurse herunterladen, um Währungen umzurechnen</string>

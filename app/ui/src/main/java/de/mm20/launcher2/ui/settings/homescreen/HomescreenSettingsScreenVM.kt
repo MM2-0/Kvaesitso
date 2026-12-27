@@ -138,6 +138,13 @@ class HomescreenSettingsScreenVM(
         uiSettings.setDockRows(rows)
     }
 
+    val dockScrollable = uiSettings.dockScrollable
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+
+    fun setDockScrollable(scrollable: Boolean) {
+        uiSettings.setDockScrollable(scrollable)
+    }
+
     val fixedRotation = uiSettings.orientation.map { it != ScreenOrientation.Auto }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 

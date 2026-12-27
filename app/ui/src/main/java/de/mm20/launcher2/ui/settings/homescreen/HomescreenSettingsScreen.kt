@@ -69,6 +69,7 @@ fun HomescreenSettingsScreen() {
 
     val dock by viewModel.dock.collectAsStateWithLifecycle(null)
     val dockRows by viewModel.dockRows.collectAsStateWithLifecycle(1)
+    val dockScrollable by viewModel.dockScrollable.collectAsStateWithLifecycle(null)
     val fixedRotation by viewModel.fixedRotation.collectAsStateWithLifecycle(null)
     val widgetsOnHomeScreen by viewModel.widgetsOnHomeScreen.collectAsStateWithLifecycle(null)
     val editButton by viewModel.widgetEditButton.collectAsStateWithLifecycle(null)
@@ -126,6 +127,16 @@ fun HomescreenSettingsScreen() {
                         onValueChanged = {
                             viewModel.setDockRows(it)
                         }
+                    )
+                }
+                AnimatedVisibility(dock == true) {
+                    SwitchPreference(
+                        title = stringResource(R.string.preference_clockwidget_dock_scrollable),
+                        summary = stringResource(R.string.preference_clockwidget_dock_scrollable_summary),
+                        value = dockScrollable == true,
+                        onValueChanged = {
+                            viewModel.setDockScrollable(it)
+                        },
                     )
                 }
                 SwitchPreference(

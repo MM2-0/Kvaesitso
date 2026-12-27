@@ -608,6 +608,8 @@
     <string name="preference_clockwidget_favorites_part">Dock</string>
     <string name="preference_clockwidget_favorites_part_summary">Show pinned items in dock</string>
     <string name="preference_clockwidget_dock_rows">Dock rows</string>
+    <string name="preference_clockwidget_dock_scrollable">Scrollable dock</string>
+    <string name="preference_clockwidget_dock_scrollable_summary">Swipe sideways to reach pinned items that don\'t fit in the dock</string>
     <string name="preference_clockwidget_music_part">Media</string>
     <string name="preference_clockwidget_music_part_summary">Show media controls when there is an active media session</string>
     <string name="preference_clockwidget_battery_part">Battery</string>
