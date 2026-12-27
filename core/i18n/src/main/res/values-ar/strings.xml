@@ -956,4 +956,11 @@
     <string name="file_meta_date"></string>
     <string name="preference_measurement_system_metric_scientific"></string>
     <string name="favorites_skip_rows"></string>
+    <string name="hold_to_close"></string>
+    <string name="search_query_private_space"></string>
+    <string name="preference_search_apps_show_details"></string>
+    <string name="preference_currencies"></string>
+    <string name="preference_search_apps_show_details_summary"></string>
+    <string name="missing_permission_local_network"></string>
+    <string name="release_to_close"></string>
 </resources>
