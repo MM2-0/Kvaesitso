@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -82,7 +83,7 @@ class SearchVM : ViewModel(), KoinComponent {
 
     val expandedCategory = mutableStateOf<SearchCategory?>(null)
 
-    val profiles = profileManager.profiles
+    val profiles = profileManager.profiles.map { it.filter { p -> p.type != Profile.Type.Cloned } }
     val profileStates = profileManager.profileStates
 
     val hasProfilesPermission = permissionsManager.hasPermission(PermissionGroup.ManageProfiles)

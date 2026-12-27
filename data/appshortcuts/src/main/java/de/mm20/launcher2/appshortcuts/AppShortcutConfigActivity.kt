@@ -16,7 +16,7 @@ class AppShortcutConfigActivity(
     val label = launcherActivityInfo.label.toString()
 
     fun getIcon(context: Context): Flow<Drawable?> = flow {
-        val icon = launcherActivityInfo.getIcon(context.resources.displayMetrics.densityDpi)
+        val icon = launcherActivityInfo.getBadgedIcon(context.resources.displayMetrics.densityDpi)
         emit(icon)
     }
     fun getIntent(context: Context): IntentSender? {
