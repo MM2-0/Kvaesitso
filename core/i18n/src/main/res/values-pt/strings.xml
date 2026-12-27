@@ -161,9 +161,7 @@
     <string name="missing_permission_calendar_search_settings">Requer acesso ao calendário para o pesquisar</string>
     <string name="widget_config_calendar_missing_calendars_hint">Não encontra os seus calendários?</string>
     <string name="owncloud_login_2fa_hint">Se tiver a autenticação 2 fatores ativada, tem que utilizar aqui uma palavra-passe.</string>
-    <string name="disclaimer_currency_converter">As taxas de câmbio são publicadas diariamente pelo Banco Central Europeu. Todas as informações são dadas \"as is\" e sem qualquer garantia. Não assumimos a responsabilidade pela veracidade da informação.
-\n
-\nAtualizadas em: %1$s</string>
+    <string name="disclaimer_currency_converter">As taxas de câmbio são publicadas diariamente pelo Banco Central Europeu. Todas as informações são dadas \"as is\" e sem qualquer garantia. Não assumimos a responsabilidade pela veracidade da informação. \n \nAtualizadas em: %1$s</string>
     <string name="weather_condition_heavyrain">Chuva intensa</string>
     <string name="weather_condition_rainshowers">Aguaceiros</string>
     <string name="weather_condition_heavyrainandthunder">Chuva intensa e trovoada</string>
@@ -915,4 +913,22 @@
     <string name="weather_condition_thunder"></string>
     <string name="preference_create_transparency"></string>
     <string name="preference_launch_smartspacer_app"></string>
+    <string name="weather_condition_lightsleet"></string>
+    <string name="weather_condition_heavysleet"></string>
+    <string name="weather_condition_lightsleetandthunder"></string>
+    <string name="weather_condition_heavysnowshowersandthunder"></string>
+    <string name="weather_condition_lightssleetshowersandthunder"></string>
+    <string name="weather_condition_lightsleetshowers"></string>
+    <string name="weather_condition_heavysleetandthunder"></string>
+    <string name="weather_condition_lightssnowshowersandthunder"></string>
+    <string name="weather_condition_heavysleetshowersandthunder"></string>
+    <string name="weather_condition_sleetshowersandthunder"></string>
+    <string name="weather_condition_lightsnowshowers"></string>
+    <string name="weather_condition_heavysleetshowers"></string>
+    <string name="weather_condition_heavysnowshowers"></string>
+    <string name="weather_condition_sleetshowers"></string>
+    <string name="weather_condition_sleetandthunder"></string>
+    <string name="weather_condition_snowshowers"></string>
+    <string name="weather_condition_snowshowersandthunder"></string>
+    <string name="weather_condition_sleet"></string>
 </resources>
