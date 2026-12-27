@@ -599,8 +599,7 @@
     <string name="preference_search_result_ordering_weight_factor_high">Zmienny</string>
     <string name="widget_config_appwidget_borderless">Bez ramki</string>
     <string name="preference_customize_filter_bar_summary">Dostosuj elementy uwzględnione na pasku filtrów</string>
-    <string name="filter_settings_network_warning">Dostosowywanie elementów uwzględnianych na pasku filtrów.
-\nBieżący filtr domyślnie włącza wyniki online. Zapytania wyszukiwania mogą być nieumyślnie wysyłane do zewnętrznych usług internetowych. Ze względu na ochronę prywatności nie jest to zalecane.</string>
+    <string name="filter_settings_network_warning">Dostosowywanie elementów uwzględnianych na pasku filtrów. \nBieżący filtr domyślnie włącza wyniki online. Zapytania wyszukiwania mogą być nieumyślnie wysyłane do zewnętrznych usług internetowych. Ze względu na ochronę prywatności nie jest to zalecane.</string>
     <string name="search_action_share">Udostępnij</string>
     <string name="note_widget_link_file">Ścieżka do pliku</string>
     <string name="note_widget_link_file_summary">Synchronizuje zawartość widżetu z plikiem zewnętrznym</string>
