@@ -918,4 +918,5 @@
     <string name="gesture_action_widgets_indexed"></string>
     <string name="typo_preview_medium1"></string>
     <string name="wind_north_east"></string>
+    <string name="gesture_action_none"></string>
 </resources>
