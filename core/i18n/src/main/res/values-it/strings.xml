@@ -163,11 +163,11 @@
     <!-- Generic file , %1$s is the file extension -->
     <string name="file_type_generic">File %1$s</string>
     <!-- Warning message that is shown when a user attempts to delete a directory -->
-    <string name="alert_delete_directory">La cartella %1$s e tutto il suo contenuto saranno eliminati definitivamente. Procedo\?</string>
+    <string name="alert_delete_directory">La cartella %1$s e tutto il suo contenuto saranno eliminati definitivamente. Procedo?</string>
     <!-- Warning message that is shown when a user attempts to delete a file -->
-    <string name="alert_delete_file">Il file %1$s sarà eliminato definitivamente. Procedere\?</string>
+    <string name="alert_delete_file">Il file %1$s sarà eliminato definitivamente. Procedere?</string>
     <!-- Warning message that is shown when a user attempts to delete a pinned shortcut -->
-    <string name="alert_delete_shortcut">La scorciatoia %1$s verrà rimossa in modo permanente. Procedere\?</string>
+    <string name="alert_delete_shortcut">La scorciatoia %1$s verrà rimossa in modo permanente. Procedere?</string>
     <!-- A somewhat generic error message that is shown when something (a file of a specific file, an app, …)
     could not be opened because there was no app installed that could handle the request  -->
     <!--
@@ -194,6 +194,7 @@
         Usually YouTube, but can be substituted with something else if YouTube is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_2_url">https://www.youtube.com/results?search_query=${1}</string>
     <!--
         When the app is first launched, three web search shortcuts will be pre-created (can later be customized by user)
         This is the name of the third one. Must be in sync with [default_websearch_3_url].
@@ -206,6 +207,7 @@
         Usually Google Play, but can be substituted with something else if Google Play is not available in
         the region of the language or not commonly used.
        -->
+    <string name="default_websearch_3_url">https://play.google.com/store/search?q=${1}</string>
     <string name="websearch_dialog_url_error">Il segnaposto \'${1}\' non è presente in questo URL</string>
     <string name="websearch_dialog_replace_icon">Sostituisci icona</string>
     <string name="websearch_dialog_delete_icon">Elimina icona</string>
@@ -281,9 +283,7 @@
     <string name="login_flow_login">Accedi</string>
     <string name="disclaimer">Esclusione di responsabilità</string>
     <!-- Info and disclaimer for currency conversions. %1$s: formatted date of last currency data update  -->
-    <string name="disclaimer_currency_converter">Tassi di cambio pubblicati una volta al giorno dalla Banca Centrale Europea. Tutte le informazioni sono fornite \"così come sono\" senza alcun tipo di garanzia. Non si assume alcuna responsabilità per queste informazioni.
-\n
-\nUltimo aggiornamento: %1$s</string>
+    <string name="disclaimer_currency_converter">Tassi di cambio pubblicati una volta al giorno dalla Banca Centrale Europea. Tutte le informazioni sono fornite \"così come sono\" senza alcun tipo di garanzia. Non si assume alcuna responsabilità per queste informazioni. \n \nUltimo aggiornamento: %1$s</string>
     <string name="show_all">Mostra tutti</string>
     <!-- Used in calendar widget date selector. -->
     <string name="date_today">Oggi</string>
@@ -705,7 +705,7 @@
         <item quantity="other">Carico in %1$s minuti</item>
     </plurals>
     <string name="backup_complete">Il backup è stato completato.</string>
-    <string name="restore_invalid_file">Il file selezionato non sembra essere un backup. Confermi di aver selezionato il file corretto\?</string>
+    <string name="restore_invalid_file">Il file selezionato non sembra essere un backup. Confermi di aver selezionato il file corretto?</string>
     <!-- %1$s: app name -->
     <string name="restore_incompatible_file">Questo backup è stato creato con una versione diversa di %1$s e non può essere ripristinato con questa versione.</string>
     <!-- %1$s: app name -->
@@ -829,14 +829,14 @@
     <string name="note_widget_conflict">Conflitto</string>
     <string name="note_widget_conflict_action_resolve">Risolvi</string>
     <string name="note_widget_conflict_keep_selected">Mantieni selezionato</string>
-    <string name="note_widget_conflict_description">Il file collegato non è vuoto e il suo contenuto non corrisponde all\'ultima versione salvata di questa nota. Quale versione vuoi mantenere\?</string>
+    <string name="note_widget_conflict_description">Il file collegato non è vuoto e il suo contenuto non corrisponde all\'ultima versione salvata di questa nota. Quale versione vuoi mantenere?</string>
     <string name="note_widget_conflict_local_version">Ultima versione salvata:</string>
     <string name="note_widget_conflict_file_version">Contenuto attuale del file:</string>
     <string name="note_widget_file_read_error">Errore durante la lettura della nota</string>
     <string name="note_widget_file_read_error_description">Impossibile leggere il file collegato. Una copia è stata ripristinata dalla memoria interna del launcher. Se modifichi la nota, il file collegato potrebbe essere sovrascritto</string>
     <string name="note_widget_file_write_error">Errore durante il salvataggio della nota</string>
     <string name="note_widget_file_write_error_description">Impossibile scrivere la nota nel file collegato. Una copia è stata salvata nella memoria interna del launcher</string>
-    <string name="confirmation_delete_color_scheme">Vuoi davvero eliminare la combinazione di colori %1$s\?</string>
+    <string name="confirmation_delete_color_scheme">Vuoi davvero eliminare la combinazione di colori %1$s?</string>
     <string name="confirmation_delete_shapes_scheme">Vuoi davvero eliminare lo schema di forme %1$s?</string>
     <string name="confirmation_delete_typography_scheme">Vuoi davvero eliminare lo schema tipografico %1$s?</string>
     <string name="confirmation_delete_transparencies_scheme">Vuoi davvero eliminare lo schema di trasparenza %1$s?</string>
