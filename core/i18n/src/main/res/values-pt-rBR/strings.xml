@@ -931,4 +931,17 @@
     <string name="create_search_action_title">Nova ação rápida</string>
     <string name="preference_transliteration">Transliteração preferida</string>
     <string name="tag_icon_emoji">Emoji</string>
+    <string name="search_action_private_space_unlock"></string>
+    <string name="gesture_action_widgets_new"></string>
+    <string name="menu_app_lock"></string>
+    <string name="menu_remove_app_lock"></string>
+    <string name="preference_add_currency"></string>
+    <string name="gesture_action_launch_select_app"></string>
+    <string name="action_fix"></string>
+    <string name="preference_currency_settings"></string>
+    <string name="search_action_private_space_lock"></string>
+    <string name="file_meta_date"></string>
+    <string name="preference_measurement_system_metric_scientific"></string>
+    <string name="favorites_skip_rows"></string>
+    <string name="gesture_action_widgets_empty"></string>
 </resources>
