@@ -15,9 +15,7 @@
     <string name="wind_south_south_west">দক্ষিণ দক্ষিণ-পশ্চিম</string>
     <string name="widget_name_notes">নোট</string>
     <string name="owncloud_login_2fa_hint">যদি আপনার দ্বি-স্তর অথেনটিকেশন চালু থাকে, তাহলে অবশ্যই আপনাকে একটি অ্যাপ পাসওয়ার্ড ব্যবহার করতে হবে।</string>
-    <string name="disclaimer_currency_converter">ইউরোপীয় সেন্ট্রাল ব্যাংক দ্বারা প্রতিদিন একবার প্রকাশিত বিনিময় হার। সমস্ত তথ্য কোন ধরনের গ্যারান্টি ছাড়াই \"যেমন আছে\" তেমন প্রদান করা হয়। এই তথ্যের জন্য কোন দায়বদ্ধতা ধরে নেয়া যাবে না।
-\n
-\nশেষ আপডেট: %1$s</string>
+    <string name="disclaimer_currency_converter">ইউরোপীয় সেন্ট্রাল ব্যাংক দ্বারা প্রতিদিন একবার প্রকাশিত বিনিময় হার। সমস্ত তথ্য কোন ধরনের গ্যারান্টি ছাড়াই \"যেমন আছে\" তেমন প্রদান করা হয়। এই তথ্যের জন্য কোন দায়বদ্ধতা ধরে নেয়া যাবে না। \n \nশেষ আপডেট: %1$s</string>
     <plurals name="calendar_widget_running_events">
         <item quantity="one">বিগত দিনের +%1$d চলমান ইভেন্ট</item>
         <item quantity="other">বিগত দিনের %1$dটি চলমান ইভেন্ট</item>
