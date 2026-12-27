@@ -412,7 +412,7 @@
     <string name="no_account_owncloud">Você ainda não conectou uma conta Owncloud</string>
     <string name="connect_account">Conectar conta</string>
     <string name="backup_complete">O backup foi concluído.</string>
-    <string name="restore_invalid_file">O arquivo selecionado não parece ser um backup. Tem certeza de que selecionou o arquivo correto\?</string>
+    <string name="restore_invalid_file">O arquivo selecionado não parece ser um backup. Tem certeza de que selecionou o arquivo correto?</string>
     <string name="restore_incompatible_file">Este backup foi criado com uma versão diferente de %1$s e não pode ser restaurado com esta versão.</string>
     <string name="apps_profile_work">Trabalho</string>
     <string name="restore_different_minor_version">Este backup foi criado com uma versão diferente de %1$s. Alguns dados podem não ser restaurados corretamente.</string>
