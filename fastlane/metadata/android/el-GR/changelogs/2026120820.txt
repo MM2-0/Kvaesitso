@@ -1,0 +1,1 @@
+- feat(weather): add high-contrast neon weather icon palette preset
