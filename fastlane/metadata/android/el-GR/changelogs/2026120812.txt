@@ -1,0 +1,2 @@
+- feat(icons): expose Telos as a discoverable Android icon pack
+- fix(store,weather): fix collapsed Store tab pills and enrich daily forecast notification
