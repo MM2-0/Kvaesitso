@@ -504,7 +504,8 @@ private fun DocumentsScreen() {
     }
 
     fun open(uri: Uri, name: String, size: Long) {
-        val docSiblings = files
+        // files is null until the first scan finishes (e.g. opening from the picker)
+        val docSiblings = files.orEmpty()
             .filter { DocCategory.of(DocumentTypes.ext(it.name)) !in setOf(DocCategory.Videos, DocCategory.Images) }
             .map { it.uri }
         if (openDocument(context, uri, name, docSiblings)) vm.addRecent(context, uri, name, size)
