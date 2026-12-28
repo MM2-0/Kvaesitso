@@ -14,6 +14,7 @@ class DiskCleanerWorker(context: Context, params: WorkerParameters) : CoroutineW
         val cleaner = DiskCleaner(applicationContext)
         if (!cleaner.shouldRunNow()) return Result.success()
         cleaner.pruneDiagnosticReports()
+        cleaner.pruneExpiredSessions()
         val junk = cleaner.expiredDisposableCache()
         if (junk.isEmpty()) {
             cleaner.markRan()

@@ -102,6 +102,21 @@ class DiskCleaner(private val context: Context) {
         }
     }
 
+    /** These formats already have an expiry contract in their owning viewers/pickers. */
+    suspend fun pruneExpiredSessions(now: Long = System.currentTimeMillis()) = withContext(Dispatchers.IO) {
+        val root = context.cacheDir.canonicalFile
+        val policies = listOf(Triple("photo-sessions", "json", 7L), Triple("stremio-picker", "dat", 1L))
+        for ((folder, extension, days) in policies) {
+            val directory = File(root, folder)
+            if (directory.canonicalFile.parentFile != root || java.nio.file.Files.isSymbolicLink(directory.toPath())) continue
+            directory.listFiles().orEmpty().filter { file ->
+                file.isFile && !java.nio.file.Files.isSymbolicLink(file.toPath()) && file.extension == extension &&
+                    runCatching { java.util.UUID.fromString(file.nameWithoutExtension).toString() == file.nameWithoutExtension }.getOrDefault(false) &&
+                    file.lastModified() < now - days * 86400_000L
+            }.forEach { it.delete() }
+        }
+    }
+
     suspend fun scan(): List<Junk> = withContext(Dispatchers.IO) {
         val out = ArrayList<Junk>()
         val seen = HashSet<String>()

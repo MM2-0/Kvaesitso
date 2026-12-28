@@ -39,7 +39,10 @@ object LyricsClient {
         try {
             if (cached.exists()) {
                 val lyrics = runCatching { parse(cached.readText()) }.getOrNull()
-                if (lyrics != null) return@withContext lyrics
+                if (lyrics != null) {
+                    cached.setLastModified(System.currentTimeMillis())
+                    return@withContext lyrics
+                }
                 cached.delete() // damaged cache entry
             }
             val json = download(artist, title, album, durationMs) ?: return@withContext null
@@ -49,6 +52,14 @@ object LyricsClient {
                 val tmp = File(dir, "$key.tmp")
                 tmp.writeText(json)
                 if (!tmp.renameTo(cached)) tmp.delete()
+                val files = dir.listFiles().orEmpty().filter { it.isFile && it.extension == "json" }
+                var size = files.sumOf { it.length() }
+                val limit = 16L * 1024 * 1024
+                if (size > limit) for (file in files.sortedBy { it.lastModified() }) {
+                    if (size <= limit) break
+                    val bytes = file.length()
+                    if (file != cached && file.delete()) size -= bytes
+                }
             }
             lyrics
         } catch (e: kotlinx.coroutines.CancellationException) {
