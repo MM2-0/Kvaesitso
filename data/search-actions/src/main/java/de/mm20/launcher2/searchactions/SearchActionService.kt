@@ -34,11 +34,9 @@ import kotlinx.coroutines.withContext
 import org.jsoup.Jsoup
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
-import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.net.URL
-import java.util.UUID
 
 interface SearchActionService {
     suspend fun search(query: String): Flow<ImmutableList<SearchAction>>
@@ -46,7 +44,9 @@ interface SearchActionService {
     fun getSearchActionBuilders(): Flow<List<SearchActionBuilder>>
     fun getDisabledActionBuilders(): Flow<List<SearchActionBuilder>>
 
-    fun saveSearchActionBuilders(builders: List<SearchActionBuilder>)
+    fun updateSearchActionBuilders(
+        update: (List<SearchActionBuilder>) -> List<SearchActionBuilder>
+    )
 
     suspend fun importWebsearch(url: String, iconSize: Int): CustomWebsearchActionBuilder?
 
@@ -105,8 +105,10 @@ internal class SearchActionServiceImpl(
         }
     }
 
-    override fun saveSearchActionBuilders(builders: List<SearchActionBuilder>) {
-        repository.saveSearchActionBuilders(builders)
+    override fun updateSearchActionBuilders(
+        update: (List<SearchActionBuilder>) -> List<SearchActionBuilder>
+    ) {
+        repository.updateSearchActionBuilders(update)
     }
 
     override suspend fun importWebsearch(url: String, iconSize: Int): CustomWebsearchActionBuilder? =
@@ -246,7 +248,6 @@ internal class SearchActionServiceImpl(
     override suspend fun createIcon(uri: Uri, size: Int): String? = withContext(
         Dispatchers.IO
     ) {
-        val file = File(context.filesDir, UUID.randomUUID().toString())
         val imageRequest = ImageRequest.Builder(context)
             .data(uri)
             .size(size)
@@ -255,9 +256,10 @@ internal class SearchActionServiceImpl(
         val drawable =
             context.imageLoader.execute(imageRequest).drawable ?: return@withContext null
         val scaledIcon = drawable.toBitmap()
-        val out = FileOutputStream(file)
-        scaledIcon.compress(Bitmap.CompressFormat.PNG, 100, out)
-        out.close()
+        val file = repository.newCustomIconFile()
+        FileOutputStream(file).use { out ->
+            scaledIcon.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
         return@withContext file.absolutePath
     }
 

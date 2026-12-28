@@ -84,7 +84,7 @@ fun SearchActionsSettingsScreen() {
         onDragStart = {
             it.key != "divider" && !(it.key as String).startsWith("disabled-")
         },
-        onItemMove = { from, to -> viewModel.moveItem(from.index - 1, to.index - 1) }
+        onItemMove = { from, to -> viewModel.moveItem(from.key as String, to.index - 1) }
     )
 
     val searchActions by viewModel.searchActions.collectAsState()

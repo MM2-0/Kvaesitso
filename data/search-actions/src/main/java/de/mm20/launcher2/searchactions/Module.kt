@@ -7,6 +7,6 @@ import org.koin.dsl.module
 
 val searchActionsModule = module {
     factory<Backupable>(named<SearchActionRepository>()) { SearchActionRepositoryImpl(androidContext(), get()) }
-    factory<SearchActionRepository> { SearchActionRepositoryImpl(androidContext(), get()) }
+    single<SearchActionRepository> { SearchActionRepositoryImpl(androidContext(), get()) }
     single<SearchActionService> { SearchActionServiceImpl(androidContext(), get(), TextClassifierImpl()) }
 }

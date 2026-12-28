@@ -6,13 +6,10 @@ import androidx.lifecycle.viewModelScope
 import de.mm20.launcher2.searchactions.SearchActionService
 import de.mm20.launcher2.searchactions.builders.CustomizableSearchActionBuilder
 import de.mm20.launcher2.searchactions.builders.SearchActionBuilder
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import java.io.File
 
 class SearchActionsSettingsScreenVM : ViewModel(), KoinComponent {
     private val searchActionService: SearchActionService by inject()
@@ -26,39 +23,34 @@ class SearchActionsSettingsScreenVM : ViewModel(), KoinComponent {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
 
     fun addAction(searchAction: SearchActionBuilder) {
-        val actions =
-            searchActions.value?.filter { it.key != searchAction.key }?.plus(searchAction) ?: return
-        searchActionService.saveSearchActionBuilders(actions)
+        searchActionService.updateSearchActionBuilders { actions ->
+            actions.filter { it.key != searchAction.key } + searchAction
+        }
         showCreateDialog.value = false
     }
 
     fun removeAction(searchAction: SearchActionBuilder) {
-        val actions = searchActions.value?.filter { it.key != searchAction.key } ?: return
-        searchActionService.saveSearchActionBuilders(actions)
-        showEditDialogFor.value = null
-        if(searchAction is CustomizableSearchActionBuilder && searchAction.customIcon != null) {
-            viewModelScope.launch(Dispatchers.IO) {
-                File(searchAction.customIcon).delete()
-            }
+        searchActionService.updateSearchActionBuilders { actions ->
+            actions.filter { it.key != searchAction.key }
         }
+        showEditDialogFor.value = null
     }
 
     fun updateAction(old: SearchActionBuilder, new: SearchActionBuilder) {
-        val actions =
-            searchActions.value
-                ?.mapNotNull { if (it.key == old.key) new else if (it.key == new.key) null else it }
-                ?: return
-        searchActionService.saveSearchActionBuilders(actions)
+        searchActionService.updateSearchActionBuilders { actions ->
+            actions.mapNotNull { if (it.key == old.key) new else if (it.key == new.key) null else it }
+        }
         showEditDialogFor.value = null
     }
 
-    fun moveItem(fromIndex: Int, toIndex: Int) {
-        val actions = searchActions.value?.toMutableList() ?: return
-        if (fromIndex > actions.lastIndex || fromIndex < 0) return
-        if (toIndex > actions.lastIndex || toIndex < 0) return
-        val item = actions.removeAt(fromIndex)
-        actions.add(toIndex, item)
-        searchActionService.saveSearchActionBuilders(actions)
+    fun moveItem(key: String, toIndex: Int) {
+        searchActionService.updateSearchActionBuilders { actions ->
+            val fromIndex = actions.indexOfFirst { it.key == key }
+            if (fromIndex !in actions.indices || toIndex !in actions.indices) {
+                return@updateSearchActionBuilders actions
+            }
+            actions.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
+        }
     }
 
     val showEditDialogFor = mutableStateOf<CustomizableSearchActionBuilder?>(null)
