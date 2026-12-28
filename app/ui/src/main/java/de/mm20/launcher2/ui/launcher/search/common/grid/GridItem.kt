@@ -125,7 +125,23 @@ fun GridItem(
                 },
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
-            ) then if (!showLabels) Modifier.padding(vertical = 4.dp) else Modifier,
+            ) then if (!showLabels) Modifier
+                // Without labels, an item is at most as tall as it is wide, so in a narrow column the rows
+                // keep the same spacing as the columns (#2129). In a wide column (dock, landscape) it only
+                // takes the height it needs instead of becoming a tall square (#1997).
+                .layout { measurable, constraints ->
+                    val height = if (constraints.hasBoundedWidth) {
+                        minOf(constraints.maxWidth, measurable.maxIntrinsicHeight(constraints.maxWidth))
+                            .coerceIn(constraints.minHeight, constraints.maxHeight)
+                    } else null
+                    val placeable = measurable.measure(
+                        if (height != null) constraints.copy(minHeight = height, maxHeight = height)
+                        else constraints
+                    )
+                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                }
+                .padding(vertical = 4.dp)
+            else Modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
