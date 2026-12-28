@@ -1,0 +1,1 @@
+- feat(viewer): pass sibling document URIs for swipe left/right navigation
