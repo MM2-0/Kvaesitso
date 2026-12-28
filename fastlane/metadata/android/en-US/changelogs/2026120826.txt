@@ -1,1 +1,2 @@
 Add optional three-frame JPEG HDR, .cube color tables, selectable CameraX cameras, and Pro manual focus for supported lenses.
+Scheduled cleanup limits generated caches, including document previews and extracted comic pages. It skips backups, drafts and settings.

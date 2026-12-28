@@ -42,4 +42,21 @@ class CacheMaintenanceTest {
         assertTrue(local.exists())
         assertEquals(4L, CacheMaintenance.prune(temp.root, 100, now))
     }
+
+    @Test fun viewerCopiesAndPagesShareOneBudget() {
+        val copy = sample("doc_view/123_book.cbz", 3)
+        val page = sample("doc_view/comic_123_book.cbz/page.JPG", 5)
+        val keep = sample("doc_view/comic_123_book.cbz/notes.txt", 30)
+        check(page.parentFile.setLastModified(now - 3 * 86_400_000L))
+        assertEquals(4L, CacheMaintenance.prune(temp.root, 4, now))
+        assertFalse(page.exists())
+        assertTrue(copy.exists() && keep.exists())
+    }
+
+    @Test fun manualCleanupRejectsUnknownFilesAndNestedLookalikes() {
+        assertTrue(CacheMaintenance.manualCandidate(temp.root, sample("file-thumbs/af.jpg", 2)))
+        for (path in listOf("lyrics/notes.txt", "backup/file-thumbs/af.jpg", "file-thumbs/family.jpg")) {
+            assertFalse(CacheMaintenance.manualCandidate(temp.root, sample(path, 2)))
+        }
+    }
 }

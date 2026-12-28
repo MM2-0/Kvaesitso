@@ -57,12 +57,7 @@ class DiskCleaner(private val context: Context) {
 
     /** Only independent, regenerable cache files are eligible for unattended deletion. */
     fun isDisposableCache(file: File): Boolean = runCatching {
-        val root = context.cacheDir.canonicalFile
-        val target = file.canonicalFile
-        target.parentFile == root && target.name.startsWith("user_playlists_cache-") && target.extension == "json" ||
-            target.parentFile == File(root, "lyrics").canonicalFile && target.isFile ||
-            target.parentFile == File(root, "file-thumbs").canonicalFile && target.extension == "jpg" ||
-            target.parentFile == File(root, "telos_icons_144").canonicalFile && target.extension == "cache"
+        CacheMaintenance.manualCandidate(context.cacheDir, file)
     }.getOrDefault(false)
 
     suspend fun disposableCache(): List<Junk> = withContext(Dispatchers.IO) {
