@@ -117,6 +117,16 @@ class DiskCleaner(private val context: Context) {
         }
     }
 
+    suspend fun pruneAbandonedCameraStills(now: Long = System.currentTimeMillis()) = withContext(Dispatchers.IO) {
+        val root = context.cacheDir
+        root.listFiles().orEmpty().filter { file ->
+            file.isFile && !java.nio.file.Files.isSymbolicLink(file.toPath()) &&
+                (file.name.startsWith("telos-bracket") && file.extension == "jpg" ||
+                    file.name.startsWith("camera-export") && file.extension == "tmp") &&
+                file.lastModified() < now - 7L * 86400_000
+        }.forEach { it.delete() }
+    }
+
     suspend fun scan(): List<Junk> = withContext(Dispatchers.IO) {
         val out = ArrayList<Junk>()
         val seen = HashSet<String>()

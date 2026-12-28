@@ -272,3 +272,5 @@ Trash shows loading progress while reading its entries. Scheduled cleanup defaul
 Map tiles use a 48 MiB disk cache. Automatic maintenance also expires diagnostic crash reports after 30 days and reduces older reports to an 8 MiB budget. New floating dock file copies are stored as durable app files; the generic junk scanner excludes cache directories containing dock files, recovery work, active streaming data and other non-regenerable files.
 
 The worker also removes expired gallery selection snapshots (seven days) and Stremio picker state (one day), using the same expiry rules as the owning screens. Lyrics have a 16 MiB write-time limit and recent access refreshes their eviction order.
+
+Abandoned HDR bracket and still-export temporary files expire after seven days. The installer cleanup command only deletes the Store's temporary installer files; APK copies in dock, sharing, download or rollback folders are preserved.

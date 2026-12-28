@@ -19,8 +19,10 @@ object StaleApkCleaner {
         val now = System.currentTimeMillis()
 
         try {
-            cacheDir.walkTopDown()
-                .filter { it.isFile && (it.extension.equals("apk", true) || it.extension.equals("apks", true) || it.extension.equals("xapk", true)) }
+            // INVARIANT: an APK in a dock, share, download or rollback folder is not an abandoned installer.
+            cacheDir.listFiles().orEmpty().asSequence()
+                .filter { it.isFile && !java.nio.file.Files.isSymbolicLink(it.toPath()) &&
+                    it.name.startsWith("store-install-") && it.extension.equals("apk", true) }
                 .forEach { file ->
                     if (now - file.lastModified() > maxAgeMs) {
                         val len = file.length()
