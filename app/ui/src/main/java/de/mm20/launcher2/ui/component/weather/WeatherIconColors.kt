@@ -10,6 +10,27 @@ import blend.Blend
 import de.mm20.launcher2.ui.ktx.atTone
 import hct.Hct
 
+enum class WeatherIconPack(val id: String, val label: String) {
+    Default("default", "Classic"),
+    Vivid("vivid", "Vivid"),
+    Themed("themed", "Themed"),
+    Neon("neon", "Neon");
+
+    @Composable
+    fun resolveColors(background: Color = MaterialTheme.colorScheme.surface): WeatherIconColors =
+        when (this) {
+            Default -> WeatherIconDefaults.colors(background)
+            Vivid -> WeatherIconDefaults.vividColors()
+            Themed -> WeatherIconDefaults.themedColors(background)
+            Neon -> WeatherIconDefaults.neonColors()
+        }
+
+    companion object {
+        fun fromId(id: String?): WeatherIconPack =
+            entries.firstOrNull { it.id == id } ?: Default
+    }
+}
+
 
 data class WeatherIconColors(
     val sun: Color,
