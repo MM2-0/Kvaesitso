@@ -1,0 +1,5 @@
+- chore: add .coderabbit.yaml configuration for Android/Kotlin
+- chore(catalog): Synchronize Radio, TV & Weather stream catalogs - 2026-12-28
+- chore(deps): bump com.kieronquinn.smartspacer:sdk-client (#241)
+- chore(ci): Automated daily library & dependency check - 2026-12-27
+- chore(deps): bump com.squareup.okio:okio-jvm (#240)
