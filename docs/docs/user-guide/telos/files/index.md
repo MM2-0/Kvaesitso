@@ -264,3 +264,7 @@ Directory browsing, listings, file sizes, downloads and resumed downloads are su
 ## Export installed apps
 
 Choose **Apps** in the overflow menu, search by app name or package and choose **Export**. Android asks where to create the file. Single-APK apps export as an APK; split apps export a ZIP containing base.apk and every split APK. A ZIP is not directly installable: installation requires a compatible split-package installer. App data and settings are not included. Interrupted exports are removed where the destination provider permits deletion; an app update during export is treated as a failed export.
+
+## Automatic cache maintenance
+
+Trash shows loading progress while reading its entries. Scheduled cleanup defaults to daily for new settings and respects an existing explicit off choice. It removes stale regenerable lyric and playlist cache files, with a configurable per-directory budget. Modifying user documents, recordings, media databases, or active streaming caches requires their own controls. Broader junk cleaning remains a manual action.

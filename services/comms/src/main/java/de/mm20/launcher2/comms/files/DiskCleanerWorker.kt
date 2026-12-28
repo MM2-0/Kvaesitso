@@ -13,12 +13,13 @@ class DiskCleanerWorker(context: Context, params: WorkerParameters) : CoroutineW
     override suspend fun doWork(): Result {
         val cleaner = DiskCleaner(applicationContext)
         if (!cleaner.shouldRunNow()) return Result.success()
-        val junk = cleaner.scan()
+        val junk = cleaner.expiredDisposableCache()
         if (junk.isEmpty()) {
             cleaner.markRan()
             return Result.success()
         }
         cleaner.fillTrash(TelosTrash(applicationContext), junk)
+        cleaner.markRan()
         return Result.success()
     }
 
@@ -34,6 +35,7 @@ class DiskCleanerWorker(context: Context, params: WorkerParameters) : CoroutineW
             val hours = c.intervalHours.coerceIn(1, 24 * 31).toLong()
             val constraints = Constraints.Builder()
                 .setRequiresCharging(c.onlyCharging)
+                .setRequiresBatteryNotLow(true)
                 .build()
             val req = PeriodicWorkRequestBuilder<DiskCleanerWorker>(hours, TimeUnit.HOURS)
                 .setConstraints(constraints)

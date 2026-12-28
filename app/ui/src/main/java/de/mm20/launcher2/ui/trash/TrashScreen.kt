@@ -99,6 +99,7 @@ fun TrashScreen() {
     val bar = MaterialTheme.colorScheme.surface.copy(alpha = t.elevatedSurface)
 
     var bin by remember { mutableStateOf<List<TelosTrash.Item>>(emptyList()) }
+    var loadingBin by remember { mutableStateOf(true) }
     var junk by remember { mutableStateOf<List<DiskCleaner.Junk>>(emptyList()) }
     var busy by remember { mutableStateOf(false) }
     var scanning by remember { mutableStateOf(false) }
@@ -108,13 +109,20 @@ fun TrashScreen() {
     var trashTab by rememberSaveable { mutableStateOf(0) }
     val tabHistory = de.mm20.launcher2.ui.component.rememberVirtualTabHistory(trashTab) { trashTab = it }
     var interval by remember { mutableStateOf(cleaner.intervalHours) }
+    var cacheLimit by remember { mutableStateOf(cleaner.cacheLimitMb) }
     var charging by remember { mutableStateOf(cleaner.onlyCharging) }
     var skipSave by remember { mutableStateOf(cleaner.skipPowerSave) }
     var priv by remember { mutableStateOf(cleaner.privileged) }
     val selected = remember { mutableStateMapOf<DiskCleaner.Kind, Boolean>() }
 
     fun reloadBin() {
-        scope.launch { bin = trash.entries() }
+        scope.launch {
+            loadingBin = true
+            try { bin = trash.entries() }
+            catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (failure: Exception) { status = failure.localizedMessage.orEmpty() }
+            finally { loadingBin = false }
+        }
     }
     LaunchedEffect(Unit) { reloadBin() }
 
@@ -320,6 +328,12 @@ fun TrashScreen() {
                                     DiskCleanerWorker.enqueue(context)
                                 },
                             )
+                            ListPreference(
+                                title = stringResource(I18nR.string.trash_kind_cache),
+                                items = listOf(16, 32, 64, 128, 256, 512).map { "$it MB" to it },
+                                value = cacheLimit,
+                                onValueChanged = { cacheLimit = it; cleaner.cacheLimitMb = it },
+                            )
                             SwitchPreference(
                                 title = stringResource(I18nR.string.trash_clean_powersave),
                                 summary = stringResource(I18nR.string.trash_clean_powersave_sum),
@@ -348,7 +362,8 @@ fun TrashScreen() {
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
-                if (bin.isEmpty() && !busy) {
+                if (loadingBin) item { androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                if (bin.isEmpty() && !busy && !loadingBin) {
                     item {
                         Text(
                             stringResource(I18nR.string.telos_trash_empty),

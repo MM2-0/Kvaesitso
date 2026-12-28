@@ -19,7 +19,7 @@ class DiskCleaner(private val context: Context) {
     data class CleanResult(val moved: Int, val deleted: Int, val failed: Int, val bytes: Long)
 
     var intervalHours: Int
-        get() = prefs.getInt("intervalHours", 0)
+        get() = prefs.getInt("intervalHours", 24)
         set(v) { prefs.edit().putInt("intervalHours", v).apply() }
     var onlyCharging: Boolean
         get() = prefs.getBoolean("onlyCharging", false)
@@ -30,6 +30,10 @@ class DiskCleaner(private val context: Context) {
     var privileged: Boolean
         get() = prefs.getBoolean("privileged", false)
         set(v) { prefs.edit().putBoolean("privileged", v).apply() }
+
+    var cacheLimitMb: Int
+        get() = prefs.getInt("cacheLimitMb", 64).coerceIn(16, 512)
+        set(value) { prefs.edit().putInt("cacheLimitMb", value.coerceIn(16, 512)).apply() }
 
     private val prefs = context.getSharedPreferences("telos_disk_cleaner", Context.MODE_PRIVATE)
 
@@ -49,6 +53,34 @@ class DiskCleaner(private val context: Context) {
 
     fun markRan() {
         prefs.edit().putLong("lastRun", System.currentTimeMillis()).apply()
+    }
+
+    /** Only independent, regenerable cache files are eligible for unattended deletion. */
+    fun isDisposableCache(file: File): Boolean = runCatching {
+        val root = context.cacheDir.canonicalFile
+        val target = file.canonicalFile
+        target.parentFile == root && target.name.startsWith("user_playlists_cache-") && target.extension == "json" ||
+            target.parentFile == File(root, "lyrics").canonicalFile && target.isFile
+    }.getOrDefault(false)
+
+    suspend fun disposableCache(): List<Junk> = withContext(Dispatchers.IO) {
+        val root = context.cacheDir
+        (root.listFiles().orEmpty().asList() + File(root, "lyrics").listFiles().orEmpty().asList())
+            .filter { it.isFile && isDisposableCache(it) }
+            .map { Junk(it, Kind.Cache, it.length()) }
+    }
+
+    suspend fun expiredDisposableCache(now: Long = System.currentTimeMillis()): List<Junk> {
+        val limit = cacheLimitMb * 1024L * 1024L
+        return disposableCache().groupBy { it.file.parentFile }.values.flatMap { group ->
+            var remaining = group.sumOf { it.size }
+            group.sortedBy { it.file.lastModified() }.filter { item ->
+                val age = now - item.file.lastModified()
+                val remove = age > 7L * 86400_000 || (age > 86400_000 && remaining > limit)
+                if (remove) remaining -= item.size
+                remove
+            }
+        }
     }
 
     suspend fun scan(): List<Junk> = withContext(Dispatchers.IO) {

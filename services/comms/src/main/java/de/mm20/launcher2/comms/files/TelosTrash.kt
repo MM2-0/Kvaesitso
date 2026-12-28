@@ -27,7 +27,8 @@ class TelosTrash(context: Context) {
     }
     fun supports(path: String): Boolean = !path.contains("://") && !path.startsWith("/system") &&
         stores().any { (volume, _) -> File(path).absolutePath.startsWith(volume.absolutePath.trimEnd('/') + "/") }
-    suspend fun move(path: String): Item = mutex.withLock { withContext(Dispatchers.IO) {
+    suspend fun move(path: String): Item = withContext(Dispatchers.IO) {
+        val item = mutex.withLock {
         val source = File(path)
         val pair = stores().firstOrNull { (volume, _) -> source.absolutePath.startsWith(volume.absolutePath.trimEnd('/') + "/") }
             ?: throw java.io.IOException("Trash unavailable for this storage")
@@ -40,18 +41,20 @@ class TelosTrash(context: Context) {
                 pair.second.moveToTrash(source, retentionDays)
             }
         } else pair.second.moveToTrash(source, retentionDays)
-        scan(path)
-        scheduleCleanup()
         Item(pair.second, entry)
-    } }
+        }
+        scheduleCleanup()
+        scan(path)
+        item
+    }
     suspend fun entries(): List<Item> = mutex.withLock { withContext(Dispatchers.IO) {
         stores().flatMap { (_, store) -> store.entries().map { Item(store, it) } }.sortedByDescending { it.entry.deletedAt }
     } }
-    suspend fun restore(item: Item): Boolean = mutex.withLock { withContext(Dispatchers.IO) {
-        try { val restored = item.store.restore(item.entry.id); scan(restored.path); true }
+    suspend fun restore(item: Item): Boolean = withContext(Dispatchers.IO) {
+        try { val restored = mutex.withLock { item.store.restore(item.entry.id) }; scan(restored.path); true }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (_: Exception) { false }
-    } }
+    }
     suspend fun deletePermanently(item: Item): Boolean = mutex.withLock { withContext(Dispatchers.IO) { item.store.deletePermanently(item.entry.id) } }
     suspend fun purgeExpired() = mutex.withLock { withContext(Dispatchers.IO) { stores().sumOf { it.second.purgeExpired() } } }
     suspend fun filePath(uri: Uri): String? = withContext(Dispatchers.IO) {
@@ -101,7 +104,8 @@ class TelosTrash(context: Context) {
     }
     private fun scheduleCleanup() {
         WorkManager.getInstance(app).enqueueUniquePeriodicWork("telos-trash-expiry", ExistingPeriodicWorkPolicy.KEEP,
-            PeriodicWorkRequestBuilder<TrashExpiryWorker>(1, TimeUnit.DAYS).build())
+            PeriodicWorkRequestBuilder<TrashExpiryWorker>(1, TimeUnit.DAYS)
+                .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build()).build())
     }
 }
 
