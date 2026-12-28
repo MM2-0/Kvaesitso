@@ -1391,6 +1391,7 @@ internal fun LauncherScaffold(
                                 searchBarInsets
                             )
                         }
+                        .add(filterBarInsets)
                         .asPaddingValues(),
                     state
                 )
