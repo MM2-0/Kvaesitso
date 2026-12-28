@@ -338,8 +338,11 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 val id = camera.cameraId
                 if (raw && id != null && camera.rawAvailable) {
                     val rotation = camera.camera?.cameraInfo?.getSensorRotationDegrees(preview.display?.rotation ?: 0) ?: 0
+                    val rawExposure = if (manual && camera.manualAvailable) {
+                        CameraRawCapture.Exposure(iso.toInt(), (shutter * 1_000_000.0).toLong())
+                    } else null
                     camera.unbind()
-                    try { withContext(Dispatchers.IO) { CameraRawCapture.capture(context, id, rotation) }; if (canFinish(token)) saved() }
+                    try { withContext(Dispatchers.IO) { CameraRawCapture.capture(context, id, rotation, rawExposure) }; if (canFinish(token)) saved() }
                     catch (timedOut: TimeoutCancellationException) { if (canFinish(token)) error(timedOut.message.orEmpty()) }
                     catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                     catch (failure: Exception) { if (canFinish(token)) error(failure.message.orEmpty()) }
@@ -805,7 +808,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                     options.forEach { (value, label) -> FilterChip(whiteBalance == value, { whiteBalance = value }, { Text(stringResource(I18nR.string.camera_wb, if (value == 1) stringResource(I18nR.string.camera_native_auto) else label)) }) }
                 }
             }
-            if (camera.manualAvailable && !raw) {
+            if (camera.manualAvailable) {
                 Toggle(I18nR.string.camera_native_auto, !manual) { manual = !it }
                 if (manual) {
                     camera.isoRange?.let { range -> Text("${stringResource(I18nR.string.camera_native_iso)} · ${iso.toInt()}"); Slider(iso.coerceIn(range.lower.toFloat(), range.upper.toFloat()), { iso = it }, valueRange = range.lower.toFloat()..range.upper.toFloat()) }

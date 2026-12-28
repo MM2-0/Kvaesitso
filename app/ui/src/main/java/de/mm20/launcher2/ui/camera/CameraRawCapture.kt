@@ -22,6 +22,8 @@ import kotlin.coroutines.resumeWithException
 
 /** CameraX must release the device before this one-shot RAW+JPEG session, then rebind afterwards. */
 internal object CameraRawCapture {
+    data class Exposure(val sensitivity: Int, val durationNs: Long)
+
     fun supported(context: Context, cameraId: String): Boolean = runCatching {
         val manager = context.getSystemService(CameraManager::class.java)
         manager.getCameraCharacteristics(cameraId).get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)
@@ -29,7 +31,7 @@ internal object CameraRawCapture {
     }.getOrDefault(false)
 
     @SuppressLint("MissingPermission")
-    suspend fun capture(context: Context, cameraId: String, rotation: Int): List<Uri> = withTimeout(20_000) {
+    suspend fun capture(context: Context, cameraId: String, rotation: Int, exposure: Exposure? = null): List<Uri> = withTimeout(20_000L + (exposure?.durationNs ?: 0L) / 1_000_000L) {
         suspendCancellableCoroutine { continuation ->
             val thread = HandlerThread("telos-raw").apply { start() }
             val handler = Handler(thread.looper)
@@ -115,6 +117,13 @@ internal object CameraRawCapture {
                                     val request = camera.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE).apply {
                                         addTarget(rawOutput.surface); addTarget(jpegOutput.surface)
                                         set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO)
+                                        exposure?.let {
+                                            val sensitivity = requireNotNull(characteristics[CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE])
+                                            val duration = requireNotNull(characteristics[CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE])
+                                            set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_OFF)
+                                            set(CaptureRequest.SENSOR_SENSITIVITY, sensitivity.clamp(it.sensitivity))
+                                            set(CaptureRequest.SENSOR_EXPOSURE_TIME, duration.clamp(it.durationNs))
+                                        }
                                         set(CaptureRequest.JPEG_ORIENTATION, rotation)
                                     }
                                     configured.capture(request.build(), object : CameraCaptureSession.CaptureCallback() {

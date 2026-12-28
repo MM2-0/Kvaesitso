@@ -83,7 +83,7 @@ If processing or saving fails, Camera offers the finished clip or original recor
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-On cameras advertising RAW capability, the RAW option captures DNG and JPEG through a separate one-shot Camera2 session, then restores the viewfinder. RAW uses that session's automatic exposure, rather than the CameraX manual settings. Hardware-dependent RAW behavior requires device testing.
+On cameras advertising RAW capability, the RAW option captures DNG and JPEG through a separate one-shot Camera2 session, then restores the viewfinder. When manual exposure is enabled, the RAW and JPEG pair uses the selected ISO and shutter duration within the active sensor limits. Hardware-dependent RAW behavior requires device testing.
 
 The panorama option assembles 2–8 manually aligned left-to-right captures with 20% overlap. Keep the horizon level and overlap consistently. The bounded local stitcher streams source files, downsamples each to at most 1024 pixels on its longest edge, limits the combined image to 8 MP, and blends seams; it does not perform computer-vision alignment or spherical correction. Original slices remain saved.
 
