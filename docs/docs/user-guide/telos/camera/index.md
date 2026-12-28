@@ -55,7 +55,7 @@ The gallery button opens the Photos tab in Telos Viewer. If Viewer is switched o
 - Manual sensor exposure: ISO and shutter duration controls appear only when the selected camera advertises manual sensor support. For tripod shots, the 8, 15 and 30 second presets appear only when the sensor supports them.
 
 <!-- /coderabbit-ai-generated:v1 -->
-- HDR, Portrait and Night: shown only when the selected camera supplies the corresponding CameraX OEM extension. Standard capture requests lower latency, while High resolution and OEM extension captures request maximum quality. Actual capture timing and HDR processing depend on the device.
+- HDR, Portrait and Night: shown only when the selected camera supplies the corresponding CameraX OEM extension. Automatic standard Photo requests CameraX zero-shutter-lag when supported with flash off and falls back to low-latency capture. Pro exposes ISO and shutter duration in the viewfinder on manual-capable cameras. Standard capture otherwise requests lower latency, while High resolution and OEM extension captures request maximum quality. Actual capture timing and HDR processing depend on the device.
 
 <!-- coderabbit-ai-generated:v1 -->
 

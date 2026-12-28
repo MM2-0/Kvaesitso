@@ -141,7 +141,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     var zoom by remember { mutableFloatStateOf(1f) }
     var aeLock by remember { mutableStateOf(false) }
     var whiteBalance by remember { mutableIntStateOf(android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_AUTO) }
-    var manual by remember { mutableStateOf(false) }
+    var manual by remember(front, mode) { mutableStateOf(false) }
     var iso by remember { mutableFloatStateOf(100f) }
     var shutter by remember { mutableFloatStateOf(10f) }
     var exposure by remember { mutableFloatStateOf(0f) }
@@ -229,16 +229,18 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
         }
         preview.setLayerType(if (paint == null) android.view.View.LAYER_TYPE_NONE else android.view.View.LAYER_TYPE_HARDWARE, paint)
     }
-    LaunchedEffect(permission, front, mode, rebind, resumed, highResolutionActive, videoOptions, videoMode, creativeVideoQuality) {
+    val automaticPhoto = usePhotoOptions && !manual && !flash
+    LaunchedEffect(permission, front, mode, rebind, resumed, highResolutionActive, videoOptions, videoMode, creativeVideoQuality, automaticPhoto) {
         if (!permission || !resumed) return@LaunchedEffect
-        ready = false; supported = emptySet(); manual = false; zoom = 1f; exposure = 0f
-        camera.bind(preview, front, mode, highResolutionActive, currentVideoOptions, landscapeVideo,
+        ready = false; supported = emptySet(); zoom = 1f; exposure = 0f
+        camera.bind(preview, front, mode, highResolutionActive, currentVideoOptions, landscapeVideo, automaticPhoto,
             onVideoSupport = {
                 videoSupport = it
                 if ((videoMode == CameraVideoMode.Hyperlapse && !it.stabilization) ||
                     (videoMode == CameraVideoMode.Portrait && !it.portrait)) videoMode = CameraVideoMode.Standard
             }, onReady = {
             supported = it
+            if (!camera.manualAvailable) manual = false
             if (camera.camera?.cameraInfo?.hasFlashUnit() != true) flash = false
             if (!camera.aeLockAvailable) aeLock = false
             if (whiteBalance !in camera.awbModes) whiteBalance = android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_AUTO
@@ -571,7 +573,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                                 }
                             }
                             modes.forEach { (value, label) ->
-                                ModeChip(stringResource(label), mode == value && !scanMode) {
+                                ModeChip(stringResource(label), mode == value && !scanMode && !manual) {
+                                    manual = false
                                     message = null
                                     detectedCode = null
                                     scanMode = false
@@ -583,9 +586,29 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                                     mode = value
                                 }
                             }
+                            if (ready && camera.manualAvailable && !scanMode && !panorama) {
+                                ModeChip(stringResource(I18nR.string.camera_mode_pro), manual) { manual = !manual }
+                            }
                             ModeChip(stringResource(I18nR.string.camera_scan_pdf), scanMode) {
+                                manual = false
                                 message = null
                                 scanMode = !scanMode; raw = false; panorama = false; mode = NativeCamera.MODE_PHOTO
+                            }
+                        }
+                        if (manual && ready && camera.manualAvailable) {
+                            camera.isoRange?.let { range ->
+                                Text("${stringResource(I18nR.string.camera_native_iso)} · ${range.clamp(iso.toInt())}", color = Color.White)
+                                if (range.upper > range.lower) Slider(iso.coerceIn(range.lower.toFloat(), range.upper.toFloat()),
+                                    { iso = it }, valueRange = range.lower.toFloat()..range.upper.toFloat())
+                            }
+                            camera.exposureRange?.let { range ->
+                                val low = range.lower / 1_000_000f
+                                val high = minOf(range.upper / 1_000_000f, 30_000f)
+                                if (low > 0 && high > low) {
+                                    val duration = shutter.coerceIn(low, high)
+                                    Text("${stringResource(I18nR.string.camera_native_shutter)} · ${"%.2f".format(duration)} ms", color = Color.White)
+                                    Slider(kotlin.math.ln(duration), { shutter = kotlin.math.exp(it) }, valueRange = kotlin.math.ln(low)..kotlin.math.ln(high))
+                                }
                             }
                         }
                         val zoomRange = camera.camera?.cameraInfo?.zoomState?.value

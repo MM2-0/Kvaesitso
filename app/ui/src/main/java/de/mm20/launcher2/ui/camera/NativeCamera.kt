@@ -34,7 +34,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /** Lifecycle-bound native capture; never hands the camera off to another application. */
-@androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class)
+@androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class, ExperimentalZeroShutterLag::class)
 internal class NativeCamera(private val context: Context, private val owner: LifecycleOwner) {
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
     private val main = ContextCompat.getMainExecutor(context)
@@ -80,7 +80,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         }
     }
 
-    fun bind(view: PreviewView, front: Boolean, mode: Int, highResolution: Boolean, videoOptions: CameraVideoOptions, landscape: Boolean,
+    fun bind(view: PreviewView, front: Boolean, mode: Int, highResolution: Boolean, videoOptions: CameraVideoOptions, landscape: Boolean, automaticPhoto: Boolean,
         onVideoSupport: (CameraVideoSupport) -> Unit, onReady: (Set<Int>) -> Unit, onHistogram: (List<Float>) -> Unit, onError: (String) -> Unit) {
         unbind()
         viewfinder = view
@@ -111,15 +111,20 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                                 }
                             })
                         val preview = previewBuilder.build().also { it.setSurfaceProvider(view.surfaceProvider) }
-                        fun buildPhoto(high: Boolean): ImageCapture = ImageCapture.Builder().apply {
+                        val allowZsl = automaticPhoto && mode == MODE_PHOTO && !highResolution && cameraInfo.isZslSupported
+                        fun buildPhoto(high: Boolean, zsl: Boolean = false): ImageCapture = ImageCapture.Builder().apply {
                             if (high) {
                                 setResolutionSelector(ResolutionSelector.Builder()
                                     .setAllowedResolutionMode(ResolutionSelector.PREFER_HIGHER_RESOLUTION_OVER_CAPTURE_RATE)
                                     .build())
                             } else setTargetResolution(android.util.Size(2560, 1920))
-                            setCaptureMode(if (high || mode in modes) ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY else ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                            setCaptureMode(when {
+                                high || mode in modes -> ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY
+                                zsl -> ImageCapture.CAPTURE_MODE_ZERO_SHUTTER_LAG
+                                else -> ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY
+                            })
                         }.build()
-                        photo = if (mode == MODE_CODE) null else buildPhoto(highResolution)
+                        photo = if (mode == MODE_CODE) null else buildPhoto(highResolution, allowZsl)
                         if (mode == MODE_VIDEO) {
                             val avc = MediaFormat.MIMETYPE_VIDEO_AVC
                             val hevc = MediaFormat.MIMETYPE_VIDEO_HEVC
@@ -207,7 +212,10 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         fun bindPhoto(): Camera =
                             if (mode in modes) bindCases(selected, preview, photo!!)
                             else try { bindCases(base, preview, photo!!, analysis).also { analysisAvailable = true } }
-                            catch (_: IllegalArgumentException) { bindCases(base, preview, photo!!) }
+                            catch (failure: IllegalArgumentException) {
+                                if (photo?.captureMode == ImageCapture.CAPTURE_MODE_ZERO_SHUTTER_LAG) throw failure
+                                bindCases(base, preview, photo!!)
+                            }
                         camera = if (mode == MODE_VIDEO && videoOptions.cinematic) {
                             val ratio = if (landscape) Rational(21, 9) else Rational(9, 21)
                             val viewport = ViewPort.Builder(ratio, view.display?.rotation ?: Surface.ROTATION_0).build()
@@ -218,7 +226,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                             else if (mode == MODE_CODE) bindCases(base, preview, analysis).also { analysisAvailable = true }
                             else try { bindPhoto() }
                             catch (failure: IllegalArgumentException) {
-                                if (!highResolution) throw failure
+                                if (!highResolution && !allowZsl) throw failure
                                 photo = buildPhoto(false)
                                 bindPhoto()
                             }
