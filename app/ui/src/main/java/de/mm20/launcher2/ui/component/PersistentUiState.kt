@@ -6,6 +6,31 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Tracks persisted tab keys across processes so a crashed tab falls back to its default tab on reopen. */
+private object PersistentUiStateCrashGuard {
+    private const val DIRTY_PREFIX = "__dirty__:"
+    private val activeInProcess = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    fun consumeCrashReset(prefs: android.content.SharedPreferences, key: String): Boolean {
+        val dirtyKey = DIRTY_PREFIX + key
+        val crashed = prefs.getBoolean(dirtyKey, false) && !activeInProcess.contains(key)
+        if (crashed) {
+            prefs.edit().remove(key).remove(dirtyKey).apply()
+        }
+        return crashed
+    }
+
+    fun markActive(prefs: android.content.SharedPreferences, key: String) {
+        activeInProcess.add(key)
+        prefs.edit().putBoolean(DIRTY_PREFIX + key, true).apply()
+    }
+
+    fun markCleanExit(prefs: android.content.SharedPreferences, key: String) {
+        activeInProcess.remove(key)
+        prefs.edit().remove(DIRTY_PREFIX + key).apply()
+    }
+}
+
 /** Small navigation choices only. Never store credentials, dialogs or pending actions here. */
 @Composable
 fun <T> rememberPersistentUiState(
@@ -19,8 +44,20 @@ fun <T> rememberPersistentUiState(
     val state = remember(key) { mutableStateOf(initial) }
     var edited by remember(key) { mutableStateOf(false) }
     LaunchedEffect(key) {
-        val saved = withContext(Dispatchers.IO) { prefs.getString(key, null)?.let { runCatching { decode(it) }.getOrNull() } }
+        val saved = withContext(Dispatchers.IO) {
+            if (PersistentUiStateCrashGuard.consumeCrashReset(prefs, key)) {
+                null
+            } else {
+                prefs.getString(key, null)?.let { runCatching { decode(it) }.getOrNull() }
+            }
+        }
         if (!edited && saved != null) state.value = saved
+    }
+    DisposableEffect(key) {
+        PersistentUiStateCrashGuard.markActive(prefs, key)
+        onDispose {
+            PersistentUiStateCrashGuard.markCleanExit(prefs, key)
+        }
     }
     return remember(key) {
         object : MutableState<T> {
