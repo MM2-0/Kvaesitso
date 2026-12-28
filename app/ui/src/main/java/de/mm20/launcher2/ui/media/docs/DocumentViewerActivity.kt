@@ -135,6 +135,8 @@ import java.io.File
 
 private const val TEXT_EDIT_LIMIT = 2 * 1024 * 1024
 
+private val LocalDocumentPagerLock = androidx.compose.runtime.compositionLocalOf<((Boolean) -> Unit)?> { null }
+
 /** Page positions are local to the document URI; the URI itself is not stored in preferences. */
 private object ReadingPosition {
     private fun key(uri: Uri): String = java.security.MessageDigest.getInstance("SHA-256")
@@ -179,15 +181,21 @@ class DocumentViewerActivity : BaseActivity() {
                 LauncherTheme {
                     if (uris.size > 1) {
                         val pagerState = rememberPagerState(initialPage = startIndex) { uris.size }
+                        var pagerLocked by remember { mutableStateOf(false) }
                         Box(Modifier.fillMaxSize()) {
-                            HorizontalPager(
-                                state = pagerState,
-                                key = { uris[it].toString() },
-                                modifier = Modifier.fillMaxSize(),
-                            ) { page ->
-                                val pageUri = uris[page]
-                                val pageName = remember(pageUri) { resolveDocumentName(pageUri) }
-                                DocumentScreen(pageUri, pageName, onClose = { finish() })
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                LocalDocumentPagerLock provides { pagerLocked = it }
+                            ) {
+                                HorizontalPager(
+                                    state = pagerState,
+                                    key = { uris[it].toString() },
+                                    userScrollEnabled = !pagerLocked,
+                                    modifier = Modifier.fillMaxSize(),
+                                ) { page ->
+                                    val pageUri = uris[page]
+                                    val pageName = remember(pageUri) { resolveDocumentName(pageUri) }
+                                    DocumentScreen(pageUri, pageName, onClose = { finish() })
+                                }
                             }
                             Surface(
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
@@ -936,6 +944,9 @@ private fun PdfView(
 ) {
     val density = LocalDensity.current
     var zoom by remember { mutableStateOf(1f) }
+    val onPagerLock = LocalDocumentPagerLock.current
+    LaunchedEffect(zoom) { onPagerLock?.invoke(zoom > 1.01f) }
+    DisposableEffect(Unit) { onDispose { onPagerLock?.invoke(false) } }
     val hScroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
