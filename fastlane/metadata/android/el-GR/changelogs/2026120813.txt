@@ -1,0 +1,1 @@
+- fix(appops): guard LocaleManager with API 33+ check to prevent Android <13 crash
