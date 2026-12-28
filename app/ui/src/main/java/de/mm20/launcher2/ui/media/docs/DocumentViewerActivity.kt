@@ -152,27 +152,54 @@ private object ReadingPosition {
  */
 class DocumentViewerActivity : BaseActivity() {
 
+    companion object {
+        const val EXTRA_URIS = "de.mm20.launcher2.extra.DOCUMENT_URIS"
+        const val EXTRA_INDEX = "de.mm20.launcher2.extra.DOCUMENT_INDEX"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         @Suppress("DEPRECATION")
-        val uri = intent.data ?: intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-        if (uri == null) { finish(); return }
-        val displayName = displayName(uri)
-        val providerMime = runCatching { contentResolver.getType(uri) }.getOrNull()
-        val name = DocumentTypes.resolveName(displayName, intent.type, providerMime)
+        val singleUri = intent.data ?: intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+        @Suppress("DEPRECATION")
+        val extraUris = intent.getParcelableArrayListExtra<Uri>(EXTRA_URIS)?.takeIf { it.isNotEmpty() }
+        val uris = extraUris ?: listOfNotNull(singleUri)
+        if (uris.isEmpty()) { finish(); return }
+        val startIndex = intent.getIntExtra(EXTRA_INDEX, 0).coerceIn(0, uris.lastIndex)
+        val initialUri = uris[startIndex]
+        val initialName = resolveDocumentName(initialUri)
         // Google Drive shortcuts open in the Google app or the browser, there is nothing to show here
-        if (GoogleShortcuts.isShortcut(name)) {
-            GoogleShortcuts.open(this, uri, DocumentTypes.ext(name))
+        if (GoogleShortcuts.isShortcut(initialName)) {
+            GoogleShortcuts.open(this, initialUri, DocumentTypes.ext(initialName))
             finish()
             return
         }
         setContent {
             ProvideCompositionLocals {
                 LauncherTheme {
-                    DocumentScreen(uri, name, onClose = { finish() })
+                    if (uris.size > 1) {
+                        val pagerState = rememberPagerState(initialPage = startIndex) { uris.size }
+                        HorizontalPager(
+                            state = pagerState,
+                            key = { uris[it].toString() },
+                            modifier = Modifier.fillMaxSize(),
+                        ) { page ->
+                            val pageUri = uris[page]
+                            val pageName = remember(pageUri) { resolveDocumentName(pageUri) }
+                            DocumentScreen(pageUri, pageName, onClose = { finish() })
+                        }
+                    } else {
+                        DocumentScreen(initialUri, initialName, onClose = { finish() })
+                    }
                 }
             }
         }
+    }
+
+    private fun resolveDocumentName(uri: Uri): String {
+        val displayName = displayName(uri)
+        val providerMime = runCatching { contentResolver.getType(uri) }.getOrNull()
+        return DocumentTypes.resolveName(displayName, intent.type, providerMime)
     }
 
     private fun displayName(uri: Uri): String {
