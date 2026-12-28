@@ -55,6 +55,8 @@ internal object FileThumbs {
     }
     private val failed: MutableSet<String> = Collections.synchronizedSet(HashSet())
     private val gate = Semaphore(3)
+    private val diskLock = Any()
+    private const val DISK_CAP_BYTES = 48L * 1024 * 1024
     /** PdfRenderer is not thread safe: only one PDF is rendered at a time */
     private val pdfLock = Any()
 
@@ -65,12 +67,20 @@ internal object FileThumbs {
     private fun diskGet(context: Context, key: String): Bitmap? {
         val f = File(diskDir(context), diskName(key))
         if (!f.isFile) return null
-        return runCatching { BitmapFactory.decodeFile(f.path) }.getOrNull()
+        return runCatching { BitmapFactory.decodeFile(f.path)?.also { f.setLastModified(System.currentTimeMillis()) } }.getOrNull()
     }
-    private fun diskPut(context: Context, key: String, bmp: Bitmap) {
+    private fun diskPut(context: Context, key: String, bmp: Bitmap) = synchronized(diskLock) {
         val dir = diskDir(context)
-        if (dir.listFiles()?.size ?: 0 > 800) dir.listFiles()?.sortedBy { it.lastModified() }?.take(200)?.forEach { it.delete() }
-        runCatching { File(dir, diskName(key)).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 82, it) } }
+        val target = File(dir, diskName(key))
+        runCatching { target.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 82, it) } }
+        val files = dir.listFiles().orEmpty().filter { it.isFile }
+        var bytes = files.sumOf { it.length() }
+        var count = files.size
+        for (file in files.sortedBy { it.lastModified() }) {
+            if (bytes <= DISK_CAP_BYTES && count <= 800) break
+            val length = file.length()
+            if (file.delete()) { bytes -= length; count-- }
+        }
     }
 
     fun keyOf(e: FsEntry, req: Int) = "${e.path}|${e.modified}|${e.size}|$req"

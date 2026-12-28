@@ -60,12 +60,15 @@ class DiskCleaner(private val context: Context) {
         val root = context.cacheDir.canonicalFile
         val target = file.canonicalFile
         target.parentFile == root && target.name.startsWith("user_playlists_cache-") && target.extension == "json" ||
-            target.parentFile == File(root, "lyrics").canonicalFile && target.isFile
+            target.parentFile == File(root, "lyrics").canonicalFile && target.isFile ||
+            target.parentFile == File(root, "file-thumbs").canonicalFile && target.extension == "jpg" ||
+            target.parentFile == File(root, "telos_icons_144").canonicalFile && target.extension == "cache"
     }.getOrDefault(false)
 
     suspend fun disposableCache(): List<Junk> = withContext(Dispatchers.IO) {
         val root = context.cacheDir
-        (root.listFiles().orEmpty().asList() + File(root, "lyrics").listFiles().orEmpty().asList())
+        (root.listFiles().orEmpty().asList() + File(root, "lyrics").listFiles().orEmpty().asList() +
+            File(root, "file-thumbs").listFiles().orEmpty().asList() + File(root, "telos_icons_144").listFiles().orEmpty().asList())
             .filter { it.isFile && isDisposableCache(it) }
             .map { Junk(it, Kind.Cache, it.length()) }
     }

@@ -34,6 +34,8 @@ object TelosIconCache {
 
     const val TARGET_ICON_PX = 144
     private const val DISK_CACHE_FOLDER = "telos_icons_144"
+    private const val DISK_CAP_BYTES = 48L * 1024 * 1024
+    private val diskLock = Any()
 
     private val maxCacheBytes: Int = (Runtime.getRuntime().maxMemory() / 8L)
         .coerceIn(4L * 1024L * 1024L, 64L * 1024L * 1024L)
@@ -196,7 +198,7 @@ object TelosIconCache {
                 inPreferredConfig = Bitmap.Config.ARGB_8888
             }
             FileInputStream(file).use { stream ->
-                BitmapFactory.decodeStream(stream, null, opts)
+                BitmapFactory.decodeStream(stream, null, opts)?.also { file.setLastModified(System.currentTimeMillis()) }
             }
         }.getOrNull()
     }
@@ -207,7 +209,7 @@ object TelosIconCache {
         targetFile: File,
         bitmap: Bitmap,
     ) {
-        runCatching {
+        synchronized(diskLock) { runCatching {
             val dir = targetFile.parentFile ?: File(appContext.cacheDir, DISK_CACHE_FOLDER)
             if (!dir.exists()) dir.mkdirs()
 
@@ -233,7 +235,14 @@ object TelosIconCache {
             if (!tmpFile.renameTo(targetFile)) {
                 tmpFile.delete()
             }
-        }
+            val candidates = dir.listFiles().orEmpty().filter { it.isFile && it.extension == "cache" }
+            var bytes = candidates.sumOf { it.length() }
+            if (bytes > DISK_CAP_BYTES) for (file in candidates.sortedBy { it.lastModified() }) {
+                if (bytes <= DISK_CAP_BYTES * 8 / 10) break
+                val size = file.length()
+                if (file.delete()) bytes -= size
+            }
+        } }
     }
 
     private fun diskCacheFile(

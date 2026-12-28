@@ -267,4 +267,4 @@ Choose **Apps** in the overflow menu, search by app name or package and choose *
 
 ## Automatic cache maintenance
 
-Trash shows loading progress while reading its entries. Scheduled cleanup defaults to daily for new settings and respects an existing explicit off choice. It removes stale regenerable lyric and playlist cache files, with a configurable per-directory budget. Modifying user documents, recordings, media databases, or active streaming caches requires their own controls. Broader junk cleaning remains a manual action.
+Trash shows loading progress while reading its entries. Scheduled cleanup defaults to daily for new settings and respects an existing explicit off choice. It removes stale regenerable lyric, playlist, file thumbnail and launcher icon cache files, with a configurable per-directory budget. Modifying user documents, recordings, media databases, or active streaming caches requires their own controls. Broader junk cleaning remains a manual action.
