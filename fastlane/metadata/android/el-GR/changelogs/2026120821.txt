@@ -1,0 +1,1 @@
+- feat(camera): add OnePlus-style optical zoom preset pills (0.6x/1x/2x/3.5x/7x)
