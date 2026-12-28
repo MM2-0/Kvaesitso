@@ -72,6 +72,7 @@ android {
 
 
 dependencies {
+    testImplementation(libs.bundles.tests)
     implementation(libs.bundles.kotlin)
 
     implementation(libs.androidx.compose.runtime)
