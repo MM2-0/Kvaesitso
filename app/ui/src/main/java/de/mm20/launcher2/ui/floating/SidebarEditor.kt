@@ -338,7 +338,7 @@ private fun EditorCard(
                 columns = GridCells.Fixed(columns),
                 contentPadding = PaddingValues(12.dp),
             ) {
-                items(entries, key = { it.key }) { entry ->
+                items(entries.distinctBy { it.key }, key = { it.key }) { entry ->
                     DraggableItem(state = dragState, key = entry.key) {
                         when (entry) {
                             is SidebarEntry.App -> FavoriteIcon(

@@ -242,7 +242,7 @@ private fun SidebarCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     items(
-                        entries,
+                        entries.distinctBy { it.key },
                         key = { it.key },
                         span = { entry -> if (entry is SidebarEntry.WidgetEntry) GridItemSpan(maxLineSpan) else GridItemSpan(1) },
                     ) { entry ->

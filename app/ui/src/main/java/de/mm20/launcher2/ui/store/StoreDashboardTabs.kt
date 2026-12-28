@@ -460,7 +460,7 @@ internal fun TelosAppsTab(disabled: Set<String>, onToggle: (TelosApp, Boolean) -
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        items(shownApps, key = { it.key }) { app ->
+        items(shownApps.distinctBy { it.key }, key = { it.key }) { app ->
             val installed = app.key !in disabled
             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
