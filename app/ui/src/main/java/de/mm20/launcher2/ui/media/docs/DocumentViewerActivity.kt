@@ -179,14 +179,32 @@ class DocumentViewerActivity : BaseActivity() {
                 LauncherTheme {
                     if (uris.size > 1) {
                         val pagerState = rememberPagerState(initialPage = startIndex) { uris.size }
-                        HorizontalPager(
-                            state = pagerState,
-                            key = { uris[it].toString() },
-                            modifier = Modifier.fillMaxSize(),
-                        ) { page ->
-                            val pageUri = uris[page]
-                            val pageName = remember(pageUri) { resolveDocumentName(pageUri) }
-                            DocumentScreen(pageUri, pageName, onClose = { finish() })
+                        Box(Modifier.fillMaxSize()) {
+                            HorizontalPager(
+                                state = pagerState,
+                                key = { uris[it].toString() },
+                                modifier = Modifier.fillMaxSize(),
+                            ) { page ->
+                                val pageUri = uris[page]
+                                val pageName = remember(pageUri) { resolveDocumentName(pageUri) }
+                                DocumentScreen(pageUri, pageName, onClose = { finish() })
+                            }
+                            Surface(
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                                color = Color.Black.copy(alpha = 0.6f),
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .navigationBarsPadding()
+                                    .padding(bottom = 12.dp),
+                            ) {
+                                Text(
+                                    text = "${pagerState.currentPage + 1} / ${uris.size}",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                )
+                            }
                         }
                     } else {
                         DocumentScreen(initialUri, initialName, onClose = { finish() })
