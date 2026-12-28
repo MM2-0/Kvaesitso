@@ -576,19 +576,29 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                         val maxZoom = zoomRange?.maxZoomRatio?.coerceAtLeast(minZoom + 0.01f) ?: 4f
                         if (ready && zoomRange != null) {
                             val presets = buildList {
-                                if (minZoom < 0.99f) add(minZoom)
-                                if (1f in minZoom..zoomRange.maxZoomRatio) add(1f)
-                                if (zoomRange.maxZoomRatio >= 2f) add(2f)
+                                if (minZoom < 0.95f) add(minZoom)
+                                listOf(1f, 2f, 3.5f, 7f).forEach { target ->
+                                    if (target in minZoom..zoomRange.maxZoomRatio && none { kotlin.math.abs(it - target) < 0.08f }) {
+                                        add(target)
+                                    }
+                                }
                             }
                             if (presets.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 presets.forEach { target ->
-                                    FilterChip(kotlin.math.abs(zoom - target) < .05f,
+                                    val selected = kotlin.math.abs(zoom - target) < .05f
+                                    val label = if (kotlin.math.abs(target - kotlin.math.round(target)) < 0.05f) {
+                                        "${kotlin.math.round(target).toInt()}×"
+                                    } else {
+                                        "${"%.1f".format(target)}×"
+                                    }
+                                    FilterChip(selected,
                                         { zoom = target; camera.zoom(target) },
-                                        { Text("${"%.1f".format(target)}×") },
+                                        { Text(label, fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal) },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            labelColor = Color.White, selectedLabelColor = Color.Black,
-                                            selectedContainerColor = Color.White,
+                                            labelColor = Color.White,
+                                            selectedLabelColor = Color(0xFFF5B841),
+                                            selectedContainerColor = Color.Black.copy(alpha = 0.65f),
                                         ))
                                 }
                             }
