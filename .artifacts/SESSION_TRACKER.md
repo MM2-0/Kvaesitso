@@ -23,6 +23,8 @@
 
 ## Camera framing and capture options
 
+Camera device verification (CPH2747): use the signed updated build and measure ten standard captures (tap to capture callback, tap to saved file), then repeat with flash, HDR and Pro. Compare matching tripod scenes with moving subjects, highlights, shadow detail and skin tones. Inspect saved JPEG/DNG dimensions, EXIF, exposure and focus. Test lens switching, unsupported feature visibility, LUT preview/export, repeated shots, rotation and backgrounding. Record `adb shell dumpsys meminfo com.dimitris.telos.release` before capture, during a bracket and after repeated captures. Installed baseline 1.46.162 had total PSS 345660 KiB at a single observation; the screen/activity was not controlled, so it is only a reference. New build measurements remain pending.
+
 Camera upgrade research (working branch `camera/adaptive-capture`):
 
 - RawLens (GPL-3.0-or-later) documents scene-referred RAW, HDR+/LK-R/MFSR fusion, learned demosaic, highlight recovery, AgX/ACES/OpenDRT, LUT preview and RAW video. Validate native dependencies, model and LUT licenses and memory budgets before porting.
