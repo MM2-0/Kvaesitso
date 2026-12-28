@@ -256,9 +256,9 @@ fun StoreDashboardScreen(
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    TelosTechPill(stringResource(I18nR.string.hc_apps), tab == 0, { tabHistory.select(0) }, accentColor = TelosCyber.NeonCyan, compact = true)
-                    TelosTechPill(stringResource(I18nR.string.hc_telos_apps), tab == 1, { tabHistory.select(1) }, accentColor = TelosCyber.NeonGreen, compact = true)
-                    TelosTechPill(stringResource(I18nR.string.recommendation_tab_label), tab == 2, { tabHistory.select(2) }, accentColor = TelosCyber.NeonOrange, compact = true)
+                    TelosTechPill(stringResource(I18nR.string.hc_apps), tab == 0, { tabHistory.select(0) }, accentColor = TelosCyber.NeonCyan)
+                    TelosTechPill(stringResource(I18nR.string.hc_telos_apps), tab == 1, { tabHistory.select(1) }, accentColor = TelosCyber.NeonGreen)
+                    TelosTechPill(stringResource(I18nR.string.recommendation_tab_label), tab == 2, { tabHistory.select(2) }, accentColor = TelosCyber.NeonOrange)
                     if (showStoreTab) {
                         TelosTechPill(
                             preferredStoreTitle,
@@ -269,7 +269,6 @@ fun StoreDashboardScreen(
                                 }
                             },
                             accentColor = TelosCyber.NeonMagenta,
-                            compact = true,
                         )
                     }
                 }

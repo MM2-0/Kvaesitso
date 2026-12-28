@@ -101,8 +101,20 @@ class DailyWeatherNotificationWorker(context: Context, params: WorkerParameters)
         }
         val low = temperature(forecast.minOf { it.minTemp ?: it.temperature })
         val high = temperature(forecast.maxOf { it.maxTemp ?: it.temperature })
+        val nowTemp = temperature(current.temperature)
         val label = context.getString(I18nR.string.weather_dashboard_daily)
-        val text = "${current.condition} · $high / $low"
+        val title = "$nowTemp - ${current.condition} | $high / $low"
+        val details = buildList {
+            if (current.location.isNotBlank()) add(current.location)
+            current.windSpeed?.let { ws ->
+                val wind = if (imperial) "${(ws * 2.23694).roundToInt()} mph" else "${(ws * 3.6).roundToInt()} km/h"
+                add("💨 $wind")
+            }
+            forecast.mapNotNull { it.precipProbability }.maxOrNull()?.let { pop ->
+                add("💧 $pop%")
+            }
+        }
+        val text = details.joinToString(" · ").ifBlank { "${current.condition} · $high / $low" }
         manager.createNotificationChannel(NotificationChannel(DailyWeatherNotification.CHANNEL, label, NotificationManager.IMPORTANCE_DEFAULT))
         if (
             settings.dailyNotificationMinute.first() != minute ||
@@ -113,8 +125,9 @@ class DailyWeatherNotificationWorker(context: Context, params: WorkerParameters)
             DailyWeatherNotification.ID,
             NotificationCompat.Builder(context, DailyWeatherNotification.CHANNEL)
                 .setSmallIcon(BaseR.drawable.ic_glyph_weather)
-                .setContentTitle(current.location.ifBlank { label })
+                .setContentTitle(title)
                 .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(weatherNotificationIntent(context, DailyWeatherNotification.ID))
                 .setAutoCancel(true)
                 .build(),

@@ -232,7 +232,7 @@ fun TelosTechPill(
             }
             Text(
                 text = text,
-                modifier = if (compact) Modifier.weight(1f) else Modifier,
+                modifier = if (compact) Modifier.weight(1f, fill = false) else Modifier,
                 textAlign = if (compact) androidx.compose.ui.text.style.TextAlign.Center else null,
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
