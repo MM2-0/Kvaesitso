@@ -609,6 +609,22 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                                 modifier = Modifier.weight(1f), valueRange = minZoom..maxZoom, enabled = ready,
                                 colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
                                     inactiveTrackColor = Color.White.copy(alpha = 0.3f)))
+                            val evState = camera.camera?.cameraInfo?.exposureState
+                            if (evState?.isExposureCompensationSupported == true) {
+                                val ev = exposure * evState.exposureCompensationStep.toFloat()
+                                val evText = if (ev > 0.05f) "EV +${"%.1f".format(ev)}" else "EV ${"%.1f".format(ev)}"
+                                Surface(
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                                    color = Color.Black.copy(alpha = 0.6f),
+                                ) {
+                                    Text(
+                                        text = evText,
+                                        color = if (kotlin.math.abs(ev) > 0.05f) Color(0xFFF5B841) else Color.White,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    )
+                                }
+                            }
                         }
                         if (panorama) {
                             Text(stringResource(I18nR.string.camera_native_panorama_hint), color = Color.White, style = MaterialTheme.typography.bodySmall)
