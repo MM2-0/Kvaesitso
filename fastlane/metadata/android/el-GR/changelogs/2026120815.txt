@@ -1,0 +1,1 @@
+- fix(ui): deduplicate keys in Lazy lists to prevent duplicate virtual app key crash
