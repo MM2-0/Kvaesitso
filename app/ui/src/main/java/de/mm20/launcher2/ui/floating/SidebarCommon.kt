@@ -320,7 +320,8 @@ internal sealed interface FileDockItem {
 internal suspend fun copyToDockCache(context: Context, sourceUri: Uri, mimeType: String?): Uri? =
     withContext(Dispatchers.IO) {
         try {
-            val dockDir = File(context.cacheDir, "floating_launcher_dock").apply { mkdirs() }
+            // Dock entries outlive a cache clear and may be the only copy accessible through a URI grant.
+            val dockDir = File(context.filesDir, "floating_launcher_dock").apply { mkdirs() }
             val extension = mimeType?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
             val file = File(dockDir, buildString {
                 append(UUID.randomUUID().toString())

@@ -8,4 +8,5 @@
     <files-path
         name="call_recordings"
         path="CallRecordings/" />
+    <files-path name="floating_launcher_dock" path="floating_launcher_dock/" />
 </paths>

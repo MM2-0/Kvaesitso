@@ -445,7 +445,7 @@ private object MapTileLoader : KoinComponent {
         .diskCache {
             DiskCache.Builder()
                 .directory(context.cacheDir.resolve("osm_tiles"))
-                .maxSizePercent(0.01)
+                .maxSizeBytes(48L * 1024 * 1024)
                 .build()
         }
         .diskCachePolicy(CachePolicy.ENABLED)

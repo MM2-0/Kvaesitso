@@ -13,6 +13,7 @@ class DiskCleanerWorker(context: Context, params: WorkerParameters) : CoroutineW
     override suspend fun doWork(): Result {
         val cleaner = DiskCleaner(applicationContext)
         if (!cleaner.shouldRunNow()) return Result.success()
+        cleaner.pruneDiagnosticReports()
         val junk = cleaner.expiredDisposableCache()
         if (junk.isEmpty()) {
             cleaner.markRan()

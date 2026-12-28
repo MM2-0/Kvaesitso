@@ -73,9 +73,9 @@ class DiskCleaner(private val context: Context) {
             .map { Junk(it, Kind.Cache, it.length()) }
     }
 
-    suspend fun expiredDisposableCache(now: Long = System.currentTimeMillis()): List<Junk> {
+    suspend fun expiredDisposableCache(now: Long = System.currentTimeMillis()): List<Junk> = withContext(Dispatchers.IO) {
         val limit = cacheLimitMb * 1024L * 1024L
-        return disposableCache().groupBy { it.file.parentFile }.values.flatMap { group ->
+        disposableCache().groupBy { it.file.parentFile }.values.flatMap { group ->
             var remaining = group.sumOf { it.size }
             group.sortedBy { it.file.lastModified() }.filter { item ->
                 val age = now - item.file.lastModified()
@@ -83,6 +83,22 @@ class DiskCleaner(private val context: Context) {
                 if (remove) remaining -= item.size
                 remove
             }
+        }
+    }
+
+    suspend fun pruneDiagnosticReports(now: Long = System.currentTimeMillis()) = withContext(Dispatchers.IO) {
+        // The crash reporter's app-specific external directory contains diagnostic text only.
+        val directory = context.getExternalFilesDir(null)?.let { File(it, "crashReports") } ?: return@withContext
+        val reports = directory.listFiles().orEmpty().filter {
+            it.isFile && !java.nio.file.Files.isSymbolicLink(it.toPath()) &&
+                (it.name.endsWith("_crash.txt") || it.name.endsWith("_exception.txt"))
+        }
+        var bytes = reports.sumOf { it.length() }
+        for (report in reports.sortedBy { it.lastModified() }) {
+            val age = now - report.lastModified()
+            if (age <= 30L * 86400_000 && (age <= 7L * 86400_000 || bytes <= 8L * 1024 * 1024)) continue
+            val size = report.length()
+            if (report.delete()) bytes -= size
         }
     }
 
@@ -97,8 +113,10 @@ class DiskCleaner(private val context: Context) {
             if (kind == Kind.EmptyDir && size > 0) return
             out += Junk(f, kind, size)
         }
-        context.cacheDir?.walkTopDown()?.maxDepth(6)?.forEach { if (it.isFile) add(it, Kind.Cache) }
-        context.externalCacheDir?.walkTopDown()?.maxDepth(6)?.forEach { if (it.isFile) add(it, Kind.Cache) }
+        // A directory named cache can contain persistent dock items, imported subtitles,
+        // draft recovery, installer rollback files and active transfers. Only offer independent
+        // regenerable files to this generic cleaner; other caches have their own owners.
+        disposableCache().forEach { add(it.file, Kind.Cache) }
         val roots = publicRoots()
         for (root in roots) {
             listOf(".thumbnails", "Thumbnails").forEach { name ->
