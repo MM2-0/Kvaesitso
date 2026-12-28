@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <iconback img1="ic_launcher" />
+    <scale factor="1.0" />
+    <item component="ComponentInfo{de.mm20.launcher2/de.mm20.launcher2.ui.launcher.LauncherActivity}" drawable="ic_launcher" />
+</resources>

@@ -129,6 +129,30 @@
             </intent-filter>
         </activity>
 
+        <!-- Exposes Telos as a discoverable Android icon pack (ADW / Nova / Apex standard) -->
+        <activity
+            android:name=".activity.IconPackPickerActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="org.adw.launcher.THEMES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.novalauncher.THEME" />
+                <category android:name="com.novalauncher.category.CUSTOM_ICON_PICKER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="org.adw.launcher.icons.ACTION_PICK_ICON" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.anddoes.launcher.THEME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- Persists the language chosen in the in-app picker on Android versions before 13 -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
