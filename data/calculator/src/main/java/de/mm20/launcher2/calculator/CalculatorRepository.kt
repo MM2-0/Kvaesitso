@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
-import org.mariuszgromada.math.mxparser.Expression
 
 interface CalculatorRepository {
     fun search(query: String): Flow<Calculator?>
@@ -54,19 +53,7 @@ class CalculatorRepositoryImpl(
 
             else -> {
                 withContext(Dispatchers.Default) {
-                    try {
-                        val exp = Expression(query)
-                        if (exp.checkSyntax()) {
-                            Calculator(term = query, solution = exp.calculate())
-                        } else {
-                            val exp2 = Expression(query.replace(',', '.').replace(';', ','))
-                            if (exp2.checkSyntax()) {
-                                Calculator(term = query, solution = exp2.calculate())
-                            } else null
-                        }
-                    } catch (e: ArithmeticException) {
-                        null
-                    }
+                    QalculateEvaluator.evaluate(query)
                 }
             }
         }

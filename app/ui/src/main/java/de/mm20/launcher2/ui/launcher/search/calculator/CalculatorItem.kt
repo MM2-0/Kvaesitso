@@ -45,7 +45,7 @@ fun CalculatorItem(
                 .combinedClickable(
                     onClick = {},
                     onLongClick = {
-                        clipboardManager.setText(AnnotatedString(calculator.solution.toString()))
+                        clipboardManager.setText(AnnotatedString(calculator.clipboardText))
                         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
                     indication = null,

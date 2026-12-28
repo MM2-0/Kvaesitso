@@ -2,7 +2,7 @@
 
 The search field can be used as a calculator. Just type any mathematical expression into the search bar and you'll get the result.
 
-Internally, the calculator is backed by an older version (the last version that is available under a FOSS license) of mXparser. Refer to the [mXparser documentation](https://mathparser.org/mxparser-tutorial/) for a full list of built-in capabilities.
+The calculator uses [Qalculate!](https://qalculate.github.io/). To calculate with units and convert the result in one step, type an expression such as `5 ft + 2 in to cm`. Use the [unit converter](unit-converter.md) for a list of compatible units or for currency conversions.
 
 ## Conversion between DEC, OCT, HEX and BIN
 
