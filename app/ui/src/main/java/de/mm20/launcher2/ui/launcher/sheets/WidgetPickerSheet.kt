@@ -12,13 +12,14 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContract
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,18 +28,22 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DockedSearchBar
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -47,14 +52,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -63,8 +69,8 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import de.mm20.launcher2.ktx.isAtLeastApiLevel
 import de.mm20.launcher2.ui.R
-import de.mm20.launcher2.ui.component.DismissableBottomSheet
 import de.mm20.launcher2.ui.ktx.animateShapeAsState
+import de.mm20.launcher2.ui.overlays.Overlay
 import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.AppWidgetConfig
 import de.mm20.launcher2.widgets.AppsWidget
@@ -129,13 +135,20 @@ class BindAndConfigureAppWidgetActivity : Activity() {
 
     private fun configureAppWidget(widget: AppWidgetProviderInfo, appWidgetId: Int) {
         if (widget.configure != null) {
-            appWidgetHost.startAppWidgetConfigureActivityForResult(
-                this,
-                appWidgetId,
-                0,
-                RequestCodeConfigure,
-                getConfigurationOptions(),
-            )
+            val isOptional = Build.VERSION.SDK_INT >= 31 &&
+                (widget.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL) != 0
+            try {
+                appWidgetHost.startAppWidgetConfigureActivityForResult(
+                    this,
+                    appWidgetId,
+                    0,
+                    RequestCodeConfigure,
+                    getConfigurationOptions(),
+                )
+            } catch (e: Exception) {
+                Log.w("MM20", "Failed to launch widget config activity (optional=$isOptional): ${e.message}")
+                finishWithResult(appWidgetId)
+            }
         } else {
             finishWithResult(appWidgetId)
         }
@@ -182,9 +195,16 @@ class BindAndConfigureAppWidgetActivity : Activity() {
                 if (resultCode == RESULT_OK) {
                     finishWithResult(appWidgetId)
                 } else {
-                    appWidgetHost.deleteAppWidgetId(appWidgetId)
-                    Log.w("MM20", "Widget configuration was canceled, widget will not be added")
-                    cancel()
+                    val info = appWidgetManager.getAppWidgetInfo(appWidgetId)
+                    val isOptional = info != null && Build.VERSION.SDK_INT >= 31 &&
+                        (info.widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL) != 0
+                    if (isOptional) {
+                        finishWithResult(appWidgetId)
+                    } else {
+                        appWidgetHost.deleteAppWidgetId(appWidgetId)
+                        Log.w("MM20", "Widget configuration was canceled, widget will not be added")
+                        cancel()
+                    }
                 }
             }
 
@@ -265,20 +285,41 @@ fun WidgetPickerSheet(
     onWidgetSelected: (Widget) -> Unit,
     onDismiss: () -> Unit
 ) {
+    if (!expanded) return
 
-    DismissableBottomSheet(
-        expanded = expanded,
-        onDismissRequest = onDismiss
-    ) {
+    Overlay {
         val context = LocalContext.current
         val density = LocalDensity.current
+        val focusManager = LocalFocusManager.current
+        val keyboardController = LocalSoftwareKeyboardController.current
         val viewModel: WidgetPickerSheetVM = viewModel(factory = WidgetPickerSheetVM.Factory)
+
+        val query by viewModel.searchQuery.collectAsState("")
+        val appWidgetGroups by viewModel.appWidgetGroups.collectAsState(emptyList())
+        val expandAllGroups by viewModel.expandAllGroups.collectAsState(false)
+        val builtIn by viewModel.builtInWidgets.collectAsState(emptyList())
+        val imeVisible = WindowInsets.ime.getBottom(density) > 0
+
+        val closePicker = {
+            focusManager.clearFocus(force = true)
+            keyboardController?.hide()
+            viewModel.search("")
+            onDismiss()
+        }
+
+        BackHandler(enabled = !imeVisible) {
+            if (query.isNotEmpty()) {
+                viewModel.search("")
+            } else {
+                closePicker()
+            }
+        }
 
         val bindAppWidgetStarter =
             rememberLauncherForActivityResult(BindAndConfigureAppWidgetContract(density)) {
                 if (it != null) {
                     onWidgetSelected(it)
-                    onDismiss()
+                    closePicker()
                 }
             }
 
@@ -296,73 +337,106 @@ fun WidgetPickerSheet(
         val middleShape = xs
         val singleShape = md
 
-
-        val appWidgetGroups by viewModel.appWidgetGroups.collectAsState(emptyList())
-        val expandAllGroups by viewModel.expandAllGroups.collectAsState(false)
-
-        val colorSurface = MaterialTheme.colorScheme.surfaceContainerLow
-
-        val query by viewModel.searchQuery.collectAsState("")
-
-        val builtIn by viewModel.builtInWidgets.collectAsState(emptyList())
-        LazyColumn(
+        Surface(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                bottom = WindowInsets.navigationBars.asPaddingValues()
-                    .calculateBottomPadding() + 16.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(1.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
-            stickyHeader {
-                DockedSearchBar(
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .imePadding()
+            ) {
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .drawBehind {
-                            drawRect(
-                                brush = Brush.verticalGradient(
-                                    0.5f to colorSurface,
-                                    0.5f to colorSurface.copy(alpha = 0f),
-                                )
-                            )
-                        }
-                        .padding(bottom = 16.dp),
-                    expanded = false,
-                    onExpandedChange = {},
-                    inputField = {
-                        SearchBarDefaults.InputField(
-                            leadingIcon = {
-                                Icon(
-                                    painterResource(R.drawable.search_24px),
-                                    contentDescription = null
-                                )
-                            },
-                            trailingIcon = {
-                                if (query.isNotEmpty()) {
-                                    IconButton(
-                                        modifier = Modifier.offset(16.dp),
-                                        onClick = { viewModel.search("") }
-                                    ) {
-                                        Icon(painterResource(R.drawable.close_24px), null)
-                                    }
-                                }
-                            },
-                            onSearch = {},
-                            expanded = false,
-                            onExpandedChange = {},
-                            query = query,
-                            onQueryChange = {
-                                viewModel.search(it)
-                            },
-                            placeholder = {
-                                Text(stringResource(R.string.search_bar_placeholder))
-                            },
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    IconButton(onClick = closePicker) {
+                        Icon(
+                            painter = painterResource(R.drawable.arrow_back_24px),
+                            contentDescription = stringResource(R.string.menu_back),
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                ) {
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.search_24px),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            if (query.isEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.search_bar_placeholder),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            BasicTextField(
+                                value = query,
+                                onValueChange = { viewModel.search(it) },
+                                singleLine = true,
+                                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                    color = MaterialTheme.colorScheme.onSurface
+                                ),
+                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                keyboardActions = KeyboardActions(
+                                    onSearch = {
+                                        focusManager.clearFocus(force = true)
+                                        keyboardController?.hide()
+                                    }
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        if (query.isNotEmpty()) {
+                            IconButton(
+                                onClick = { viewModel.search("") },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.close_24px),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
                 }
-            }
+
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 4.dp,
+                        bottom = WindowInsets.navigationBars.asPaddingValues()
+                            .calculateBottomPadding() + 24.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(1.dp),
+                ) {
             if (includeBuiltinWidgets) {
                 itemsIndexed(builtIn) { i, it ->
                     val shape = when {
@@ -389,7 +463,7 @@ fun WidgetPickerSheet(
                                     else -> return@clickable
                                 }
                                 onWidgetSelected(widget)
-                                onDismiss()
+                                closePicker()
                             }
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -551,6 +625,8 @@ fun WidgetPickerSheet(
                     }
                 }
             }
+        }
+        }
         }
     }
 }
