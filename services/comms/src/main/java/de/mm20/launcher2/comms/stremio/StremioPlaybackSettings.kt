@@ -21,12 +21,20 @@ data class StremioPlaybackSettings(
     val notifyNewEpisodes: Boolean = true,
     val sharedServer: Boolean = false,
     val streamingServer: String = StremioStreamingServer.DEFAULT_ADDRESS,
+    val removableCache: Boolean = false,
 ) {
     val audioLanguages get() = if (audio == AUDIO_MEDIA_DEFAULT) emptyList() else listOf(audio, audioFallback).filter { it.isNotBlank() }.distinct()
     val subtitleLanguages get() = if (subtitles.isBlank()) emptyList() else listOf(subtitles, subtitleFallback).filter { it.isNotBlank() }.distinct()
     val cacheBytes get() = cacheGb.toLong() * 1024 * 1024 * 1024
 
+    fun cacheDirectory(context: Context): File? = if (removableCache) removableCacheDirectory(context) else context.applicationContext.cacheDir
+
     companion object {
+        fun removableCacheDirectory(context: Context): File? = context.applicationContext.externalCacheDirs
+            .filterNotNull().firstOrNull { directory -> runCatching {
+                android.os.Environment.isExternalStorageRemovable(directory) &&
+                    android.os.Environment.getExternalStorageState(directory) == android.os.Environment.MEDIA_MOUNTED
+            }.getOrDefault(false) }
         const val AUDIO_MEDIA_DEFAULT = "media_default"
         val cacheChoices = listOf(1, 2, 5, 10, 20)
         private fun file(context: Context) = File(context.applicationContext.filesDir, "stremio_playback.json")
@@ -48,7 +56,8 @@ data class StremioPlaybackSettings(
                 autoDeleteWatchedCache = j.optBoolean("autoDeleteWatchedCache", true),
                 notifyNewEpisodes = j.optBoolean("notifyNewEpisodes", true),
                 sharedServer = j.optBoolean("sharedServer", false),
-                streamingServer = StremioStreamingServer.normalizeAddress(j.optString("streamingServer")) ?: StremioStreamingServer.DEFAULT_ADDRESS)
+                streamingServer = StremioStreamingServer.normalizeAddress(j.optString("streamingServer")) ?: StremioStreamingServer.DEFAULT_ADDRESS,
+                removableCache = j.optBoolean("removableCache", false))
         }
         @Synchronized fun save(context: Context, settings: StremioPlaybackSettings) {
             val f = file(context)
@@ -61,7 +70,7 @@ data class StremioPlaybackSettings(
                 .put("autoDeleteWatchedCache", settings.autoDeleteWatchedCache)
                 .put("notifyNewEpisodes", settings.notifyNewEpisodes)
                 .put("sharedServer", settings.sharedServer)
-                .put("streamingServer", settings.streamingServer).toString())
+                .put("streamingServer", settings.streamingServer).put("removableCache", settings.removableCache).toString())
             check(tmp.renameTo(f)) { "Playback preferences could not be saved" }
         }
     }

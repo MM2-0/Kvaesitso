@@ -16,16 +16,15 @@ import java.util.TreeSet
 
 /** Process-local handle; each player process has a separate disk directory/lock. Obtain only on IO. */
 internal object StremioStreamCache {
-    private var cache: SimpleCache? = null
-    private val evictor = BudgetEvictor()
-    @Synchronized fun obtain(context: Context, bytes: Long): SimpleCache {
+    private val caches = mutableMapOf<File, Pair<SimpleCache, BudgetEvictor>>()
+    @Synchronized fun obtain(context: Context, bytes: Long, root: File): SimpleCache {
+        val directory = File(root, if (de.mm20.launcher2.base.ProcessInfo.isolatedPlayer) "stremio-http-isolated" else "stremio-http-main")
+        val (instance, evictor) = caches.getOrPut(directory) {
+            val budget = BudgetEvictor().apply { maximum = bytes; storageDirectory = root }
+            SimpleCache(directory, budget, StandaloneDatabaseProvider(context.applicationContext)) to budget
+        }
         evictor.maximum = bytes
-        evictor.storageDirectory = context.applicationContext.cacheDir
-        val instance = cache ?: SimpleCache(
-            File(context.applicationContext.cacheDir, if (de.mm20.launcher2.base.ProcessInfo.isolatedPlayer)
-                "stremio-http-isolated" else "stremio-http-main"),
-            evictor, StandaloneDatabaseProvider(context.applicationContext),
-        ).also { cache = it }
+        evictor.storageDirectory = root
         evictor.trim(instance)
         return instance
     }

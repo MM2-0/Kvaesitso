@@ -28,9 +28,15 @@ internal fun StremioPlaybackSheet(cacheOnly: Boolean = false, onDismiss: () -> U
     val context = LocalContext.current
     var settings by remember { mutableStateOf<StremioPlaybackSettings?>(null) }
     var freeSpace by remember { mutableStateOf<Long?>(null) }
-    LaunchedEffect(context) {
+    var removableAvailable by remember { mutableStateOf(false) }
+    LaunchedEffect(context, settings?.removableCache) {
         while (true) {
-            freeSpace = withContext(Dispatchers.IO) { context.cacheDir.usableSpace }
+            val selected = settings ?: StremioPlaybackSettings()
+            val storage = withContext(Dispatchers.IO) {
+                (StremioPlaybackSettings.removableCacheDirectory(context) != null) to selected.cacheDirectory(context)?.usableSpace
+            }
+            removableAvailable = storage.first
+            freeSpace = storage.second
             delay(5_000)
         }
     }
@@ -138,6 +144,12 @@ internal fun StremioPlaybackSheet(cacheOnly: Boolean = false, onDismiss: () -> U
                     ListPreference(title = stringResource(I18nR.string.stremio_http_cache), value = s.cacheGb,
                         items = StremioPlaybackSettings.cacheChoices.map { ListPreferenceItem("$it GB", it) },
                         onValueChanged = { settings = s.copy(cacheGb = it) })
+                    if (removableAvailable || s.removableCache) {
+                        ListPreference(title = stringResource(I18nR.string.stremio_http_cache), value = s.removableCache,
+                            items = listOf(ListPreferenceItem(stringResource(I18nR.string.au_files_internal_storage), false),
+                                ListPreferenceItem(stringResource(I18nR.string.au_files_sd_usb, "SD"), true)),
+                            onValueChanged = { settings = s.copy(removableCache = it) })
+                    }
                 }
                 freeSpace?.let { free ->
                     item {

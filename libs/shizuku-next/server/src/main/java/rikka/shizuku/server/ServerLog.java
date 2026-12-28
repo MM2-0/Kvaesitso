@@ -106,13 +106,17 @@ public class ServerLog {
     static void appendLine(@NonNull File target, @NonNull String line, long maxBytes) throws java.io.IOException {
         synchronized (WRITE_LOCK) {
             boolean append = true;
+            File backup = new File(target.getParentFile(), target.getName() + ".old");
+            // INVARIANT: legacy unbounded archives must never survive normal rotation.
+            if (maxBytes > 0 && backup.isFile() && backup.length() > maxBytes * 2) {
+                backup.delete();
+            }
             if (maxBytes > 0 && target.isFile() && target.length() >= maxBytes) {
-                File backup = new File(target.getParentFile(), target.getName() + ".old");
                 if (backup.exists()) {
                     //noinspection ResultOfMethodCallIgnored
                     backup.delete();
                 }
-                if (!target.renameTo(backup)) {
+                if (target.length() > maxBytes * 2 || !target.renameTo(backup)) {
                     append = false;
                 }
             }

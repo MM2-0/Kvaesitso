@@ -17,6 +17,17 @@ public class ServerLogTest {
     public TemporaryFolder temp = new TemporaryFolder();
 
     @Test
+    public void oversizedLegacyLogIsDiscardedInsteadOfArchived() throws Exception {
+        File log = new File(temp.getRoot(), "starter.log");
+        File backup = new File(temp.getRoot(), "starter.log.old");
+        Files.writeString(log.toPath(), "x".repeat(128));
+        Files.writeString(backup.toPath(), "x".repeat(128));
+        ServerLog.appendLine(log, "new\n", 16L);
+        assertEquals("new\n", Files.readString(log.toPath()));
+        assertTrue(!backup.exists());
+    }
+
+    @Test
     public void appendLine_rotatesWhenCapReached() throws Exception {
         File log = new File(temp.getRoot(), "starter.log");
         File backup = new File(temp.getRoot(), "starter.log.old");

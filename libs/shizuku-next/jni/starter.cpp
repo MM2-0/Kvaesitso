@@ -34,12 +34,15 @@
  * nothing says whether this process even ran.
  */
 static FILE *s_manager_log = nullptr;
+static constexpr long MANAGER_LOG_MAX_SIZE = 256 * 1024;
 
 /** Writes one already formatted message to the manager's copy of this log, if it has one. */
 static void log_to_manager(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 
 static void log_to_manager(const char *fmt, ...) {
     if (s_manager_log == nullptr) return;
+    struct stat st;
+    if (fstat(fileno(s_manager_log), &st) == 0 && st.st_size >= MANAGER_LOG_MAX_SIZE) return;
 
     va_list args;
     va_start(args, fmt);
@@ -73,7 +76,6 @@ static void log_to_manager(const char *fmt, ...) {
 #define SERVER_WATCH_INTERVAL_US 200000
 
 /** How large the manager's copy of the starter's log may grow before it is started over. */
-#define MANAGER_LOG_MAX_SIZE (256 * 1024)
 #define SERVER_CLASS_PATH "rikka.shizuku.server.ShizukuService"
 
 #if defined(__arm__)
