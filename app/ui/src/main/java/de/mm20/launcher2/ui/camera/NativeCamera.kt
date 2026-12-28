@@ -297,8 +297,9 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                 check(index != middle)
                 compensate(index)
                 check(binding.accepts(token))
-                val file = withContext(Dispatchers.IO) { File.createTempFile("telos-bracket", ".jpg", context.cacheDir) }
-                files.add(file)
+                val file = withContext(Dispatchers.IO) {
+                    File.createTempFile("telos-bracket", ".jpg", context.cacheDir).also(files::add)
+                }
                 withTimeout(10_000) {
                     suspendCancellableCoroutine<Unit> { continuation ->
                         imageCapture.flashMode = ImageCapture.FLASH_MODE_OFF
@@ -321,7 +322,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
             return files
         } catch (failure: Throwable) {
             if (binding.accepts(token)) runCatching { bound.cameraControl.setExposureCompensationIndex(middle) }
-            files.forEach { it.delete() }
+            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { files.forEach { it.delete() } }
             throw failure
         }
     }

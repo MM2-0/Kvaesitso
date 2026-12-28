@@ -145,7 +145,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     var aeLock by remember { mutableStateOf(false) }
     var whiteBalance by remember { mutableIntStateOf(android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_AUTO) }
     var manual by remember(front, mode, lensId) { mutableStateOf(false) }
-    var focusDiopters by remember(front, mode, manual) { mutableStateOf<Float?>(null) }
+    var focusDiopters by remember(front, mode, lensId, manual) { mutableStateOf<Float?>(null) }
     var iso by remember { mutableFloatStateOf(100f) }
     var shutter by remember { mutableFloatStateOf(10f) }
     var exposure by remember { mutableFloatStateOf(0f) }
@@ -238,14 +238,16 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     val macroActive = usePhotoOptions && macro
     val previewFilter = if (usePhotoOptions) photoFilter else 0
     val previewLut = if (usePhotoOptions) colorLut else null
-    LaunchedEffect(preview, previewLut) {
+    LaunchedEffect(preview, previewLut, previewFilter) {
         if (Build.VERSION.SDK_INT >= 33) {
             val effect = withContext(Dispatchers.Default) { previewLut?.let { runCatching { cameraLutPreview(it) }.getOrNull() } }
-            preview.setRenderEffect(effect)
+            val filter = if (previewFilter == 0) null else android.graphics.RenderEffect.createColorFilterEffect(
+                android.graphics.ColorMatrixColorFilter(photoFilterMatrix(previewFilter)))
+            preview.setRenderEffect(if (effect != null && filter != null) android.graphics.RenderEffect.createChainEffect(effect, filter) else effect ?: filter)
         }
     }
     LaunchedEffect(preview, previewFilter) {
-        val paint = if (previewFilter == 0) null else android.graphics.Paint().apply {
+        val paint = if (previewFilter == 0 || Build.VERSION.SDK_INT >= 33) null else android.graphics.Paint().apply {
             colorFilter = android.graphics.ColorMatrixColorFilter(photoFilterMatrix(previewFilter))
         }
         preview.setLayerType(if (paint == null) android.view.View.LAYER_TYPE_NONE else android.view.View.LAYER_TYPE_HARDWARE, paint)
