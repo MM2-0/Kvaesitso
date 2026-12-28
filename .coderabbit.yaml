@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-US"
+early_access: false
+
+tone_instructions: >-
+  Be concise and actionable. Focus on logic bugs, crashes, ANRs, memory leaks,
+  Compose recomposition issues, security vulnerabilities, and missing tests.
+  Skip stylistic nitpicks that linters already cover.
+
+reviews:
+  profile: "chill"
+  high_level_summary: true
+  poem: false
+  collapse_walkthrough: true
+  sequence_diagrams: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "main"
+      - "master"
+
+  path_filters:
+    - "!**/build/**"
+    - "!**/.gradle/**"
+    - "!**/generated/**"
+    - "!third-party/**"
+    - "!assets/**"
+    - "!fastlane/**"
+    - "!**/*.png"
+    - "!**/*.webp"
+    - "!**/*.svg"
+    - "!**/*.ttf"
+    - "!**/*.otf"
+    - "!**/gradle/wrapper/**"
+
+  path_instructions:
+    - path: "**/*.kt"
+      instructions: >-
+        Pay attention to Kotlin coroutines/Flow lifecycle safety, null safety,
+        Jetpack Compose state management, and Android main-thread blocking.
+    - path: ".github/workflows/**"
+      instructions: "Ensure GitHub Actions steps are secure and pinned appropriately."
+
+chat:
+  auto_reply: true
