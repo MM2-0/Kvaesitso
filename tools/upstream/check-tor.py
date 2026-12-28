@@ -20,6 +20,9 @@ def read(url, *, limit=None):
     headers = {"User-Agent": "Telos-Upstream-Sentinel"}
     if limit is not None:
         headers["Range"] = f"bytes=0-{limit - 1}"
+    # Anonymous GitHub API calls from shared runners hit the rate limit; send the token there only.
+    if url.startswith("https://api.github.com/") and (token := os.environ.get("GH_TOKEN")):
+        headers["Authorization"] = f"Bearer {token}"
     with urlopen(Request(url, headers=headers), timeout=15) as response:
         return response.read() if limit is None else response.read(limit)
 

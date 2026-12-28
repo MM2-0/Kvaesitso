@@ -156,6 +156,19 @@ jobs:
             ./gradlew :data:comms:connectedDebugAndroidTest --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
             adb shell getprop ro.product.cpu.abilist | tr -d '\r' | grep -Eq '(^|,)arm64-v8a(,|$)'
             ./gradlew :services:app-management:connectedDebugAndroidTest -Ptelos.pairingTestArm64=true --no-daemon --max-workers=1 -Dorg.gradle.parallel=false
+      # Show the failing test names and stack traces directly in the job log.
+      - name: Print failed tests
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          for path in Path('.').rglob('build/outputs/androidTest-results/**/TEST-*.xml'):
+              for case in ET.parse(path).getroot().iter('testcase'):
+                  for bad in [*case.findall('failure'), *case.findall('error')]:
+                      print(f"FAILED {case.get('classname')}#{case.get('name')}")
+                      print((bad.text or bad.get('message') or '')[:1500])
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
