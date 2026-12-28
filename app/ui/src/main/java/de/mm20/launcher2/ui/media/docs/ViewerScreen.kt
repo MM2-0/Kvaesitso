@@ -303,14 +303,22 @@ private fun hasFilesAccess(context: Context): Boolean =
     if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
     else ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
-private fun openDocument(context: Context, uri: Uri, name: String): Boolean {
+private fun openDocument(context: Context, uri: Uri, name: String, siblings: List<Uri> = emptyList()): Boolean {
     return runCatching {
         val category = DocCategory.of(DocumentTypes.ext(name))
         val intent = if (category == DocCategory.Videos) {
             videoFileIntent(context, uri)
         } else {
             val viewer = if (category == DocCategory.Images) PhotoViewerActivity::class.java else DocumentViewerActivity::class.java
-            Intent(context, viewer).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            Intent(context, viewer).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).apply {
+                if (viewer == DocumentViewerActivity::class.java && siblings.size > 1) {
+                    val idx = siblings.indexOf(uri)
+                    if (idx >= 0) {
+                        putParcelableArrayListExtra(DocumentViewerActivity.EXTRA_URIS, ArrayList(siblings))
+                        putExtra(DocumentViewerActivity.EXTRA_INDEX, idx)
+                    }
+                }
+            }
         }
         context.startActivity(intent)
     }.onFailure { Toast.makeText(context, I18nR.string.au20_viewer_open_failed, Toast.LENGTH_SHORT).show() }.isSuccess
@@ -496,7 +504,10 @@ private fun DocumentsScreen() {
     }
 
     fun open(uri: Uri, name: String, size: Long) {
-        if (openDocument(context, uri, name)) vm.addRecent(context, uri, name, size)
+        val docSiblings = files
+            .filter { DocCategory.of(DocumentTypes.ext(it.name)) !in setOf(DocCategory.Videos, DocCategory.Images) }
+            .map { it.uri }
+        if (openDocument(context, uri, name, docSiblings)) vm.addRecent(context, uri, name, size)
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
