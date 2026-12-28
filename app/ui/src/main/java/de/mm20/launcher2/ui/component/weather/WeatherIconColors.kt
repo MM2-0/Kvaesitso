@@ -55,6 +55,30 @@ object WeatherIconDefaults {
         }
     }
 
+    /** High-contrast neon weather palette inspired by dark-mode cyber icon packs. */
+    @Composable
+    fun neonColors(): WeatherIconColors {
+        return remember {
+            WeatherIconColors(
+                sun = Color(0xFFFFC400),
+                moon = Color(0xFF00E5FF),
+                cloud1 = Color(0xFF546E7A),
+                cloud2 = Color(0xFF78909C),
+                cloud3 = Color(0xFFB0BEC5),
+                cloud4 = Color(0xFFCFD8DC),
+                cloud5 = Color(0xFFECEFF1),
+                rain = Color(0xFF00B0FF),
+                snow = Color(0xFFE0F7FA),
+                hail = Color(0xFF80DEEA),
+                fog = Color(0xFF90A4AE),
+                wind = Color(0xFF00E676),
+                lightningBolt = Color(0xFFFFEA00),
+                hot = Color(0xFFFF3D00),
+                cold = Color(0xFF00E5FF),
+            )
+        }
+    }
+
     @Composable
     fun colors(
         background: Color = MaterialTheme.colorScheme.surface
