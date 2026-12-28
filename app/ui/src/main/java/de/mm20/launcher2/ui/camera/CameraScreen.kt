@@ -476,6 +476,9 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             @Composable fun Viewfinder(modifier: Modifier) {
                 Box(modifier.background(Color.Black)) {
                     AndroidView(factory = { preview }, modifier = Modifier.fillMaxSize())
+                    if (ready && !codeMode) {
+                        CameraLevelIndicator(Modifier.align(Alignment.Center))
+                    }
                     Box(Modifier.fillMaxSize().pointerInput(ready) {
                         detectTransformGestures { _, _, scale, _ ->
                             val state = camera.camera?.cameraInfo?.zoomState?.value
