@@ -84,6 +84,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     val preferences = remember { context.getSharedPreferences("native_camera", 0) }
     var permission by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     var front by remember { mutableStateOf(false) }
+    var lensId by remember(front) { mutableStateOf<String?>(null) }
     val foodScanner = onFoodBarcode != null
     var mode by rememberSaveable(foodScanner) {
         mutableIntStateOf(if (foodScanner) NativeCamera.MODE_CODE else NativeCamera.MODE_PHOTO)
@@ -93,9 +94,11 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     LaunchedEffect(codeMode) { if (!codeMode) scanTorch = false }
     var ready by remember { mutableStateOf(false) }
     var resumed by remember(owner) { mutableStateOf(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
-    val captures = remember(owner, front, mode) { CameraSessionToken() }
+    val captures = remember(owner, front, mode, lensId) { CameraSessionToken() }
     var supported by remember { mutableStateOf(emptySet<Int>()) }
     var settings by remember { mutableStateOf(false) }
+    var colorLut by remember { mutableStateOf<CameraColorLut?>(null) }
+    var burstHdr by remember(front, lensId, mode) { mutableStateOf(false) }
     var grid by remember { mutableStateOf(preferences.getBoolean("grid", false)) }
     var histogram by remember { mutableStateOf(false) }
     var flash by remember { mutableStateOf(false) }
@@ -141,7 +144,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     var zoom by remember { mutableFloatStateOf(1f) }
     var aeLock by remember { mutableStateOf(false) }
     var whiteBalance by remember { mutableIntStateOf(android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_AUTO) }
-    var manual by remember(front, mode) { mutableStateOf(false) }
+    var manual by remember(front, mode, lensId) { mutableStateOf(false) }
+    var focusDiopters by remember(front, mode, manual) { mutableStateOf<Float?>(null) }
     var iso by remember { mutableFloatStateOf(100f) }
     var shutter by remember { mutableFloatStateOf(10f) }
     var exposure by remember { mutableFloatStateOf(0f) }
@@ -178,6 +182,16 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     }
     val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> audio = granted }
     fun error(value: String) { busy = false; recording = false; exportingVideo = false; message = context.getString(I18nR.string.camera_native_failed, value) }
+    val importLut = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            try {
+                colorLut = withContext(Dispatchers.IO) {
+                    requireNotNull(context.contentResolver.openInputStream(uri)).use { CameraColorLut.read(it) }
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (failure: Exception) { message = context.getString(I18nR.string.camera_native_failed, ".cube") }
+        }
+    }
     fun saved() { busy = false; recording = false; exportingVideo = false; Toast.makeText(context, I18nR.string.camera_native_saved, Toast.LENGTH_SHORT).show() }
     fun canFinish(token: Any) =
         captures.accepts(token) && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
@@ -223,17 +237,25 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     val activePhotoEffect = if (usePhotoOptions) photoEffect else CameraPhotoEffect.None
     val macroActive = usePhotoOptions && macro
     val previewFilter = if (usePhotoOptions) photoFilter else 0
+    val previewLut = if (usePhotoOptions) colorLut else null
+    LaunchedEffect(preview, previewLut) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            val effect = withContext(Dispatchers.Default) { previewLut?.let { runCatching { cameraLutPreview(it) }.getOrNull() } }
+            preview.setRenderEffect(effect)
+        }
+    }
     LaunchedEffect(preview, previewFilter) {
         val paint = if (previewFilter == 0) null else android.graphics.Paint().apply {
             colorFilter = android.graphics.ColorMatrixColorFilter(photoFilterMatrix(previewFilter))
         }
         preview.setLayerType(if (paint == null) android.view.View.LAYER_TYPE_NONE else android.view.View.LAYER_TYPE_HARDWARE, paint)
     }
-    val automaticPhoto = usePhotoOptions && !manual && !flash
-    LaunchedEffect(permission, front, mode, rebind, resumed, highResolutionActive, videoOptions, videoMode, creativeVideoQuality, automaticPhoto) {
+    val burstActive = burstHdr && mode == NativeCamera.MODE_PHOTO && usePhotoOptions && !manual && !flash && !aeLock
+    val automaticPhoto = usePhotoOptions && !manual && !flash && !burstActive
+    LaunchedEffect(permission, front, mode, rebind, resumed, highResolutionActive, videoOptions, videoMode, creativeVideoQuality, automaticPhoto, lensId) {
         if (!permission || !resumed) return@LaunchedEffect
         ready = false; supported = emptySet(); zoom = 1f; exposure = 0f
-        camera.bind(preview, front, mode, highResolutionActive, currentVideoOptions, landscapeVideo, automaticPhoto,
+        camera.bind(preview, front, mode, highResolutionActive, currentVideoOptions, landscapeVideo, automaticPhoto, lensId,
             onVideoSupport = {
                 videoSupport = it
                 if ((videoMode == CameraVideoMode.Hyperlapse && !it.stabilization) ||
@@ -252,6 +274,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 mode = NativeCamera.MODE_PHOTO
             } else ready = true
         }, onHistogram = { bins = it }, onError = { failure ->
+            lensId = null
             if (mode == ExtensionMode.HDR || mode == ExtensionMode.NIGHT || mode == ExtensionMode.BOKEH) {
                 mode = NativeCamera.MODE_PHOTO
             }
@@ -263,8 +286,8 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             camera.camera?.cameraControl?.enableTorch(scanTorch)
         }
     }
-    LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance, macroActive, codeMode) {
-        if (ready && !codeMode) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance, macroActive)
+    LaunchedEffect(manual, iso, shutter, ready, aeLock, whiteBalance, macroActive, codeMode, focusDiopters) {
+        if (ready && !codeMode) camera.manual(manual, iso.toInt(), shutter, aeLock, whiteBalance, macroActive, focusDiopters)
     }
     fun freshLocation(): android.location.Location? {
         if (!geotag || !keepExif || format != "JPEG" || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
@@ -324,6 +347,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
             )
         } else {
             val photoOptions = if (usePhotoOptions) CameraPhotoOptions(
+                lut = colorLut,
                 aspect = if (framing != CameraPhotoFraming.Standard && preview.width > 0 && preview.height > 0)
                     framing.aspect(preview.width.toFloat() / preview.height) else null,
                 watermark = if (watermarkEnabled) watermark else null,
@@ -341,7 +365,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 if (raw && id != null && camera.rawAvailable) {
                     val rotation = camera.camera?.cameraInfo?.getSensorRotationDegrees(preview.display?.rotation ?: 0) ?: 0
                     val rawExposure = if (manual && camera.manualAvailable) {
-                        CameraRawCapture.Exposure(iso.toInt(), (shutter * 1_000_000.0).toLong())
+                        CameraRawCapture.Exposure(iso.toInt(), (shutter * 1_000_000.0).toLong(), focusDiopters, whiteBalance)
                     } else null
                     camera.unbind()
                     try { withContext(Dispatchers.IO) { CameraRawCapture.capture(context, id, rotation, rawExposure) }; if (canFinish(token)) saved() }
@@ -349,14 +373,29 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                     catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                     catch (failure: Exception) { if (canFinish(token)) error(failure.message.orEmpty()) }
                     finally { if (canFinish(token)) rebind++ }
-                } else camera.capture(format, keepExif, flash, hidden, freshLocation(), photoOptions, onDone = { uri ->
+                } else {
+                    val frames = try {
+                        val ev = camera.camera?.cameraInfo?.exposureState
+                        if (burstActive && ev?.isExposureCompensationSupported == true &&
+                            ev.exposureCompensationIndex > ev.exposureCompensationRange.lower &&
+                            ev.exposureCompensationIndex < ev.exposureCompensationRange.upper) camera.bracketFrames() else emptyList()
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        if (cancelled is TimeoutCancellationException && canFinish(token)) error(cancelled.message.orEmpty())
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        if (canFinish(token)) error(failure.message.orEmpty())
+                        return@launch
+                    }
+                    camera.capture(format, keepExif, flash, hidden, freshLocation(), photoOptions.copy(brackets = frames), onDone = { uri ->
+                    frames.forEach { it.delete() }
                     if (canFinish(token)) {
                         if (panorama && uri != null) { if (slices.size < 8) slices.add(uri); busy = false } else {
                             if (!hidden && uri != null) lastPhoto = uri.toString()
                             saved(); if (hidden) Toast.makeText(context, I18nR.string.camera_native_hidden_saved, Toast.LENGTH_LONG).show()
                         }
                     }
-                }, onError = { if (canFinish(token)) error(it) })
+                }, onError = { failure -> frames.forEach { it.delete() }; if (canFinish(token)) error(failure) })
+                }
             }
         }
     }
@@ -501,7 +540,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                             camera.zoom(zoom)
                         }
                     }.pointerInput(ready, activePhotoEffect) { detectTapGestures {
-                        camera.focus(preview, it.x, it.y)
+                        if (focusDiopters == null) camera.focus(preview, it.x, it.y)
                         if (activePhotoEffect == CameraPhotoEffect.TiltShift && size.height > 0) {
                             tiltFocusY = (it.y / size.height).coerceIn(0f, 1f)
                         }
@@ -596,6 +635,12 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                             }
                         }
                         if (manual && ready && camera.manualAvailable) {
+                            if (camera.maxFocusDiopters > 0f) {
+                                FilterChip(focusDiopters != null, { focusDiopters = if (focusDiopters == null) 0f else null }, { Text("MF") })
+                                focusDiopters?.let { distance ->
+                                    Slider(distance.coerceIn(0f, camera.maxFocusDiopters), { focusDiopters = it }, valueRange = 0f..camera.maxFocusDiopters)
+                                }
+                            }
                             camera.isoRange?.let { range ->
                                 Text("${stringResource(I18nR.string.camera_native_iso)} · ${range.clamp(iso.toInt())}", color = Color.White)
                                 if (range.upper > range.lower) Slider(iso.coerceIn(range.lower.toFloat(), range.upper.toFloat()),
@@ -612,6 +657,14 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                             }
                         }
                         val zoomRange = camera.camera?.cameraInfo?.zoomState?.value
+                        if (ready && camera.lenses.size > 1) {
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                camera.lenses.forEach { lens ->
+                                    FilterChip(camera.cameraId == lens.id, { lensId = lens.id }, enabled = !busy && !recording,
+                                        label = { Text("${"%.1f".format(lens.focalLengthMm)} mm") })
+                                }
+                            }
+                        }
                         val minZoom = zoomRange?.minZoomRatio ?: 1f
                         val maxZoom = zoomRange?.maxZoomRatio?.coerceAtLeast(minZoom + 0.01f) ?: 4f
                         if (ready && zoomRange != null) {
@@ -741,6 +794,17 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                 Toggle(I18nR.string.camera_mode_pano, panorama) { panorama = it; if (it) { raw = false; hidden = false } else slices.clear() }
             }
             if (usePhotoOptions) {
+                val ev = camera.camera?.cameraInfo?.exposureState
+                if (ready && mode == NativeCamera.MODE_PHOTO && !manual && !flash && !aeLock &&
+                    ev?.isExposureCompensationSupported == true && ev.exposureCompensationIndex > ev.exposureCompensationRange.lower &&
+                    ev.exposureCompensationIndex < ev.exposureCompensationRange.upper) {
+                    FilterChip(burstHdr, { burstHdr = !burstHdr }, enabled = !busy, label = {
+                        Text(stringResource(I18nR.string.camera_burst, 3) + " HDR")
+                    })
+                }
+                FilterChip(colorLut != null, {
+                    if (colorLut != null) colorLut = null else importLut.launch(arrayOf("*/*"))
+                }, { Text("LUT (.cube)") })
                 CameraCreativePhotoSettings(photoEffect, camera.macroAvailable, macro, enabled = ready && !busy,
                     onEffect = { photoEffect = it }, onMacro = { macro = it })
                 CameraPhotoSettings(

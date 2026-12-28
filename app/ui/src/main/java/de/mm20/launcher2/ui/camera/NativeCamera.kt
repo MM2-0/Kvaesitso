@@ -32,6 +32,13 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.math.roundToInt
 
 /** Lifecycle-bound native capture; never hands the camera off to another application. */
 @androidx.annotation.OptIn(androidx.camera.camera2.interop.ExperimentalCamera2Interop::class, ExperimentalZeroShutterLag::class)
@@ -48,6 +55,9 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
     var isoRange: android.util.Range<Int>? = null; private set
     var exposureRange: android.util.Range<Long>? = null; private set
     var manualAvailable = false; private set
+    var maxFocusDiopters = 0f; private set
+    data class Lens(val id: String, val focalLengthMm: Float)
+    var lenses = emptyList<Lens>(); private set
     var rawAvailable = false; private set
     var analysisAvailable = false; private set
     var macroAvailable = false; private set
@@ -80,7 +90,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         }
     }
 
-    fun bind(view: PreviewView, front: Boolean, mode: Int, highResolution: Boolean, videoOptions: CameraVideoOptions, landscape: Boolean, automaticPhoto: Boolean,
+    fun bind(view: PreviewView, front: Boolean, mode: Int, highResolution: Boolean, videoOptions: CameraVideoOptions, landscape: Boolean, automaticPhoto: Boolean, lensId: String?,
         onVideoSupport: (CameraVideoSupport) -> Unit, onReady: (Set<Int>) -> Unit, onHistogram: (List<Float>) -> Unit, onError: (String) -> Unit) {
         unbind()
         viewfinder = view
@@ -95,7 +105,14 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                     if (closed || !binding.accepts(token)) return@addListener
                     try {
                         val ext = extensionFuture.get(); extensions = ext
-                        val base = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+                        val facing = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+                        val candidates = facing.filter(p.availableCameraInfos)
+                        lenses = candidates.mapNotNull { candidate ->
+                            val info = Camera2CameraInfo.from(candidate)
+                            info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)
+                                ?.firstOrNull()?.let { Lens(info.cameraId, it) }
+                        }.sortedBy { it.focalLengthMm }
+                        val base = candidates.firstOrNull { Camera2CameraInfo.from(it).cameraId == lensId }?.cameraSelector ?: facing
                         val modes = setOf(ExtensionMode.BOKEH, ExtensionMode.NIGHT, ExtensionMode.HDR).filter { runCatching { ext.isExtensionAvailable(base, it) }.getOrDefault(false) }.toSet()
                         val selected = if (mode in modes) ext.getExtensionEnabledCameraSelector(base, mode) else base
                         val previewBuilder = Preview.Builder()
@@ -239,6 +256,10 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         awbModes = if (extensionActive) emptyList() else info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES)?.toList().orEmpty()
                         aeLockAvailable = !extensionActive && info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE) == true
                         manualAvailable = CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR in capabilities && mode == MODE_PHOTO
+                        maxFocusDiopters = if (manualAvailable && CaptureRequest.CONTROL_AF_MODE_OFF in
+                            (info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES) ?: intArrayOf())) {
+                            info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE) ?: 0f
+                        } else 0f
                         isoRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE)
                         exposureRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE)
                         onReady(modes)
@@ -257,11 +278,61 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         camera?.cameraControl?.setZoomRatio(ratio.coerceIn(state.minZoomRatio, state.maxZoomRatio))
     }
     fun exposure(index: Int) { camera?.cameraControl?.setExposureCompensationIndex(index) }
-    fun manual(enabled: Boolean, iso: Int, durationMs: Float, aeLock: Boolean, whiteBalance: Int, macro: Boolean) {
+    suspend fun bracketFrames(): List<File> {
+        val bound = checkNotNull(camera)
+        val imageCapture = checkNotNull(photo)
+        val token = binding.snapshot()
+        val state = bound.cameraInfo.exposureState
+        val middle = state.exposureCompensationIndex
+        val step = (1f / state.exposureCompensationStep.toFloat()).roundToInt().coerceAtLeast(1)
+        val files = mutableListOf<File>()
+        suspend fun compensate(index: Int) {
+            check(binding.accepts(token))
+            val future = bound.cameraControl.setExposureCompensationIndex(index)
+            withContext(Dispatchers.IO) { future.get(5, java.util.concurrent.TimeUnit.SECONDS) }
+        }
+        try {
+            for (offset in listOf(-step, step)) {
+                val index = state.exposureCompensationRange.clamp(middle + offset)
+                check(index != middle)
+                compensate(index)
+                check(binding.accepts(token))
+                val file = withContext(Dispatchers.IO) { File.createTempFile("telos-bracket", ".jpg", context.cacheDir) }
+                files.add(file)
+                withTimeout(10_000) {
+                    suspendCancellableCoroutine<Unit> { continuation ->
+                        imageCapture.flashMode = ImageCapture.FLASH_MODE_OFF
+                        imageCapture.targetRotation = viewfinder?.display?.rotation ?: Surface.ROTATION_0
+                        imageCapture.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), photoSaver,
+                            object : ImageCapture.OnImageSavedCallback {
+                                override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                                    if (continuation.isActive) continuation.resume(Unit) else file.delete()
+                                }
+                                override fun onError(error: ImageCaptureException) {
+                                    file.delete()
+                                    if (continuation.isActive) continuation.resumeWithException(error)
+                                }
+                            })
+                    }
+                }
+            }
+            compensate(middle)
+            check(binding.accepts(token))
+            return files
+        } catch (failure: Throwable) {
+            if (binding.accepts(token)) runCatching { bound.cameraControl.setExposureCompensationIndex(middle) }
+            files.forEach { it.delete() }
+            throw failure
+        }
+    }
+    fun manual(enabled: Boolean, iso: Int, durationMs: Float, aeLock: Boolean, whiteBalance: Int, macro: Boolean, focusDiopters: Float?) {
         val control = camera?.let { Camera2CameraControl.from(it.cameraControl) } ?: return
         if (extensionActive) return
         val options = CaptureRequestOptions.Builder()
-        if (macro && macroAvailable) {
+        if (enabled && focusDiopters != null && maxFocusDiopters > 0f) {
+            options.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
+            options.setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, focusDiopters.coerceIn(0f, maxFocusDiopters))
+        } else if (macro && macroAvailable) {
             options.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_MACRO)
         }
         if (aeLockAvailable) options.setCaptureRequestOption(CaptureRequest.CONTROL_AE_LOCK, aeLock)
@@ -306,7 +377,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         try {
                             val passthrough = format == "JPEG" && keepExif &&
                                 options.aspect == null && options.watermark == null && options.filter == 0 &&
-                                options.effect == CameraPhotoEffect.None
+                                options.effect == CameraPhotoEffect.None && options.lut == null && options.brackets.isEmpty()
                             val encoded = if (passthrough) temporary else File.createTempFile("camera-export", ".tmp", context.cacheDir)
                             try {
                                 if (!passthrough) encodeCameraPhoto(temporary, encoded, format, keepExif, location, options)
@@ -433,6 +504,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         macroAvailable = false
         rawAvailable = false
         manualAvailable = false
+        maxFocusDiopters = 0f
         analysisAvailable = false
         faceAvailable = false
         aeLockAvailable = false

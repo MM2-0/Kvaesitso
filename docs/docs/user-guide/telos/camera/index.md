@@ -81,6 +81,12 @@ If processing or saving fails, Camera offers the finished clip or original recor
 
 ## RAW and panorama
 
+In standard Photo, **Burst ×3 HDR** takes a darker and a brighter JPEG before the reference exposure. It aligns the frames over small translations and blends highlights and shadows when edge agreement is sufficient. Unsupported exposure ranges hide the option. Use it for still scenes with flash off and automatic exposure. Bracketing takes longer than one ZSL shot, and fusion limits the decoded frame size to 3 MP.
+
+Pro offers manual focus (MF) on lenses that report an adjustable focus distance. Turn MF off to restore autofocus. On cameras exposing multiple independently selectable cameras on the same side, the focal-length buttons select a camera; the zoom slider adjusts its zoom ratio.
+
+In photo settings, use **LUT (.cube)** to choose an RGB lookup table for still-image export. Tap again to clear it. Tables must use standard 0–1 input coordinates, 2–33 grid points per channel, and fit in 2 MiB. The table affects the exported image. Android 13 and later also request a live shader preview. The selection lasts for the current camera screen.
+
 <!-- /coderabbit-ai-generated:v1 -->
 
 On cameras advertising RAW capability, the RAW option captures DNG and JPEG through a separate one-shot Camera2 session, then restores the viewfinder. When manual exposure is enabled, the RAW and JPEG pair uses the selected ISO and shutter duration within the active sensor limits. Hardware-dependent RAW behavior requires device testing.

@@ -27,6 +27,8 @@ internal data class CameraPhotoOptions(
     val highResolution: Boolean = false,
     val effect: CameraPhotoEffect = CameraPhotoEffect.None,
     val focusY: Float = .5f,
+    val lut: CameraColorLut? = null,
+    val brackets: List<File> = emptyList(),
 )
 
 internal fun encodeCameraPhoto(
@@ -40,12 +42,15 @@ internal fun encodeCameraPhoto(
     val exif = ExifInterface(source)
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeFile(source.path, bounds)
-    val bitmap = checkNotNull(BitmapFactory.decodeFile(source.path, BitmapFactory.Options().apply {
+    val decode = BitmapFactory.Options().apply {
+        inMutable = options.brackets.isNotEmpty()
         inSampleSize = CameraImageSizing.sampleSize(bounds.outWidth, bounds.outHeight,
-            if (options.highResolution) 16_000_000 else 5_000_000)
-    })) { "Image decode failed" }
+            if (inMutable) 3_000_000 else if (options.highResolution) 16_000_000 else 5_000_000)
+    }
+    val bitmap = checkNotNull(BitmapFactory.decodeFile(source.path, decode)) { "Image decode failed" }
 
     try {
+        if (options.brackets.isNotEmpty()) fuseCameraBracket(bitmap, options.brackets, decode.inSampleSize)
         val matrix = Matrix().apply {
             if (exif.isFlipped) postScale(-1f, 1f)
             postRotate(exif.rotationDegrees.toFloat())
@@ -60,6 +65,14 @@ internal fun encodeCameraPhoto(
             val paint = Paint(Paint.FILTER_BITMAP_FLAG)
             if (options.filter != 0) paint.colorFilter = ColorMatrixColorFilter(photoFilterMatrix(options.filter))
             canvas.drawBitmap(bitmap, matrix, paint)
+            options.lut?.let { lut ->
+                val row = IntArray(result.width)
+                for (y in 0 until result.height) {
+                    result.getPixels(row, 0, row.size, 0, y, row.size, 1)
+                    for (x in row.indices) row[x] = lut.transform(row[x])
+                    result.setPixels(row, 0, row.size, 0, y, row.size, 1)
+                }
+            }
             applyCameraPhotoEffect(result, options.effect, options.focusY)
             options.watermark?.let { drawCameraWatermark(canvas, cameraWatermarkText(it)) }
             val type = when (format) {

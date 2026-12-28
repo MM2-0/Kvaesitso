@@ -22,7 +22,7 @@ import kotlin.coroutines.resumeWithException
 
 /** CameraX must release the device before this one-shot RAW+JPEG session, then rebind afterwards. */
 internal object CameraRawCapture {
-    data class Exposure(val sensitivity: Int, val durationNs: Long)
+    data class Exposure(val sensitivity: Int, val durationNs: Long, val focusDiopters: Float?, val whiteBalance: Int)
 
     fun supported(context: Context, cameraId: String): Boolean = runCatching {
         val manager = context.getSystemService(CameraManager::class.java)
@@ -123,6 +123,17 @@ internal object CameraRawCapture {
                                             set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_OFF)
                                             set(CaptureRequest.SENSOR_SENSITIVITY, sensitivity.clamp(it.sensitivity))
                                             set(CaptureRequest.SENSOR_EXPOSURE_TIME, duration.clamp(it.durationNs))
+                                            if (it.whiteBalance in (characteristics[CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES] ?: intArrayOf())) {
+                                                set(CaptureRequest.CONTROL_AWB_MODE, it.whiteBalance)
+                                            }
+                                            it.focusDiopters?.let { distance ->
+                                                val maximum = characteristics[CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE] ?: 0f
+                                                if (maximum > 0f && CaptureRequest.CONTROL_AF_MODE_OFF in
+                                                    (characteristics[CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES] ?: intArrayOf())) {
+                                                    set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
+                                                    set(CaptureRequest.LENS_FOCUS_DISTANCE, distance.coerceIn(0f, maximum))
+                                                }
+                                            }
                                         }
                                         set(CaptureRequest.JPEG_ORIENTATION, rotation)
                                     }

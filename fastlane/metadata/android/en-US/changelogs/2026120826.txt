@@ -1,1 +1,1 @@
-Camera: device-supported HDR, reduced standard capture latency and adaptive controls.
+Add optional three-frame JPEG HDR, .cube color tables, selectable CameraX cameras, and Pro manual focus for supported lenses.
