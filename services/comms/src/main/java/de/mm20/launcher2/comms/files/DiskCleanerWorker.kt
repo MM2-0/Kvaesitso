@@ -15,13 +15,18 @@ class DiskCleanerWorker(context: Context, params: WorkerParameters) : CoroutineW
         if (!cleaner.shouldRunNow()) return Result.success()
         cleaner.pruneDiagnosticReports()
         cleaner.pruneExpiredSessions()
-        cleaner.pruneAbandonedCameraStills()
-        val junk = cleaner.expiredDisposableCache()
-        if (junk.isEmpty()) {
-            cleaner.markRan()
-            return Result.success()
+        val limit = cleaner.cacheLimitMb * 1024L * 1024L
+        val now = System.currentTimeMillis()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            CacheMaintenance.prune(applicationContext.cacheDir, limit, now)
+            applicationContext.externalCacheDirs.filterNotNull().forEach { volume ->
+                try {
+                    CacheMaintenance.prune(volume, limit, now, external = true)
+                } catch (_: java.io.IOException) {
+                    // A removable volume can be ejected during the scan.
+                }
+            }
         }
-        cleaner.fillTrash(TelosTrash(applicationContext), junk)
         cleaner.markRan()
         return Result.success()
     }

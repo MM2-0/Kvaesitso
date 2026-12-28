@@ -73,19 +73,6 @@ class DiskCleaner(private val context: Context) {
             .map { Junk(it, Kind.Cache, it.length()) }
     }
 
-    suspend fun expiredDisposableCache(now: Long = System.currentTimeMillis()): List<Junk> = withContext(Dispatchers.IO) {
-        val limit = cacheLimitMb * 1024L * 1024L
-        disposableCache().groupBy { it.file.parentFile }.values.flatMap { group ->
-            var remaining = group.sumOf { it.size }
-            group.sortedBy { it.file.lastModified() }.filter { item ->
-                val age = now - item.file.lastModified()
-                val remove = age > 7L * 86400_000 || (age > 86400_000 && remaining > limit)
-                if (remove) remaining -= item.size
-                remove
-            }
-        }
-    }
-
     suspend fun pruneDiagnosticReports(now: Long = System.currentTimeMillis()) = withContext(Dispatchers.IO) {
         // The crash reporter's app-specific external directory contains diagnostic text only.
         val directory = context.getExternalFilesDir(null)?.let { File(it, "crashReports") } ?: return@withContext
@@ -115,16 +102,6 @@ class DiskCleaner(private val context: Context) {
                     file.lastModified() < now - days * 86400_000L
             }.forEach { it.delete() }
         }
-    }
-
-    suspend fun pruneAbandonedCameraStills(now: Long = System.currentTimeMillis()) = withContext(Dispatchers.IO) {
-        val root = context.cacheDir
-        root.listFiles().orEmpty().filter { file ->
-            file.isFile && !java.nio.file.Files.isSymbolicLink(file.toPath()) &&
-                (file.name.startsWith("telos-bracket") && file.extension == "jpg" ||
-                    file.name.startsWith("camera-export") && file.extension == "tmp") &&
-                file.lastModified() < now - 7L * 86400_000
-        }.forEach { it.delete() }
     }
 
     suspend fun scan(): List<Junk> = withContext(Dispatchers.IO) {

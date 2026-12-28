@@ -274,3 +274,9 @@ Map tiles use a 48 MiB disk cache. Automatic maintenance also expires diagnostic
 The worker also removes expired gallery selection snapshots (seven days) and Stremio picker state (one day), using the same expiry rules as the owning screens. Lyrics have a 16 MiB write-time limit and recent access refreshes their eviction order.
 
 Abandoned HDR bracket and still-export temporary files expire after seven days. The installer cleanup command only deletes the Store's temporary installer files; APK copies in dock, sharing, download or rollback folders are preserved.
+
+### Cache budget and protected files
+
+The scheduled budget applies per directory. The cleaner considers generated playlist, lyrics, icon, thumbnail, remote preview, shifted subtitle, photo sharing, HDR, and Stremio pre-cache files. Files younger than a day are protected even when the folder exceeds its budget. Older files are removed oldest first to meet the target, and eligible files expire after seven days. The schedule can be disabled. Removable cache maintenance only targets Stremio pre-cache files.
+
+The cleaner leaves imported subtitles, office undo files, PDF results, pending messages, edited clips, dock items, rollback copies, downloads and backups to the screens that own them. Live HTTP, image and media caches enforce their own budgets.
