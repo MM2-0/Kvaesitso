@@ -1,0 +1,1 @@
+- feat(ui): reset crashed virtual app tab to default on next launch
