@@ -1,0 +1,1 @@
+- feat(viewer): lock document pager swipe while PDF is zoomed in
