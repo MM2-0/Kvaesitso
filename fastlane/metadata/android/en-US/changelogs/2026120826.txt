@@ -1,0 +1,1 @@
+Camera: device-supported HDR, reduced standard capture latency and adaptive controls.

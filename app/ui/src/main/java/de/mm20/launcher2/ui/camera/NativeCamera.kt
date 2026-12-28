@@ -96,7 +96,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                     try {
                         val ext = extensionFuture.get(); extensions = ext
                         val base = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
-                        val modes = setOf(ExtensionMode.BOKEH, ExtensionMode.NIGHT).filter { ext.isExtensionAvailable(base, it) }.toSet()
+                        val modes = setOf(ExtensionMode.BOKEH, ExtensionMode.NIGHT, ExtensionMode.HDR).filter { runCatching { ext.isExtensionAvailable(base, it) }.getOrDefault(false) }.toSet()
                         val selected = if (mode in modes) ext.getExtensionEnabledCameraSelector(base, mode) else base
                         val previewBuilder = Preview.Builder()
                         val cameraInfo = base.filter(p.availableCameraInfos).first()
@@ -117,7 +117,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                                     .setAllowedResolutionMode(ResolutionSelector.PREFER_HIGHER_RESOLUTION_OVER_CAPTURE_RATE)
                                     .build())
                             } else setTargetResolution(android.util.Size(2560, 1920))
-                            setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+                            setCaptureMode(if (high || mode in modes) ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY else ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
                         }.build()
                         photo = if (mode == MODE_CODE) null else buildPhoto(highResolution)
                         if (mode == MODE_VIDEO) {
@@ -230,7 +230,7 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
                         extensionActive = mode in modes
                         awbModes = if (extensionActive) emptyList() else info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES)?.toList().orEmpty()
                         aeLockAvailable = !extensionActive && info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE) == true
-                        manualAvailable = CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR in capabilities && mode !in modes && mode != MODE_VIDEO
+                        manualAvailable = CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR in capabilities && mode == MODE_PHOTO
                         isoRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE)
                         exposureRange = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE)
                         onReady(modes)
@@ -423,6 +423,15 @@ internal class NativeCamera(private val context: Context, private val owner: Lif
         photo = null
         video = null
         macroAvailable = false
+        rawAvailable = false
+        manualAvailable = false
+        analysisAvailable = false
+        faceAvailable = false
+        aeLockAvailable = false
+        awbModes = emptyList()
+        isoRange = null
+        exposureRange = null
+        extensionActive = false
     }
 
     fun close() {

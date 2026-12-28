@@ -231,7 +231,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
     }
     LaunchedEffect(permission, front, mode, rebind, resumed, highResolutionActive, videoOptions, videoMode, creativeVideoQuality) {
         if (!permission || !resumed) return@LaunchedEffect
-        ready = false; manual = false; zoom = 1f; exposure = 0f
+        ready = false; supported = emptySet(); manual = false; zoom = 1f; exposure = 0f
         camera.bind(preview, front, mode, highResolutionActive, currentVideoOptions, landscapeVideo,
             onVideoSupport = {
                 videoSupport = it
@@ -239,12 +239,22 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                     (videoMode == CameraVideoMode.Portrait && !it.portrait)) videoMode = CameraVideoMode.Standard
             }, onReady = {
             supported = it
+            if (camera.camera?.cameraInfo?.hasFlashUnit() != true) flash = false
+            if (!camera.aeLockAvailable) aeLock = false
+            if (whiteBalance !in camera.awbModes) whiteBalance = android.hardware.camera2.CaptureRequest.CONTROL_AWB_MODE_AUTO
+            if (!camera.faceAvailable) faceTrigger = false
+            if (!camera.analysisAvailable) { motionTrigger = false; histogram = false }
             if (!camera.macroAvailable) macro = false
             if (mode != NativeCamera.MODE_PHOTO || !camera.rawAvailable) raw = false
             if (mode != NativeCamera.MODE_PHOTO && mode != NativeCamera.MODE_VIDEO && !codeMode && mode !in it) {
                 mode = NativeCamera.MODE_PHOTO
             } else ready = true
-        }, onHistogram = { bins = it }, onError = ::error)
+        }, onHistogram = { bins = it }, onError = { failure ->
+            if (mode == ExtensionMode.HDR || mode == ExtensionMode.NIGHT || mode == ExtensionMode.BOKEH) {
+                mode = NativeCamera.MODE_PHOTO
+            }
+            error(failure)
+        })
     }
     LaunchedEffect(codeMode, ready, scanTorch) {
         if (codeMode && ready && camera.camera?.cameraInfo?.hasFlashUnit() == true) {
@@ -542,6 +552,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                                 add(NativeCamera.MODE_CODE to I18nR.string.camera_scan_code)
                                 if (ExtensionMode.BOKEH in supported) add(ExtensionMode.BOKEH to I18nR.string.camera_mode_portrait)
                                 if (ExtensionMode.NIGHT in supported) add(ExtensionMode.NIGHT to I18nR.string.camera_mode_night)
+                                if (ExtensionMode.HDR in supported) add(ExtensionMode.HDR to I18nR.string.camera_hdr)
                             }
                             @Composable fun ModeChip(label: String, selected: Boolean, action: () -> Unit) {
                                 Surface(
@@ -606,7 +617,7 @@ fun CameraScreen(onFoodBarcode: ((String) -> Unit)? = null) {
                                 }
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (ready && zoomRange != null && zoomRange.maxZoomRatio > minZoom) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("${"%.1f".format(zoom)}×", color = Color.White)
                             Slider(value = zoom.coerceIn(minZoom, maxZoom), onValueChange = { zoom = it; camera.zoom(it) },
                                 modifier = Modifier.weight(1f), valueRange = minZoom..maxZoom, enabled = ready,

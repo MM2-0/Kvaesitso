@@ -174,7 +174,7 @@ shortcuts to Applications, Network, Flashlight and Keyboard, search and text siz
 | **Telos Downloads** | Download manager: several connections per file, resume, queue, retry, folder of your choice, torrents and magnet links with file selection, seeding and IP block lists, video and audio sites through yt-dlp (optional build), schedule, backup | [Downloads](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/downloads/) |
 | **Telos Network** | VPN based firewall and DNS filter on the Rethink engine: DNS servers, NextDNS profile analytics and logs, allow/deny lists, DNS rewrites and boolean settings, optional Android system Private DNS with a Quick Settings toggle, Tor Quick Settings tile (`Tor Proxy`), firewall per app and connection type, blocklists with exceptions, WireGuard per app, logs, one-tap graphical LibreSpeed test with automatic server selection and optional manual or self-hosted servers. Off until you turn it on, early version | [Network](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/network/) |
 | **Telos Voice Recorder** | Voice recordings with search, pause, call recordings and multi-select sharing | [Voice Recorder](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/voice-recorder/) |
-| **Telos Camera** | Native photo/video camera with capability-based controls, RAW, manual panorama and explicit LAN webcam | [Camera](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/camera/) |
+| **Telos Camera** | Native photo/video camera with low-latency standard capture, device-supported HDR, capability-based controls, RAW, manual panorama and explicit LAN webcam | [Camera](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/camera/) |
 | **Telos Calculator** | Standard and scientific calculator, VAT, unit and currency converter, history | [Calculator](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/calculator/) |
 | **Fit** | Custom Today cards, GPS workouts and private routes, strength coach, weekly review, food and label scanning, sleep tools, and Health Connect | [Fit](https://koukomin.github.io/Telos-Launcher/docs/user-guide/telos/fit/) |
 <!-- coderabbit-ai-generated:v1 -->
@@ -2426,6 +2426,10 @@ adapted, the original license is respected.
 | [OpenSubtitles](https://www.opensubtitles.com) and [Podnapisi](https://www.podnapisi.net) | service terms | Subtitle search and download in Telos Video (old OpenSubtitles REST API without an account, the file hash algorithm is the published one) |
 | [Trakt.tv](https://trakt.tv) | API terms | Scrobbling and watched marks in Telos Video, with watched marks also shown in Stremio Fork |
 | [Open Camera](https://opencamera.org.uk/) | GPL-3.0 | Feature ideas for Telos Camera (Camera2 stills/video, RAW DNG, timer, burst, grids, histogram, EXIF strip). No Open Camera source copied |
+| [CustomCamera](https://github.com/tribixbite/CustomCamera) | MIT | CameraX capability discovery and HDR feature research |
+| [RawLens](https://github.com/matthew777777/RawLens) | GPL-3.0-or-later | RAW computational photography research |
+| [PhotonCamera (eszdman)](https://github.com/eszdman/PhotonCamera) | GPL-3.0-or-later | HDRX image processing research |
+| [PhotonCamera (bjzhou)](https://github.com/bjzhou/PhotonCamera) | Apache-2.0 | RAW tuning and color pipeline research |
 | [Libre Camera](https://github.com/iakdis/librecamera) | GPL-3.0 | Feature ideas (no EXIF by default, JPEG/PNG/WebP, zoom, timer, flash). No source copied |
 | [CamX](https://github.com/uncannyRishabh/camx) | Apache-2.0 | Feature ideas for Camera2 preview, tap to focus, pinch zoom. No source copied |
 | [Photon Camera](https://github.com/bjzhou/PhotonCamera) | GPL-3.0 | Feature ideas for Pro readouts. LUT, AI bokeh and multi-frame stack are not implemented. No source copied |
