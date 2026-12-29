@@ -158,6 +158,48 @@ class OpeningHoursTest {
     }
 
     @Test
+    fun testMonthSpanAcrossNewYear() {
+        val winter = setOf(
+            OpeningHours(DayOfWeek.MONDAY, LocalTime.of(9, 0), Duration.ofHours(8))
+        )
+        val summer = setOf(
+            OpeningHours(DayOfWeek.MONDAY, LocalTime.of(8, 0), Duration.ofHours(12))
+        )
+
+        for (month in Month.entries) {
+            OpeningSchedule.Hours(
+                if (month in Month.APRIL..Month.SEPTEMBER) summer else winter
+            ) assertEqualTo scheduleAt(
+                "Apr-Sep Mo 08:00-20:00; Oct-Mar Mo 09:00-17:00",
+                month = month
+            )
+        }
+    }
+
+    @Test
+    fun testWeekdaySpanAcrossSunday() {
+        val lateDays = setOf(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY)
+
+        OpeningSchedule.Hours(
+            DayOfWeek.entries.map {
+                OpeningHours(
+                    it, LocalTime.of(11, 0), Duration.ofHours(if (it in lateDays) 12 else 11)
+                )
+            }.toSet()
+        ) assertEqualTo parseOpeningSchedule(
+            "Su-Th 11:00-22:00; Fr-Sa 11:00-23:00"
+        )
+
+        OpeningSchedule.Hours(
+            (DayOfWeek.entries - DayOfWeek.FRIDAY).map {
+                OpeningHours(it, LocalTime.of(9, 0), Duration.ofHours(9))
+            }.toSet()
+        ) assertEqualTo parseOpeningSchedule(
+            "Sa-Th 09:00-18:00"
+        )
+    }
+
+    @Test
     fun testSundayOff() = OpeningSchedule.Hours(
         setOf(
             OpeningHours(DayOfWeek.MONDAY, LocalTime.of(11, 0), Duration.ofHours(10)),
