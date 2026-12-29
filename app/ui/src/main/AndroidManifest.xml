@@ -88,6 +88,17 @@
         <activity android:name=".launcher.sheets.BindAndConfigureAppWidgetActivity" />
 
         <activity
+            android:name=".launcher.ApplyIconPackActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/DialogTheme">
+            <intent-filter>
+                <action android:name="iconpack.intent.action.APPLY_ICON_PACK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".launcher.ImportThemeActivity"
             android:excludeFromRecents="true"
             android:exported="true"

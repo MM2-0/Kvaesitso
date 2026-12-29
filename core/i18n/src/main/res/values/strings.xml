@@ -523,6 +523,10 @@
     <string name="preference_force_themed_icons_summary">Apply the application\'s color scheme to all icons, including unsupported ones (not recommended)</string>
     <string name="preference_icon_pack">Icon pack</string>
     <string name="preference_icon_pack_summary_empty">No icon packs installed</string>
+    <string name="apply_icon_pack_title">Apply this icon pack?</string>
+    <string name="apply_icon_pack_message">Kvaesitso will show your apps with the icons of %1$s. You can change it at any time in the settings.</string>
+    <string name="apply_icon_pack_confirm">Apply</string>
+    <string name="apply_icon_pack_done">Icon pack applied</string>
     <!-- Indicates that an icon pack supports dynamic colors (icon colors adapt to the launchers color scheme) -->
     <string name="preference_category_animations">Animations</string>
     <string name="preference_charging_animation">Charging animation</string>

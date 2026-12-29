@@ -273,3 +273,49 @@ Themed icons can be provided in any of the following ways:
 
 In any case, the icon will be tinted using the theme color and the background will be set to a solid
 color.
+
+## Applying an icon pack from its own app
+
+An icon pack app can offer an "Apply" button that sets the icon pack in one tap. The intent is not
+specific to Kvaesitso: any launcher can support it by declaring an exported activity with this intent
+filter:
+
+```xml
+
+<intent-filter>
+    <action android:name="iconpack.intent.action.APPLY_ICON_PACK" />
+    <category android:name="android.intent.category.DEFAULT" />
+</intent-filter>
+```
+
+The intent has one extra, `packageName` (`String`): the package name of the icon pack.
+
+In the icon pack app, declare the intent in your `AndroidManifest.xml`, so that you can see the
+launchers that support it (required since Android 11):
+
+```xml
+
+<queries>
+    <intent>
+        <action android:name="iconpack.intent.action.APPLY_ICON_PACK" />
+    </intent>
+</queries>
+```
+
+Then find these launchers, and start the one that the user picks:
+
+```kotlin
+val intent = Intent("iconpack.intent.action.APPLY_ICON_PACK")
+    .putExtra("packageName", context.packageName)
+
+val launchers = context.packageManager
+    .queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+
+// `launcher` is the entry of `launchers` that the user picked
+val activity = launcher.activityInfo
+context.startActivity(intent.setClassName(activity.packageName, activity.name))
+```
+
+> [!NOTE]
+> Any app can send this intent, so launchers should always ask the user to confirm before they change
+> the icon pack, and ignore packages that aren't installed icon packs. This is what Kvaesitso does.
