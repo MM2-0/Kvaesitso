@@ -83,7 +83,8 @@ internal class SearchActionRepositoryImpl(
             val websearches = dao.exportSearchActions(limit = 100, offset = page * 100)
             val jsonArray = JSONArray()
             for (websearch in websearches) {
-                var customIcon = websearch.customIcon
+                // Skip icons whose file is gone, so that the action itself is still backed up
+                var customIcon = websearch.customIcon?.takeIf { File(it).exists() }
                 if (customIcon != null) {
                     val fileName = "asset.searchaction.${iconCounter.toString().padStart(4, '0')}"
                     val iconAssetFile = File(toDir, fileName)
@@ -119,11 +120,15 @@ internal class SearchActionRepositoryImpl(
     }
 
     override suspend fun restore(fromDir: File) = withContext(Dispatchers.IO) {
-        val dao = database.backupDao()
-        dao.wipeSearchActions()
-
         val files =
             fromDir.listFiles { _, name -> name.startsWith("searchactions.") } ?: return@withContext
+
+        // There is always at least one file, even if there are no search actions. If there is none,
+        // search actions could not be backed up, so keep the current ones.
+        if (files.isEmpty()) return@withContext
+
+        val dao = database.backupDao()
+        dao.wipeSearchActions()
 
         for (file in files) {
             val searchActions = mutableListOf<SearchActionEntity>()
