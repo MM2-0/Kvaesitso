@@ -1,6 +1,9 @@
 package de.mm20.launcher2.ui.launcher.widgets.external
 
 import android.appwidget.AppWidgetProviderInfo
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
@@ -52,7 +55,11 @@ fun AppWidgetHost(
                 modifier = modifier
                     .fillMaxSize(),
                 factory = {
-                    val view = appWidgetHost.createView(it.applicationContext, widgetId, widgetInfo)
+                    val view = appWidgetHost.createView(
+                        AppWidgetContext(it.applicationContext),
+                        widgetId,
+                        widgetInfo
+                    )
                     enableNestedScroll(view)
                     return@AndroidView view
                 },
@@ -86,6 +93,20 @@ fun AppWidgetHost(
                 }
             )
         }
+    }
+}
+
+/**
+ * Widget views can start activities directly from their context, i.e. when a link in a TextView is
+ * clicked. This is not an activity context, so these activities must be started in a new task.
+ */
+internal class AppWidgetContext(base: Context) : ContextWrapper(base) {
+    override fun startActivity(intent: Intent) {
+        super.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    override fun startActivity(intent: Intent, options: Bundle?) {
+        super.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options)
     }
 }
 
