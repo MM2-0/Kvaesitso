@@ -129,7 +129,8 @@ fun LazyListScope.UnitConverterResults(
         val count = if (truncate) min(5, converter.values.size) else converter.values.size
         items(
             count,
-            key = { "converter-${converter.values[it].symbol}" }
+            // Symbols are translatable, they are not guaranteed to be unique
+            key = { "converter-$it" }
         ) {
             val value = converter.values[it]
             ListItemSurface(
