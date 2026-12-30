@@ -15,4 +15,19 @@
         <item quantity="one">fluid ounce</item>
         <item quantity="other">fluid ounces</item>
     </plurals>
+    <string name="unit_gallon_us_symbol">gal US</string>
+    <plurals name="unit_gallon_us">
+        <item quantity="one">gallon (US)</item>
+        <item quantity="other">gallons (US)</item>
+    </plurals>
+    <string name="unit_pint_us_symbol">pt US</string>
+    <plurals name="unit_pint_us">
+        <item quantity="one">pint (US)</item>
+        <item quantity="other">pints (US)</item>
+    </plurals>
+    <string name="unit_fluid_ounce_us_symbol">fl oz US</string>
+    <plurals name="unit_fluid_ounce_us">
+        <item quantity="one">fluid ounce (US)</item>
+        <item quantity="other">fluid ounces (US)</item>
+    </plurals>
 </resources>
