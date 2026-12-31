@@ -3,8 +3,6 @@ package de.mm20.launcher2.ui.launcher.widgets.clock.parts
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
-import android.icu.text.DateFormat
-import android.icu.util.ULocale
 import android.provider.CalendarContract
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +16,7 @@ import androidx.compose.ui.unit.em
 import de.mm20.launcher2.ktx.tryStartActivity
 import de.mm20.launcher2.ui.base.LocalTime
 import de.mm20.launcher2.ui.locals.LocalCalendarSystems
+import de.mm20.launcher2.ui.utils.getDateFormat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.util.*
@@ -60,20 +59,18 @@ class DatePartProvider : PartProvider {
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = DateFormat.getInstanceForSkeleton(
+                        text = getDateFormat(
                             primaryCal,
                             "EEEE, MMMM d, yyyy",
-                            ULocale.getDefault(),
                         ).format(date),
                         style = MaterialTheme.typography.titleMedium
                     )
 
                     if (secondaryCal != null) {
                         Text(
-                            text = DateFormat.getInstanceForSkeleton(
+                            text = getDateFormat(
                                 secondaryCal,
                                 "MMMM dd, yyyy",
-                                ULocale.getDefault(),
                             ).format(date),
                             style = MaterialTheme.typography.labelMedium,
                             color = LocalContentColor.current.copy(
@@ -84,16 +81,14 @@ class DatePartProvider : PartProvider {
                 }
             } else {
                 if (secondaryCal == null) {
-                    val line1 = DateFormat.getInstanceForSkeleton(
+                    val line1 = getDateFormat(
                         primaryCal,
                         "EEEE",
-                        ULocale.getDefault(),
                     ).format(date)
                     val line2 =
-                        DateFormat.getInstanceForSkeleton(
+                        getDateFormat(
                             primaryCal,
                             "MMMM d",
-                            ULocale.getDefault(),
                         ).format(date)
                     Text(
                         text = "$line1\n$line2",
@@ -104,26 +99,23 @@ class DatePartProvider : PartProvider {
                     )
                 } else {
                     val line2 =
-                        DateFormat.getInstanceForSkeleton(
+                        getDateFormat(
                             secondaryCal,
                             "MMMM d",
-                            ULocale.getDefault(),
                         ).format(date)
                     Column {
                         Text(
-                            text = DateFormat.getInstanceForSkeleton(
+                            text = getDateFormat(
                                 primaryCal,
                                 "E MMMM d",
-                                ULocale.getDefault(),
                             ).format(date),
                             lineHeight = 1.2.em,
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
-                            text = DateFormat.getInstanceForSkeleton(
+                            text = getDateFormat(
                                 secondaryCal,
                                 "MMMM d",
-                                ULocale.getDefault(),
                             ).format(date),
                             lineHeight = 1.2.em,
                             style = MaterialTheme.typography.labelLarge,
