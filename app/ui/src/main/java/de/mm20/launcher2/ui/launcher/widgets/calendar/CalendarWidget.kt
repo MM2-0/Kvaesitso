@@ -1,9 +1,7 @@
 package de.mm20.launcher2.ui.launcher.widgets.calendar
 
 import android.content.Context
-import android.icu.text.DateFormat
 import android.icu.util.Calendar
-import android.icu.util.ULocale
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -55,6 +53,7 @@ import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.MissingPermissionBanner
 import de.mm20.launcher2.ui.launcher.search.common.list.SearchResultList
 import de.mm20.launcher2.ui.locals.LocalCalendarSystems
+import de.mm20.launcher2.ui.utils.getDateFormat
 import de.mm20.launcher2.widgets.CalendarWidget
 import java.sql.Date
 import java.time.LocalDate
@@ -336,10 +335,9 @@ private fun formatDay(context: Context, day: LocalDate, calendar: Calendar): Str
     return when {
         today == day -> context.getString(R.string.date_today)
         today.plusDays(1) == day -> context.getString(R.string.date_tomorrow)
-        else -> DateFormat.getInstanceForSkeleton(
+        else -> getDateFormat(
             calendar,
             "E MMMM d",
-            ULocale.getDefault(),
         ).format(Date.from(day.atStartOfDay(ZoneId.systemDefault()).toInstant()))
     }
 }
